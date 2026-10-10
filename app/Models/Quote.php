@@ -23,7 +23,7 @@ class Quote extends Model
     /** @use HasFactory<QuoteFactory> */
     use BelongsToClinic, HasFactory;
 
-    protected $guarded = ['id'];
+    protected $guarded = ['id', 'clinic_id'];
 
     /**
      * @return array<string, string>

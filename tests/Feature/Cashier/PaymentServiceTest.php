@@ -142,6 +142,28 @@ test('no permite dos cajas abiertas en el mismo sillón', function () {
         ->toThrow(DomainRuleException::class, 'Ya tienes una caja abierta en este sillón.');
 });
 
+test('rechaza dos filas al mismo presupuesto en un cobro', function () {
+    $user = cashierUser();
+    $this->actingAs($user);
+    openCashSession($user);
+
+    $patient = Patient::factory()->create();
+    $quote = Quote::factory()->accepted('108.00')->create(['patient_id' => $patient->id]);
+    $payments = app(PaymentService::class);
+    $session = app(CashSessionService::class)->findOpenForUserAndRoom($user, Room::query()->firstOrFail());
+
+    expect(fn () => $payments->register([
+        'patient_id' => $patient->id,
+        'amount' => '200.00',
+        'method' => PaymentMethod::Cash,
+        'cash_session_id' => $session?->id,
+        'paid_date' => now()->toDateString(),
+    ], [
+        ['quote_id' => $quote->id, 'amount' => '100.00'],
+        ['quote_id' => $quote->id, 'amount' => '100.00'],
+    ]))->toThrow(DomainRuleException::class, 'No repitas el mismo presupuesto en la asignación.');
+});
+
 test('anular cobro restaura saldos', function () {
     $admin = User::factory()->create()->assignRole(UserRole::Admin->value);
     $this->actingAs($admin);

@@ -20,7 +20,7 @@ class Payment extends Model
 {
     use BelongsToClinic;
 
-    protected $guarded = ['id'];
+    protected $guarded = ['id', 'clinic_id'];
 
     /**
      * @return array<string, string>
