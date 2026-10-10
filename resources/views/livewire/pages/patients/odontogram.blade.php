@@ -267,6 +267,7 @@ new #[Layout('layouts.app')] class extends Component
     >
         <x-slot:actions>
             @can('viewClinical', $patient)
+                <a href="{{ route('patients.budget', $patient) }}" wire:navigate class="btn-outline">Presupuesto</a>
                 <a href="{{ route('patients.clinical', $patient) }}" wire:navigate class="btn-outline">Historia clínica</a>
             @endcan
             @if ($chart && auth()->user()?->can('close', $chart))
