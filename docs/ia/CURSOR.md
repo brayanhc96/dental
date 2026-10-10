@@ -68,3 +68,11 @@
 - Decisiones: el MD se actualiza al cerrar cada commit; las bitácoras siguen siendo el detalle.
 - Pendientes: siguiente bloque F1-03 (users + audit_logs) — ver Estado vivo en INICIO-SESION.
 - Tests: no aplica (solo docs/reglas).
+
+## 2026-10-10 00:09 (America/Lima) · F1-03 columnas de usuario y auditoría
+
+- Qué hice: migración nueva de perfil en `users` (teléfono, colegiatura, color, flags, locale, preferencias, PIN, `last_login_at`, soft delete). Tabla `audit_logs` sin `updated_at` y sin FK de `actor_patient_id`. `AuditLogger` más listeners de login, login fallido y logout. El login exitoso escribe `users.last_login_at`.
+- Archivos tocados: migraciones `2026_10_10_120000` y `120001`, `User`, `AuditLog`, `AuditLogger`, tres listeners, `tests/Feature/Auth/AuditLogTest.php`, aserción de borrado de perfil, kanban F1-03, Estado vivo, esta bitácora.
+- Decisiones tomadas y por qué: no existe `users.can_view_clinical` ni `clinic_id`. `must_change_password` queda en false por defecto para no romper el factory de Breeze; el true es de altas hechas por admin, más adelante. Hora con `now()` (app en UTC), no `ClinicClock`. Acciones: `auth.login`, `auth.login_failed`, `auth.logout`. El fallo no guarda la contraseña. Borrar la cuenta del perfil ahora es soft delete (`assertSoftDeleted`): `fresh()` ignora el scope y veía la fila. Las dos migraciones quedaron dentro de `2c6b931` (el commit de handoff las barrió); este commit cierra modelo, listeners y tests.
+- Pendientes / dudas para el otro asistente o el usuario: PIN y `trusted_devices`, throttle de 5/10 min, middleware `EnsurePasswordChanged`, pantalla Equipo, listado de auditoría en hora Lima, validaciones COP/color, último admin.
+- Tests: `vendor/bin/pint` OK. `php artisan test` → 60 passed. `vendor/bin/phpstan analyse --memory-limit=512M --no-progress` OK.

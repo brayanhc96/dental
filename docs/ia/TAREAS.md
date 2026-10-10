@@ -16,3 +16,4 @@
 - [2026-10-09 23:50 Cursor] Checklist navegador F1-01 OK salvo corte de red. Foco de regla de negocio corregido en `resources/js/app.js`.
 - [2026-10-09 23:55 Cursor] F1-03 en curso: Spatie, 4 roles, 36 permisos, admin demo. Siguiente dentro de M1: columnas de users y auditoría.
 - [2026-10-10 00:05 Cursor] docs/agentes/INICIO-SESION.md + regla inicio-sesion.mdc para cada chat (Cursor y Claude).
+- [2026-10-10 00:09 Cursor] F1-03 sigue en curso: columnas de users y audit_logs de login/logout en UTC (60 tests). Falta PIN, Equipo, throttle y must_change_password.

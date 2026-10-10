@@ -24,7 +24,7 @@ Checklist de cierre de fase M0: [`CURSOR-CHECKLIST-FASES.md`](CURSOR-CHECKLIST-F
 |-------|--------|
 | **Actualizado** | 2026-10-10 (America/Lima) |
 | **Rama de trabajo** | `feat/claude-base` |
-| **Último commit** | `a2000f7` — docs: handoff INICIO-SESION (ver `git log -1` si cambió) |
+| **Último commit** | ver `git log -1` — feat(auth): columnas de usuario y auditoría |
 | **Kanban en curso** | **F1-03** — Auth / M1 (Cursor) |
 | **Kanban en revisión** | F1-01 — base M0 (falta seeder `catalogo_minsa`, no bloquea M1) |
 
@@ -34,14 +34,14 @@ Checklist de cierre de fase M0: [`CURSOR-CHECKLIST-FASES.md`](CURSOR-CHECKLIST-F
 - PHPStan 6, páginas error 403–500, CI en `.github/workflows/ci.yml` (sin push a remoto)
 - `spatie/laravel-permission`: 4 roles, 36 permisos, `RolesAndPermissionsSeeder`, `Gate::before` admin
 - Admin demo: `admin@consultorio.test` / `password`
+- Columnas de `users` (perfil, PIN nullable, soft delete) y `audit_logs` con listeners `auth.login` / `auth.login_failed` / `auth.logout`. Sin `can_view_clinical` ni `clinic_id`. Hora en UTC.
 - Zip DentalPin fuera de git; no `laravel new` otra vez
 
 ### Siguiente bloque recomendado
 
-1. **F1-03:** migración columnas `users` (M1) + `audit_logs` + `AuditLogger` + listeners login (sin `clinic_id`, sin `can_view_clinical`)
-2. Luego: throttle login, `must_change_password`, pantalla Equipo Livewire, PIN / `trusted_devices`
-3. **F1-02:** tabla `clinics` + `clinic_id` + global scope (migración aparte)
-4. **F1-01 pendiente menor:** seeder `catalogo_minsa` desde `docs/normativa/minsa_hallazgos.json`
+1. **F1-03 resto:** throttle de login, middleware `must_change_password`, pantalla Equipo, listado de auditoría (hora Lima), PIN / `trusted_devices`
+2. **F1-02:** tabla `clinics` + `clinic_id` + global scope (migración aparte)
+3. **F1-01 pendiente menor:** seeder `catalogo_minsa` desde `docs/normativa/minsa_hallazgos.json`
 
 ### Entorno local
 
