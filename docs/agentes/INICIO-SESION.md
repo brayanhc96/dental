@@ -28,9 +28,9 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 |-------|--------|
 | **Actualizado** | 2026-10-10 (America/Lima) |
 | **Rama de trabajo** | `feat/claude-base` |
-| **Último commit** | ver `git log -1` — feat(patients): UI directorio, alta y ficha |
+| **Último commit** | ver `git log -1` — feat(appointments): backend citas, solapes y estados |
 | **Kanban en curso** | ninguna |
-| **Kanban en revisión** | F1-01…F1-06 |
+| **Kanban en revisión** | F1-01…F1-07 |
 
 ### Ya hecho (no rehacer)
 
@@ -45,12 +45,13 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 - F1-04 backend: rooms, clinic_hours, professional_schedules, schedule_exceptions, catálogo servicios/precios + seeders. COP en `users` (Equipo). Sin sedes. Sin pantallas Settings Livewire.
 - F1-05 backend: `sequences`+`SequenceService`, `patients`/`medical_histories`/`patient_files`, Create/Archive/Unarchive, `PatientPolicy`. Sin MergePatients ni seed ubigeo.
 - F1-06 UI: `/pacientes` listado, alta/edición y ficha. Búsqueda sin tilde y por celular. Anamnesis solo con `clinical.view`.
+- F1-07 backend: `appointments` + `appointment_plan_items` (sin FK de plan), estados, solape servidor, horario/feriado Lima, `public_code`. Sin FullCalendar.
 - Zip DentalPin fuera de git; no `laravel new` otra vez
 
 ### Siguiente bloque recomendado
 
-1. **F1-07:** agenda backend (citas, solapes) — o UI Settings de config si preferís pulir F1-04
-2. Revisión humana F1-01…06 antes de merge a `main`
+1. **F1-08:** UI agenda FullCalendar + reprogramación y filtros
+2. Revisión humana F1-01…07 antes de merge a `main`
 
 ### Entorno local
 

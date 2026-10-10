@@ -131,3 +131,11 @@
 - Decisiones: sin subida de archivos, merge ni pestañas de citas/pagos. Middleware de ficha usa permiso `patients.view` (el `can:view,patient` devolvía 403 en rutas Volt).
 - Pendientes: F1-07 agenda backend.
 - Tests: pint OK; `php artisan test` → 92 passed; PHPStan OK. Navegador: login admin, alta María Pérez → HC-000001, búsqueda `perez` la encuentra.
+
+## 2026-10-10 11:40 (America/Lima) · F1-07 backend agenda
+
+- Qué hice: migración `appointments` y `appointment_plan_items` (ítem de plan sin FK: el plan de tratamiento aún no existe). Estados y transiciones. `AppointmentBookingService` crea, reprograma, cambia recursos y transiciona dentro de transacción con `lockForUpdate` (odontólogo, sillón, paciente). Solape en servidor: profesional, sillón y paciente; cancelada e inasistencia no bloquean; el borde que se toca sí cabe. Horario profesional + consultorio y feriado/bloqueo. Código público de 8 caracteres. `last_visit_on` al completar. F1-07 → revisión.
+- Archivos tocados: migración `180000`, enums, `Appointment`, policy, `AvailabilityService`, `AppointmentBookingService`, `@property` en `ScheduleException`, tests, kanban, Estado vivo, esta bitácora. **Sin borrados.**
+- Decisiones: sin UI FullCalendar (F1-08). `slots()` devuelve vacío hasta el prompt de huecos. Sin prueba de dos conexiones a la vez (Windows, un solo proceso; el lock está en el servicio). Mensaje genérico de solape si quien agenda no ve la otra cita.
+- Pendientes: F1-08 UI agenda.
+- Tests: pint OK; `php artisan test` → 99 passed; PHPStan OK. Sin navegador (no hay pantalla nueva).
