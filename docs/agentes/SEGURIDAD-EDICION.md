@@ -4,7 +4,7 @@
 
 ## Prohibido sin permiso explícito del humano
 
-- Eliminar archivos o carpetas (incluido “duplicados”, backups, `AGENTS (1).md`, PDFs en `normativa/`).
+- Eliminar archivos o carpetas (incluido “duplicados”, backups, PDFs en `normativa/`) sin permiso explícito.
 - Eliminar secciones enteras de markdown, comentarios largos, código “muerto” o tests.
 - Reemplazar un documento por una versión más corta que **omita** requisitos, reglas o historial.
 - “Consolidar” varios MD en uno si eso implica **perder** párrafos no repetidos en el destino.

@@ -1,0 +1,5 @@
+Task Name,Section,Tags,Description,Parent task
+"F1-03 · QA navegador — login, PIN, cambio pass, equipo, auditoría (Lima)",En curso,"ID-F1-03,Agente-Cursor,Fase-1,Modulo-Auth","Recorrido manual en localhost: throttle mensaje 10 min, cuenta inactiva, must_change_password, CRUD equipo, listado auditoría en hora Lima.","F1-03 · Auth — login, Spatie roles, policies base"
+"F1-03 · Cierre técnico — pint, test, phpstan",En curso,"ID-F1-03,Agente-Cursor,Fase-1,Modulo-Auth","vendor/bin/pint && php artisan test && vendor/bin/phpstan analyse --memory-limit=512M","F1-03 · Auth — login, Spatie roles, policies base"
+"F1-03 · Sync repo — TAREAS.md + INICIO-SESION a revisión",En curso,"ID-F1-03,Agente-Cursor,Fase-1,Modulo-Auth","Fila F1-03 estado revisión; Estado vivo siguiente bloque F1-02; entrada en docs/ia/CURSOR.md","F1-03 · Auth — login, Spatie roles, policies base"
+"F1-03 · Ritual Asana — mover tarjeta a Revisión + comentario bitácora",En curso,"ID-F1-03,Agente-Cursor,Fase-1,Modulo-Auth","Tras commit: sección Revisión; comentario con resumen CURSOR.md. Con MCP: pedir al agente «mueve F1-03 a Revisión».","F1-03 · Auth — login, Spatie roles, policies base"

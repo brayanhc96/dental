@@ -15,6 +15,8 @@ Punto de entrada para humanos y herramientas. El contenido **completo** del prod
 | 6 | [`docs/colaboracion/COLABORACION-IA.md`](docs/colaboracion/COLABORACION-IA.md) | Bitácoras `docs/ia/` + handoff |
 | 7 | [`docs/agentes/CURSOR-CHECKLIST-FASES.md`](docs/agentes/CURSOR-CHECKLIST-FASES.md) | Cierre de fase: tests + navegador; qué ya está en M0 y qué no rehacer |
 | 0 | [`docs/agentes/INICIO-SESION.md`](docs/agentes/INICIO-SESION.md) | **Cada chat nuevo:** estado vivo (rama, commit, en curso, siguiente bloque) — Cursor + Claude |
+| — | [`docs/agentes/GUIA-CHATS-Y-CIERRE.md`](docs/agentes/GUIA-CHATS-Y-CIERRE.md) | **Humano:** abrir/cerrar chat, commit vs stash, frases copiables |
+| — | [`docs/agentes/CURSOR-NUEVO-USUARIO.md`](docs/agentes/CURSOR-NUEVO-USUARIO.md) | **Nueva cuenta Cursor / perfil Windows:** qué viaja en el repo y cómo reinstalar Ponytail, Agent Skills, Caveman, UI |
 
 ## Herramientas
 
@@ -54,3 +56,5 @@ Primera pasada: **Claude Opus (alto)** — reglas en [`CLAUDE.md`](CLAUDE.md), u
 ---
 
 *El texto íntegro que antes vivía solo en este archivo está preservado en `docs/agentes/COMPARTIDO.md`.*
+
+**Único índice en raíz:** solo este `AGENTS.md`. Claude entra por `CLAUDE.md` → `docs/agentes/*` (no hay segundo AGENTS).

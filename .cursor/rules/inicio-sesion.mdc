@@ -12,3 +12,5 @@ Antes de implementar una tarea **no trivial** (código, migraciones, módulos):
 Al **cerrar** un bloque con commit: actualiza solo la sección **Estado vivo** de `INICIO-SESION.md` (fecha, commit, kanban, siguiente bloque). No acortes ni borres el resto del archivo.
 
 El usuario puede abrir chat nuevo con una línea de alcance (`ESTE CHAT SOLO: …`); las reglas del repo + INICIO-SESION cubren el contexto común.
+
+Guía humana (abrir/cerrar, commit vs stash): `docs/agentes/GUIA-CHATS-Y-CIERRE.md`. Si el usuario pide **«Cierra: …»**, ejecutar pint + test (+ phpstan si aplica), actualizar Estado vivo, bitácora, y commit o stash según el mensaje.

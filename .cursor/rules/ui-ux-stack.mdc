@@ -15,7 +15,7 @@ globs:
 
 Al tocar UI o UX en estos archivos:
 
-1. Leer skills `ui-design-brain` y `frontend-ui-engineering` (`%USERPROFILE%\.agents\skills\` y Agent Store).
+1. Leer skills `ui-ux-pro-max`, `ui-design-brain` y `frontend-ui-engineering` (`%USERPROFILE%\.agents\skills\`, `%USERPROFILE%\.claude\skills\` y Agent Store).
 2. Evitar estética plantilla IA (gradientes violeta genéricos, Inter por defecto, hero + 3 cards).
 3. Preferir shadcn (plugin) cuando el proyecto tenga `components.json`; si no, Tailwind/Blade con jerarquía clara y estados vacío/carga/error.
 4. Flujos complejos (booking, checkout, onboarding): MCP **Mobbin** o skill `mobbin-ux` antes de inventar layout.

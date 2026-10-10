@@ -5,7 +5,7 @@ alwaysApply: true
 
 Aplica el stack liviano en este proyecto:
 
-1) Ponytail lite + YAGNI.
+1) Ponytail full + YAGNI.
 2) Open/Closed solo al añadir una 3.ª variante o cuando un switch estable se reescribe otra vez.
 3) Usa Agent Skills por etapa (/spec /plan /build /test /review /ship).
 4) Si el repo no es trivial y no hay graphify-out/, sugiere `/graphify .`; si ya existe, consulta el grafo antes de explorar a ciegas.
