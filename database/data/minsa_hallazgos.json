@@ -301,7 +301,7 @@
       "numeral": "6.1.11",
       "nombre": "Fusión",
       "sigla": [],
-      "tipo_marcado": "numero_pieza",
+      "tipo_marcado": "entre_piezas",
       "color_regla": "siempre_azul",
       "ubicacion": "encerrando los números de las piezas",
       "dibujo": "Dos circunferencias interceptadas que encierran los números de las 2 piezas.",

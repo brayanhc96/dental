@@ -36,7 +36,7 @@ class CatalogoMinsaSeeder extends Seeder
                     'location' => $row['ubicacion'] ?? '',
                     'drawing' => $row['dibujo'] ?? '',
                     'notes' => $row['notas'] !== '' ? $row['notas'] : null,
-                    'page' => isset($row['pagina']) ? (int) $row['pagina'] : null,
+                    'page' => isset($row['pagina']) ? (int) (is_array($row['pagina']) ? $row['pagina'][0] : $row['pagina']) : null,
                     'requires_variant' => $row['requiere_variante'] ?? null,
                     'is_custom' => false,
                     'is_active' => true,

@@ -1,14 +1,13 @@
 {{-- Leyenda bajo el gráfico: colores oficiales NTS 188 y figuras de pieza y de tramo. Las muestras van en tinta neutra. --}}
 @php
     $toothSamples = [
-        ['kind' => 'cross', 'label' => 'Pieza ausente o extracción indicada'],
-        ['kind' => 'frame', 'label' => 'Corona'],
-        ['kind' => 'root', 'label' => 'Tratamiento de conductos'],
-        ['kind' => 'fracture', 'label' => 'Fractura'],
+        ['kind' => 'cross', 'label' => 'Pieza ausente (aspa, siempre azul)'],
+        ['kind' => 'frame', 'label' => 'Corona (CT: roja)'],
+        ['kind' => 'root', 'label' => 'Conductos (TC, PC)'],
+        ['kind' => 'fracture', 'label' => 'Fractura (siempre roja)'],
     ];
     $spanSamples = [
-        ['kind' => 'diastema', 'label' => 'Diastema'],
-        ['kind' => 'bridge', 'label' => 'Prótesis fija (puente)'],
+        ['kind' => 'diastema', 'label' => 'Diastema'],        ['kind' => 'bridge', 'label' => 'Prótesis fija (puente)'],
         ['kind' => 'removable', 'label' => 'Prótesis removible'],
         ['kind' => 'edentulous', 'label' => 'Edéntulo total'],
     ];
@@ -18,7 +17,7 @@
     <ul class="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-ink-2" role="list">
         <li class="inline-flex items-center gap-2"><span class="size-3 rounded-sm bg-odonto-blue" aria-hidden="true"></span>Azul: bueno o realizado</li>
         <li class="inline-flex items-center gap-2"><span class="size-3 rounded-sm bg-odonto-red" aria-hidden="true"></span>Rojo: malo o pendiente</li>
-        <li class="inline-flex items-center gap-2"><span class="size-3 rounded-sm border-2 border-ink-2" aria-hidden="true"></span>Contorno: restauración temporal o sellante</li>
+        <li class="inline-flex items-center gap-2"><span class="size-3 rounded-sm border-2 border-ink-2" aria-hidden="true"></span>Contorno: restauración temporal · Líneas en la oclusal: sellante</li>
     </ul>
 
     <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-xs text-ink-2 sm:grid-cols-4" role="list">

@@ -22,6 +22,11 @@
     @case('diastema')
         <path class="{{ $ink }}" d="M{{ $x - 2 }} {{ $y - 9 }} Q{{ $x + 3 }} {{ $y }} {{ $x - 2 }} {{ $y + 9 }} M{{ $x + 2 }} {{ $y - 9 }} Q{{ $x - 3 }} {{ $y }} {{ $x + 2 }} {{ $y + 9 }}" />
         @break
+    @case('fusion')
+        {{-- Dos figuras que se cruzan, una por número: 48px entre piezas obliga a aplanarlas (rx 26, ry 11). --}}
+        <ellipse class="{{ $ink }}" cx="{{ $x1 }}" cy="{{ $y }}" rx="26" ry="11" />
+        <ellipse class="{{ $ink }}" cx="{{ $x2 }}" cy="{{ $y }}" rx="26" ry="11" />
+        @break
     @case('supernumerary')
         <circle cx="{{ $x }}" cy="{{ $y }}" r="7" class="{{ $ink }}" style="fill: var(--odo-paper)" />
         <text x="{{ $x }}" y="{{ $y + 3 }}" text-anchor="middle" class="odo-ink-{{ $condition }}" style="font-size: 9px; font-weight: 700; fill: currentColor">S</text>
