@@ -37,8 +37,8 @@ class AuditLogger
      */
     private function resolveClinicId(?User $actor, ?Model $auditable, array $new): int
     {
-        if ($actor instanceof User && is_numeric($actor->clinic_id)) {
-            return (int) $actor->clinic_id;
+        if ($actor instanceof User && is_numeric($actor->getAttribute('clinic_id'))) {
+            return (int) $actor->getAttribute('clinic_id');
         }
 
         if ($auditable !== null && is_numeric($auditable->getAttribute('clinic_id'))) {
@@ -53,8 +53,8 @@ class AuditLogger
                 ->where('email', $email)
                 ->first();
 
-            if ($user !== null && is_numeric($user->clinic_id)) {
-                return (int) $user->clinic_id;
+            if ($user !== null && is_numeric($user->getAttribute('clinic_id'))) {
+                return (int) $user->getAttribute('clinic_id');
             }
         }
 

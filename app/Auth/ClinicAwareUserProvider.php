@@ -38,7 +38,9 @@ class ClinicAwareUserProvider extends EloquentUserProvider
             }
         }
 
-        return $query->first();
+        $user = $query->first();
+
+        return $user instanceof Authenticatable ? $user : null;
     }
 
     public function retrieveById($identifier): ?Authenticatable
@@ -46,10 +48,12 @@ class ClinicAwareUserProvider extends EloquentUserProvider
         $model = $this->createModel();
 
         if ($model instanceof User) {
-            return $this->newModelQuery()
+            $user = $this->newModelQuery()
                 ->withoutGlobalScope('clinic')
                 ->where($model->getAuthIdentifierName(), $identifier)
                 ->first();
+
+            return $user instanceof Authenticatable ? $user : null;
         }
 
         return parent::retrieveById($identifier);

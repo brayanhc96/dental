@@ -23,7 +23,7 @@ class SecurityProductionSmokeCommand extends Command
                 $errors[] = 'APP_DEBUG debe ser false en producción.';
             }
 
-            if (strtolower((string) env('LOG_LEVEL', 'debug')) === 'debug') {
+            if (strtolower((string) config('logging.channels.stack.level', 'debug')) === 'debug') {
                 $errors[] = 'LOG_LEVEL no debería ser debug en producción.';
             }
 

@@ -42,7 +42,7 @@ final class PaymentService
 
         $patient = Patient::query()->findOrFail($data['patient_id']);
         $amount = $this->parseMoney($data['amount']);
-        $method = $this->parseMethod($data['method'] ?? null);
+        $method = $this->parseMethod($data['method']);
 
         $this->validateAmount($amount);
         $this->validateReference($method, $data['reference'] ?? null);

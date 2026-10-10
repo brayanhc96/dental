@@ -18,7 +18,7 @@ trait BelongsToClinic
 
             if ($clinicId === null) {
                 // Login y sesión resuelven User antes de tener clinic_id en contexto.
-                if ($builder->getModel() instanceof User) {
+                if ($builder->getModel()->getTable() === (new User)->getTable()) {
                     return;
                 }
 

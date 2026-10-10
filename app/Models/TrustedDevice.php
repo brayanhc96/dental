@@ -5,6 +5,9 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToClinic;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $clinic_id
+ */
 class TrustedDevice extends Model
 {
     use BelongsToClinic;

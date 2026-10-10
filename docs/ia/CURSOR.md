@@ -297,3 +297,18 @@
 - Pendiente humano: decidir quién corrige PHPStan (auth/seguridad, cashier, odontograma congelado).
 - F1-SEC-03 a `revisión` (no hecho hasta restore en Verpex real + cron + off-site).
 - Odontograma: sin tocar.
+
+## 2026-10-10 18:40 (America/Lima) - GATE-0: corrección PHPStan (11 errores) en feat/integration
+
+- Decisión humana: corregir los 11 errores ahora. Sin cambiar comportamiento de auth, scopes `clinic_id`, auditoría ni cifrado; sin borrar tests.
+- Correcciones (cambios mínimos):
+  1. `app/Auth/ClinicAwareUserProvider.php` (return.type x2): `first()` se narra con `instanceof Authenticatable` antes de devolver. Misma consulta, mismo `withoutGlobalScope('clinic')`.
+  2. `app/Console/Commands/SecurityProductionSmokeCommand.php` (larastan.noEnvCallsOutsideOfConfig): `env('LOG_LEVEL')` pasa a `config('logging.channels.stack.level')`, que lee la misma variable.
+  3. `app/Models/Concerns/BelongsToClinic.php` (deadCode.unreachable): el chequeo de «modelo User» compara la tabla (`users`) en lugar de `instanceof`. Misma lógica: el login sigue sin filtrar por clínica.
+  4. `app/Services/AuditLogger.php` (function.alreadyNarrowedType x2): `is_numeric` sobre `getAttribute('clinic_id')` (tipo mixto) en vez de la propiedad tipada. Mismo resultado.
+  5. `app/Services/PaymentService.php` (nullCoalesce.offset): `$data['method']` sin `?? null`; la forma del array ya lo exige.
+  6. `app/Services/PinLogin.php` (property.notFound `TrustedDevice::$clinic_id`): `@property int $clinic_id` en `app/Models/TrustedDevice.php` (la columna existe).
+  7. `app/Support/OdontogramBudgetPreview.php` (nullsafe.neverNull, identical.alwaysFalse x2): **no tocado** (ODO congelado). Excepción documentada en `phpstan-baseline.neon` (incluido desde `phpstan.neon`), solo para ese archivo, con `count` por identificador. Quitar al corregir en GATE-O.
+- Verificación: `vendor/bin/pint --test` passed; `php -d memory_limit=1G vendor/bin/phpstan analyse --memory-limit=1G` exit 0 (sin errores fuera de la excepción); `php artisan test` **183 passed**; `npm run build` OK.
+- Nota: PHPStan con el límite de 128 MB de PHP falla por memoria en el worker paralelo; para CI usar `--memory-limit=1G` o `php -d memory_limit=1G`.
+- GATE-0: **OK** (con la excepción documentada del odontograma).
