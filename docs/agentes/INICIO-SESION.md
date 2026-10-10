@@ -28,7 +28,7 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 |-------|--------|
 | **Actualizado** | 2026-10-10 (America/Lima) |
 | **Rama de trabajo** | `feat/claude-base` |
-| **Último commit** | ver `git log -1` — feat(base): catálogo MINSA minsa_findings |
+| **Último commit** | ver `git log -1` — docs: guías chat, Asana, limpieza AGENTS |
 | **Kanban en curso** | ninguna |
 | **Kanban en revisión** | F1-01 (base M0), F1-02 (clinics/scope), F1-03 (auth/equipo) |
 

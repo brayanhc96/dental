@@ -100,3 +100,10 @@
 - Decisiones: catálogo global sin `clinic_id` (ADR MODELO-DATOS). Seeder no va en `DatabaseSeeder` todavía — se invoca en test y en `php artisan db:seed --class=CatalogoMinsaSeeder` cuando haga falta.
 - Pendientes: F1-04 (Claude, servicios/precios). Revisión humana F1-01…03. WIP docs/rules en working tree sin commitear (Asana, GUIA-CHATS, etc.).
 - Tests: pint OK; `php artisan test` → 75 passed; PHPStan OK.
+
+## 2026-10-10 10:50 (America/Lima) · Commit WIP docs/rules
+
+- Qué hice: commit `68f2990` — `GUIA-CHATS-Y-CIERRE.md`, `CURSOR-NUEVO-USUARIO.md`, Asana CSV, reglas Ponytail full / caveman / ui-ux-pro-max, ADR borrado `AGENTS (1).md`. Sin push.
+- Archivos tocados: `.cursor/rules/*`, `AGENTS.md`, docs agentes/coordinación. **Borrado autorizado:** `AGENTS (1).md` (ADR 2026-10-10).
+- Pendientes: F1-04 con Cursor si el humano lo pide (kanban decía Claude).
+- Tests: no aplica (solo docs).
