@@ -28,7 +28,7 @@ class Patient extends Model
     /** @use HasFactory<PatientFactory> */
     use BelongsToClinic, HasFactory, SoftDeletes;
 
-    protected $guarded = ['id'];
+    protected $guarded = ['id', 'clinic_id'];
 
     /**
      * @return array<string, string>
@@ -108,8 +108,11 @@ class Patient extends Model
     /**
      * @return list<string>
      */
-    public function medicalAlerts(): array
+    public function medicalAlerts(?User $viewer = null): array
     {
+        $viewer ??= auth()->user();
+        $limited = $viewer instanceof User && ! $viewer->can('clinical.view');
+
         $history = $this->relationLoaded('medicalHistory')
             ? $this->medicalHistory
             : $this->medicalHistory()->first();
@@ -128,6 +131,10 @@ class Patient extends Model
 
         if ($history->takes_anticoagulants === true) {
             $alerts[] = 'Anticoagulantes';
+        }
+
+        if ($limited) {
+            return $alerts;
         }
 
         if ($history->is_pregnant === true) {

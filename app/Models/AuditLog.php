@@ -16,6 +16,7 @@ class AuditLog extends Model
      * @var list<string>
      */
     protected $fillable = [
+        'clinic_id',
         'actor_type',
         'user_id',
         'actor_patient_id',

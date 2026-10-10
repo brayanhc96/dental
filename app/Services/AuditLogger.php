@@ -16,8 +16,10 @@ class AuditLogger
     {
         $actor = auth()->user();
         $agent = request()->userAgent();
+        $clinicId = $this->resolveClinicId($actor, $auditable, $new);
 
         return AuditLog::query()->create([
+            'clinic_id' => $clinicId,
             'actor_type' => $actor instanceof User ? 'user' : 'system',
             'user_id' => $actor instanceof User ? $actor->id : null,
             'action' => $action,
@@ -28,5 +30,34 @@ class AuditLogger
             'ip' => request()->ip(),
             'user_agent' => is_string($agent) && $agent !== '' ? substr($agent, 0, 255) : null,
         ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $new
+     */
+    private function resolveClinicId(?User $actor, ?Model $auditable, array $new): int
+    {
+        if ($actor instanceof User && is_numeric($actor->clinic_id)) {
+            return (int) $actor->clinic_id;
+        }
+
+        if ($auditable !== null && is_numeric($auditable->getAttribute('clinic_id'))) {
+            return (int) $auditable->getAttribute('clinic_id');
+        }
+
+        $email = $new['email'] ?? null;
+
+        if (is_string($email) && $email !== '') {
+            $user = User::query()
+                ->withoutGlobalScope('clinic')
+                ->where('email', $email)
+                ->first();
+
+            if ($user !== null && is_numeric($user->clinic_id)) {
+                return (int) $user->clinic_id;
+            }
+        }
+
+        return 1;
     }
 }
