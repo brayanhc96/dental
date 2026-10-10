@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Enums\UserRole;
+use App\Models\Patient;
 use App\Models\User;
+use App\Policies\DocumentTemplatePolicy;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Support\Facades\Auth;
@@ -27,6 +29,13 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::before(function ($user, string $ability) {
             return $user instanceof User && $user->hasRole(UserRole::Admin->value) ? true : null;
+        });
+
+        Gate::define('issue-prescription', function (User $user, Patient $patient): bool {
+            return app(DocumentTemplatePolicy::class)->issuePrescription($user, $patient);
+        });
+        Gate::define('issue-consent', function (User $user, Patient $patient): bool {
+            return app(DocumentTemplatePolicy::class)->issueConsent($user, $patient);
         });
 
         Auth::resolved(function (AuthManager $auth): void {

@@ -123,6 +123,12 @@ new #[Layout('layouts.app')] class extends Component
     >
         <x-slot:actions>
             <a href="{{ route('patients.odontogram', $patient) }}" wire:navigate class="btn-outline">Odontograma</a>
+            @can('issue-prescription', $patient)
+                <a href="{{ route('patients.prescription.pdf', $patient) }}" class="btn-outline">Descargar receta</a>
+            @endcan
+            @can('issue-consent', $patient)
+                <a href="{{ route('patients.consent.pdf', $patient) }}" class="btn-outline">Descargar consentimiento</a>
+            @endcan
         </x-slot:actions>
     </x-page-header>
 
