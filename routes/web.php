@@ -40,4 +40,5 @@ if (app()->isLocal()) {
     Volt::route('_componentes', 'pages.ui-kit')->middleware('auth')->name('ui-kit');
 }
 
+require __DIR__.'/modules/pdf.php';
 require __DIR__.'/auth.php';
