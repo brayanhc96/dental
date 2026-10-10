@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToClinic;
 use Illuminate\Database\Eloquent\Model;
 
 class TrustedDevice extends Model
 {
+    use BelongsToClinic;
+
     public const UPDATED_AT = null;
 
     /**

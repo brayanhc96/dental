@@ -84,3 +84,11 @@
 - Decisiones tomadas y por qué: recepción sin `clinical.view` recibe 403 en `/patients/{id}/clinical`; el asistente ya tiene el permiso por rol (no volví a crear `can_view_clinical`). `trusted_devices` sin `clinic_id`. El perfil ya no muestra «eliminar cuenta»; desactivar está en Equipo. Trait `Auditable` no: ningún modelo audita create/update/delete todavía.
 - Pendientes / dudas: 2FA opcional del prompt. Policies de pacientes cuando exista el módulo. Citas futuras al desactivar siguen vacías hasta la agenda. No pude recorrer la UI en el navegador (el llenado del login quedó bloqueado); lo cubren los tests HTTP.
 - Tests: `vendor/bin/pint` OK. `php artisan test` → 71 passed. PHPStan OK.
+
+## 2026-10-10 01:15 (America/Lima) · F1-02 clinics y scope
+
+- Qué hice: tabla `clinics` (una fila, id 1, con `ipress_code`) y `clinic_id` en `users`, `audit_logs` y `trusted_devices`. Trait `BelongsToClinic`: filtra y rellena la clínica del usuario ya autenticado. El login sigue viendo el usuario porque el scope no corre si la sesión todavía no tiene usuario.
+- Archivos tocados: migraciones `140000` y `140001`, `Clinic`, `BelongsToClinic`, `User`, `AuditLog`, `TrustedDevice`, factory, `tests/Feature/ClinicScopeTest.php`, kanban, Estado vivo, `MODELO-DATOS.md`, esta bitácora.
+- Decisiones tomadas y por qué: no hay tabla `branches` (ADR: sedes fuera de F1). `users.email` sigue único global. `clinic_id` no es fillable. Catálogos Spatie y tablas de sistema sin `clinic_id`.
+- Pendientes / dudas: 2FA sigue opcional. Policies de pacientes y citas futuras esperan esos módulos. Siguiente menor: seeder `catalogo_minsa`.
+- Tests: `vendor/bin/pint` OK. `php artisan test` → 74 passed. PHPStan OK.

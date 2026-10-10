@@ -24,8 +24,8 @@ Checklist de cierre de fase M0: [`CURSOR-CHECKLIST-FASES.md`](CURSOR-CHECKLIST-F
 |-------|--------|
 | **Actualizado** | 2026-10-10 (America/Lima) |
 | **Rama de trabajo** | `feat/claude-base` |
-| **Último commit** | ver `git log -1` — feat(auth): equipo, auditoría y PIN |
-| **Kanban en curso** | ninguna (F1-03 pasó a revisión) |
+| **Último commit** | ver `git log -1` — feat(saas): clinics y scope clinic_id |
+| **Kanban en curso** | ninguna (F1-02 pasó a revisión) |
 | **Kanban en revisión** | F1-01 — base M0 (falta seeder `catalogo_minsa`, no bloquea M1) |
 
 ### Ya hecho (no rehacer)
@@ -36,12 +36,13 @@ Checklist de cierre de fase M0: [`CURSOR-CHECKLIST-FASES.md`](CURSOR-CHECKLIST-F
 - Admin demo: `admin@consultorio.test` / `password`
 - Columnas de `users` (perfil, PIN nullable, soft delete) y `audit_logs` con listeners `auth.login` / `auth.login_failed` / `auth.logout`. Sin `can_view_clinical` ni `clinic_id`. Hora en UTC.
 - M1 usable: Equipo, auditoría (hora Lima), throttle 5/10 min, cambio obligatorio de contraseña, PIN solo en `trusted_devices`. 2FA no se hizo (el prompt lo deja opcional).
+- F1-02: `clinics` (id 1) y `clinic_id` en usuarios, auditoría y PCs habilitadas. Scope por clínica del usuario logueado. Sin sedes.
 - Zip DentalPin fuera de git; no `laravel new` otra vez
 
 ### Siguiente bloque recomendado
 
-1. **F1-02:** tabla `clinics` + `clinic_id` + global scope (migración aparte, Claude)
-2. **F1-01 pendiente menor:** seeder `catalogo_minsa` desde `docs/normativa/minsa_hallazgos.json`
+1. **F1-01 pendiente menor:** seeder `catalogo_minsa` desde `docs/normativa/minsa_hallazgos.json`
+2. **F1-04:** servicios, horarios y precios (Claude)
 
 ### Entorno local
 
