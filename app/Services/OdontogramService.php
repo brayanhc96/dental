@@ -173,6 +173,42 @@ final class OdontogramService
         return $finding;
     }
 
+    /** Especificaciones y observaciones (NTS 188, 5.14 y 5.15). Solo en el odontograma vigente; se audita si cambian. */
+    public function saveNotes(Odontogram $chart, ?string $specifications, ?string $observations): Odontogram
+    {
+        Gate::authorize('update', $chart);
+
+        if ($chart->status !== OdontogramStatus::Active) {
+            throw new DomainRuleException('El odontograma está cerrado.', 'status');
+        }
+
+        $old = $chart->only(['specifications', 'observations']);
+        $new = [
+            'specifications' => $this->noteText($specifications),
+            'observations' => $this->noteText($observations),
+        ];
+
+        if ($new === $old) {
+            return $chart;
+        }
+
+        $chart->forceFill($new)->save();
+        $this->audit->log('odontograms.notes_saved', $chart, $old, $new);
+
+        return $chart;
+    }
+
+    private function noteText(?string $text): ?string
+    {
+        $value = trim((string) $text);
+
+        if (mb_strlen($value) > 2000) {
+            throw ValidationException::withMessages(['notes' => 'Las notas no pueden pasar de 2000 caracteres.']);
+        }
+
+        return $value === '' ? null : $value;
+    }
+
     private function originFor(string $marking): FindingOrigin
     {
         if (str_contains($marking, 'cara')) {
