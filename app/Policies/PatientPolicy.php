@@ -46,4 +46,9 @@ class PatientPolicy
     {
         return $user->can('clinical.edit');
     }
+
+    public function registerPayment(User $user, Patient $patient): bool
+    {
+        return $user->can('payments.create');
+    }
 }
