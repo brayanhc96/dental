@@ -22,3 +22,4 @@
 - [2026-10-10 10:45 Cursor] F1-01: `minsa_findings` + `CatalogoMinsaSeeder` (38+1). 75 tests. Siguiente: F1-04 (Claude).
 - [2026-10-10 11:00 Cursor] F1-04 backend a revisión: horarios, sillones, feriados, catálogo/precios. 82 tests. Sin UI Settings. Siguiente: F1-05 o UI config.
 - [2026-10-10 11:15 Cursor] F1-05 backend a revisión: patients + SequenceService + policy. 88 tests. Siguiente: F1-06 UI pacientes.
+- [2026-10-10 11:30 Cursor] F1-06 UI a revisión: directorio, alta y ficha. 92 tests. Siguiente: F1-07 agenda backend.

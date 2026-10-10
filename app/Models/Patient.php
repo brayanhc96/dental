@@ -8,6 +8,7 @@ use App\Enums\Sex;
 use App\Models\Concerns\BelongsToClinic;
 use App\Support\ClinicClock;
 use Database\Factories\PatientFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -157,6 +158,48 @@ class Patient extends Model
         }
 
         return $alerts;
+    }
+
+    /**
+     * @param  Builder<Patient>  $query
+     */
+    public function scopeSearch(Builder $query, string $term): void
+    {
+        $term = trim($term);
+
+        if ($term === '') {
+            return;
+        }
+
+        $folded = mb_strtolower(strtr($term, [
+            'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n',
+            'Á' => 'a', 'É' => 'e', 'Í' => 'i', 'Ó' => 'o', 'Ú' => 'u', 'Ü' => 'u', 'Ñ' => 'n',
+        ]));
+        $digits = preg_replace('/\D+/', '', $term) ?? '';
+
+        $fold = static function (string $column): string {
+            return "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LOWER({$column}),'á','a'),'é','e'),'í','i'),'ó','o'),'ú','u'),'ñ','n')";
+        };
+
+        $query->where(function (Builder $inner) use ($folded, $digits, $fold): void {
+            foreach (['first_names', 'paternal_surname', 'maternal_surname', 'clinical_record_number', 'document_number'] as $column) {
+                $inner->orWhereRaw($fold($column).' like ?', ['%'.$folded.'%']);
+            }
+
+            if ($digits === '') {
+                return;
+            }
+
+            $phone = match (true) {
+                str_starts_with($digits, '51') && strlen($digits) === 11 => '+'.$digits,
+                strlen($digits) === 9 => '+51'.$digits,
+                default => null,
+            };
+
+            if ($phone !== null) {
+                $inner->orWhere('phone_e164', $phone);
+            }
+        });
     }
 
     /**

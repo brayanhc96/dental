@@ -28,9 +28,9 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 |-------|--------|
 | **Actualizado** | 2026-10-10 (America/Lima) |
 | **Rama de trabajo** | `feat/claude-base` |
-| **Último commit** | ver `git log -1` — feat(patients): CRUD backend y SequenceService |
+| **Último commit** | ver `git log -1` — feat(patients): UI directorio, alta y ficha |
 | **Kanban en curso** | ninguna |
-| **Kanban en revisión** | F1-01…F1-05 |
+| **Kanban en revisión** | F1-01…F1-06 |
 
 ### Ya hecho (no rehacer)
 
@@ -43,13 +43,14 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 - F1-02: `clinics` (id 1) y `clinic_id` en usuarios, auditoría y PCs habilitadas. Scope por clínica del usuario logueado. Sin sedes.
 - Catálogo odontograma: `minsa_findings` + `CatalogoMinsaSeeder` desde `database/data/minsa_hallazgos.json` (38 NTS + `extraccion_indicada`).
 - F1-04 backend: rooms, clinic_hours, professional_schedules, schedule_exceptions, catálogo servicios/precios + seeders. COP en `users` (Equipo). Sin sedes. Sin pantallas Settings Livewire.
-- F1-05 backend: `sequences`+`SequenceService`, `patients`/`medical_histories`/`patient_files`, Create/Archive/Unarchive, `PatientPolicy`. Sin UI Livewire (F1-06). Sin MergePatients ni seed ubigeo.
+- F1-05 backend: `sequences`+`SequenceService`, `patients`/`medical_histories`/`patient_files`, Create/Archive/Unarchive, `PatientPolicy`. Sin MergePatients ni seed ubigeo.
+- F1-06 UI: `/pacientes` listado, alta/edición y ficha. Búsqueda sin tilde y por celular. Anamnesis solo con `clinical.view`.
 - Zip DentalPin fuera de git; no `laravel new` otra vez
 
 ### Siguiente bloque recomendado
 
-1. **F1-06:** UI Livewire pacientes (listado, ficha, alta) — Cursor
-2. Revisión humana F1-01…05 antes de merge a `main`
+1. **F1-07:** agenda backend (citas, solapes) — o UI Settings de config si preferís pulir F1-04
+2. Revisión humana F1-01…06 antes de merge a `main`
 
 ### Entorno local
 

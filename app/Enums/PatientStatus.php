@@ -16,4 +16,13 @@ enum PatientStatus: string
             self::Archived => 'Archivado',
         };
     }
+
+    public function color(): string
+    {
+        return match ($this) {
+            self::Active => 'ok',
+            self::Prospect => 'warn',
+            self::Archived => 'mute',
+        };
+    }
 }

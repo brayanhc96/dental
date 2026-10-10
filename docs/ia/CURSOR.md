@@ -123,3 +123,11 @@
 - Decisiones: sin UI Livewire (F1-06); sin MergePatients ni UbigeoSeeder; disco archivos `local` (private en UI después).
 - Pendientes: F1-06 UI pacientes.
 - Tests: pint OK; `php artisan test` → 88 passed; PHPStan OK.
+
+## 2026-10-10 11:30 (America/Lima) · F1-06 UI pacientes
+
+- Qué hice: Volt `/pacientes`, `/pacientes/nuevo`, ficha y edición. Búsqueda sin tilde y por celular, filtro de estado, paginado 25. Alta usa `CreatePatient`. Ficha muestra alertas; anamnesis solo con `clinical.view`. Archivar/reactivar. Rail ya apunta a `patients.index`.
+- Archivos tocados: vistas Volt, rutas, `Patient::scopeSearch`, `PatientStatus::color()`, tests, kanban, Estado vivo, esta bitácora. **Sin borrados.**
+- Decisiones: sin subida de archivos, merge ni pestañas de citas/pagos. Middleware de ficha usa permiso `patients.view` (el `can:view,patient` devolvía 403 en rutas Volt).
+- Pendientes: F1-07 agenda backend.
+- Tests: pint OK; `php artisan test` → 92 passed; PHPStan OK. Navegador: login admin, alta María Pérez → HC-000001, búsqueda `perez` la encuentra.
