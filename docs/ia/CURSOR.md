@@ -312,3 +312,22 @@
 - Verificación: `vendor/bin/pint --test` passed; `php -d memory_limit=1G vendor/bin/phpstan analyse --memory-limit=1G` exit 0 (sin errores fuera de la excepción); `php artisan test` **183 passed**; `npm run build` OK.
 - Nota: PHPStan con el límite de 128 MB de PHP falla por memoria en el worker paralelo; para CI usar `--memory-limit=1G` o `php -d memory_limit=1G`.
 - GATE-0: **OK** (con la excepción documentada del odontograma).
+
+## 2026-10-10 19:30 (America/Lima) - Oleada 1 (carriles SET y SHELL) en feat/integration
+
+- Secuencial, un solo working tree. Sin tocar odontograma, API pública de citas ni presupuesto F1-18.
+- **Carril SET**
+  - `/configuracion/servicios` (`pages/settings/services/index`): categorías, servicios con modo de cobro, afectación IGV, duración, reservable en línea y precio de lista Normal (usa `Service`, `ServiceCategory`, `ServicePrice`, `PriceList`; `PriceResolver` no se cambió). Permiso `services.manage` (ya existía; solo admin). Autorización en ruta `can:` y en cada acción con `abort_unless`. Desactivar, no borrar.
+  - `/configuracion/horarios` (`pages/settings/schedule/index`): turnos de la clínica con `ClinicHoursGuard` (sin cruce), sillones con nombre único por clínica, excepciones (feriado/vacaciones/bloqueo/horario reducido) con hora de Lima → UTC vía `ClinicClock`, y horario por profesional solo para usuarios con rol odontólogo. Permiso `settings.manage` (ya existía; solo admin).
+  - Tarjetas Servicios y Horarios en `pages/settings/index` con `@can`.
+  - Tests: `ServicesSettingsTest` (7), `ScheduleSettingsTest` (7). Cubren listado, crear/editar, código duplicado, recepción/asistente → 403, aislamiento entre clínicas, feriado de día completo en UTC.
+- **Carril SHELL**
+  - `navigation.blade.php`: ítems con permiso (Caja solo `cash.open_close`; Ajustes si tiene alguna sección). Antes el asistente veía enlaces que daban 403. Caja marca activo también para `patients.payment` y `payments.*` (cobros y recibo). Placeholders intactos. Tests `NavigationVisibilityTest` (3).
+  - Tema claro/oscuro: ya existía (script en `partials/head` antes de pintar + toggle en rail escritorio). No se cambió.
+- **Bug encontrado y corregido:** `addException` usaba `??` con «Hasta» vacío (`''`), la fecha de fin quedaba vacía y la excepción de un día fallaba. Ahora `?:`.
+- **Verificación**
+  - `pint --test` passed. `phpstan analyse --memory-limit=1G` exit 0. `npm run build` OK.
+  - `php artisan test`: 200 passed (base 183; +17 nuevos).
+  - Navegador (BD de desarrollo, admin): `/configuracion/servicios` y `/configuracion/horarios` renderizan a escritorio (screenshot), y la barra móvil muestra 5 accesos (Inicio, Agenda, Pacientes, Caja, Ajustes). Verificación de 390 px incompleta: la captura no quedó bien encuadrada tras la emulación. Login/pacientes/agenda/caja: cubiertos por los tests existentes (`AgendaPageTest`, `PatientPagesTest`, `CashierPageTest`), no revisados a mano en navegador.
+- **Riesgo observado:** un test de `ServicesSettingsTest` falló una vez con `Deadlock found` en `model_has_roles` (transitorio, la segunda corrida pasó). Revisar si vuelve.
+- **Pendientes / no hecho:** auditoría de cambios de servicios y horarios (`AuditLogger`); toggle de tema en móvil (dentistas y asistentes no ven Ajustes en móvil); IGV del catálogo solo por servicio, sin ajuste global (`tax_settings.manage` sin modelo); revisión de contraste y foco de tablas con last-20-percent y web-design-guidelines sin completar.
