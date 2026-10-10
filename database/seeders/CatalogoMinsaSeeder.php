@@ -54,7 +54,7 @@ class CatalogoMinsaSeeder extends Seeder
                 'marking_type' => 'pieza_grafico+recuadro',
                 'color_rule' => 'siempre_rojo',
                 'location' => '—',
-                'drawing' => '—',
+                'drawing' => 'Sin dibujo en la pieza (no es hallazgo NTS 188); solo sigla EX en el recuadro.',
                 'notes' => 'Convención propia de la clínica (fuera de la NTS).',
                 'page' => null,
                 'requires_variant' => null,

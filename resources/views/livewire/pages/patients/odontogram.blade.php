@@ -1279,7 +1279,7 @@ new #[Layout('layouts.app')] class extends Component
 
                                 @if (count($selectedFinding->abbreviations ?? []) > 1)
                                     <div>
-                                        <p class="field-label">Sigla</p>
+                                        <p class="field-label">{{ $findingCode === 'giroversion' ? 'Sentido del giro' : 'Sigla' }}</p>
                                         <div class="mt-1 flex flex-wrap gap-1.5">
                                             @foreach ($selectedFinding->abbreviations as $sigla)
                                                 <button type="button" wire:click="setAbbreviation('{{ $sigla }}')" aria-pressed="{{ $abbreviation === $sigla ? 'true' : 'false' }}" @class([

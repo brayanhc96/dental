@@ -313,7 +313,11 @@ final class OdontogramCanvas
                 if ($kind === 'ring') {
                     $teeth[$tooth]['ring'] = $condition;
                 } else {
-                    $teeth[$tooth]['symbols'][] = ['kind' => $kind, 'condition' => $condition];
+                    $symbol = ['kind' => $kind, 'condition' => $condition];
+                    if ($code === 'giroversion' && in_array($finding->abbreviation, ['H', 'A'], true)) {
+                        $symbol['direction'] = (string) $finding->abbreviation;
+                    }
+                    $teeth[$tooth]['symbols'][] = $symbol;
                 }
             }
 

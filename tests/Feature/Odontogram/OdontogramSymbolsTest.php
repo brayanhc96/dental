@@ -46,3 +46,27 @@ test('el sellante se dibuja como fisura en la oclusal y pide su sigla S', functi
         ->assertHasNoErrors()
         ->assertSee('data-style="fissure"', false);
 });
+
+test('la giroversión exige sentido H o A y dibuja la flecha según la elección', function () {
+    $patient = Patient::factory()->create(['birth_date' => '1990-01-01']);
+
+    Volt::test('pages.patients.odontogram', ['patient' => $patient])
+        ->call('openInitial')
+        ->call('pickTooth', 11)
+        ->call('pickFinding', 'giroversion')
+        ->call('applyMarking')
+        ->assertSet('findingCode', 'giroversion');
+
+    expect($patient->activeOdontogram()?->findings()->count())->toBe(0);
+
+    Volt::test('pages.patients.odontogram', ['patient' => $patient])
+        ->call('openInitial')
+        ->call('pickTooth', 11)
+        ->call('pickFinding', 'giroversion')
+        ->assertSee('Sentido del giro', false)
+        ->set('abbreviation', 'A')
+        ->call('applyMarking')
+        ->assertHasNoErrors();
+
+    expect($patient->activeOdontogram()?->findings()->first()?->abbreviation)->toBe('A');
+});

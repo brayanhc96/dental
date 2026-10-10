@@ -264,3 +264,12 @@
 - **`git log feat/cursor-odontograma..feat/cashier --oneline`**: un solo commit → `e2abf65` (conteo `rev-list` = 1). No hay otros commits únicos en la antigua `feat/cashier`.
 - Acción: **`git branch -m feat/cashier archivo/cashier`** (rama conservada, tip `e2abf65`; no borrada). Ningún cherry-pick ni merge: nada útil que portar.
 - Siguiente trabajo: solo en `feat/cursor-odontograma` (partes d–f del rediseño cuando el humano diga «sigue»).
+
+## 2026-10-10 19:15 (America/Lima) — Commit docs + cierre parte (c) NTS
+
+- Commit **`8827fb1`** `docs: reglas y bitacoras`: `.cursor/rules/{caveman-full,skills-global,caveman-ultra}.mdc`, `docs/ia/CURSOR.md`, `docs/ia/TAREAS.md` (incluye inventario ramas, renombre `archivo/cashier`, entradas partes b/c).
+- Parte (c) — remate en la misma rama (pendiente commit código):
+  - Giroversión 6.1.13: catálogo `sigla` H/A + `requiere_variante` sentido; UI «Sentido del giro»; flecha espejada si A.
+  - Leyenda: nota extracción indicada (EX, sin figura NTS).
+  - Seeder `extraccion_indicada`: texto de dibujo aclaratorio.
+- Rama activa: `feat/cursor-odontograma`.

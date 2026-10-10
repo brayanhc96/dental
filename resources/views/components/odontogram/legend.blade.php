@@ -7,7 +7,8 @@
         ['kind' => 'fracture', 'label' => 'Fractura (siempre roja)'],
     ];
     $spanSamples = [
-        ['kind' => 'diastema', 'label' => 'Diastema'],        ['kind' => 'bridge', 'label' => 'Prótesis fija (puente)'],
+        ['kind' => 'diastema', 'label' => 'Diastema'],
+        ['kind' => 'bridge', 'label' => 'Prótesis fija (puente)'],
         ['kind' => 'removable', 'label' => 'Prótesis removible'],
         ['kind' => 'edentulous', 'label' => 'Edéntulo total'],
     ];
@@ -40,5 +41,5 @@
         @endforeach
     </ul>
 
-    <p class="mt-3 text-[11px] text-mute">Las figuras de esta leyenda van en negro; en el gráfico toman azul o rojo según el estado registrado.</p>
+    <p class="mt-3 text-[11px] text-mute">Las figuras de esta leyenda van en negro; en el gráfico toman azul o rojo según el estado registrado. Extracción indicada: convención de la clínica (sigla EX), sin figura NTS en la pieza.</p>
 </div>

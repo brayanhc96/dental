@@ -133,6 +133,20 @@ test('sellantes dibuja fisuras y la restauración temporal conserva su contorno'
         ->and($faces['M']['style'])->toBe('outline');
 });
 
+test('la giroversión refleja el sentido antihorario en el símbolo', function () {
+    $horario = (new OdontogramFinding)->forceFill([
+        'finding_code' => 'giroversion', 'origin' => 'tooth', 'condition' => 'good', 'tooth' => 11, 'abbreviation' => 'H',
+    ]);
+    $anti = (new OdontogramFinding)->forceFill([
+        'finding_code' => 'giroversion', 'origin' => 'tooth', 'condition' => 'good', 'tooth' => 12, 'abbreviation' => 'A',
+    ]);
+
+    $paint = OdontogramCanvas::paint([$horario, $anti]);
+
+    expect($paint['teeth'][11]['symbols'][0])->toBe(['kind' => 'curve', 'condition' => 'good', 'direction' => 'H'])
+        ->and($paint['teeth'][12]['symbols'][0])->toBe(['kind' => 'curve', 'condition' => 'good', 'direction' => 'A']);
+});
+
 test('la pieza ausente lleva aspa y la extracción indicada no dibuja figura MINSA', function () {
     $absent = (new OdontogramFinding)->forceFill([
         'finding_code' => 'pieza_ausente', 'origin' => 'tooth', 'condition' => 'good', 'tooth' => 16, 'abbreviation' => 'DAO',
