@@ -24,7 +24,7 @@ Checklist de cierre de fase M0: [`CURSOR-CHECKLIST-FASES.md`](CURSOR-CHECKLIST-F
 |-------|--------|
 | **Actualizado** | 2026-10-10 (America/Lima) |
 | **Rama de trabajo** | `feat/claude-base` |
-| **Último commit** | `52eb17f` — feat(auth): roles Spatie y arreglo de foco en reglas de negocio |
+| **Último commit** | `2c6b931` — docs: handoff INICIO-SESION para cada chat nuevo |
 | **Kanban en curso** | **F1-03** — Auth / M1 (Cursor) |
 | **Kanban en revisión** | F1-01 — base M0 (falta seeder `catalogo_minsa`, no bloquea M1) |
 
