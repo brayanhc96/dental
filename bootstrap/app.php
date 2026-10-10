@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\DomainRuleException;
+use App\Http\Middleware\EnsurePasswordChanged;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -19,7 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->web(append: [
+            EnsurePasswordChanged::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // API: siempre JSON en español, sin trazas ni textos en inglés (spec §4.5.6, defecto D12).

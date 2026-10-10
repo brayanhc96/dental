@@ -13,6 +13,16 @@ Route::view('profile', 'profile')
     ->middleware(['auth'])
     ->name('profile');
 
+Volt::route('configuracion', 'pages.settings.index')->middleware('auth')->name('settings.index');
+Volt::route('configuracion/equipo', 'pages.settings.team.index')->middleware('auth')->name('settings.team.index');
+Volt::route('configuracion/equipo/nuevo', 'pages.settings.team.form')->middleware('auth')->name('settings.team.create');
+Volt::route('configuracion/equipo/{user}/editar', 'pages.settings.team.form')->middleware('auth')->name('settings.team.edit');
+Volt::route('configuracion/auditoria', 'pages.settings.audit.index')->middleware('auth')->name('settings.audit.index');
+
+Route::get('patients/{patient}/clinical', function () {
+    return response('Historia clínica', 200);
+})->middleware(['auth', 'can:clinical.view'])->name('patients.clinical');
+
 // Catálogo de componentes para desarrollo (referencia de UI para Cursor). Nunca en producción.
 if (app()->isLocal()) {
     Volt::route('_componentes', 'pages.ui-kit')->middleware('auth')->name('ui-kit');

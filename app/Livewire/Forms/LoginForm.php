@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Forms;
 
-use Illuminate\Auth\Events\Lockout;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -30,8 +30,17 @@ class LoginForm extends Form
     {
         $this->ensureIsNotRateLimited();
 
+        $existing = User::query()->where('email', $this->email)->first();
+        if ($existing instanceof User && ! $existing->is_active) {
+            RateLimiter::hit($this->throttleKey(), 600);
+
+            throw ValidationException::withMessages([
+                'form.email' => 'Esta cuenta está desactivada.',
+            ]);
+        }
+
         if (! Auth::attempt($this->only(['email', 'password']), $this->remember)) {
-            RateLimiter::hit($this->throttleKey());
+            RateLimiter::hit($this->throttleKey(), 600);
 
             throw ValidationException::withMessages([
                 'form.email' => trans('auth.failed'),
@@ -50,15 +59,8 @@ class LoginForm extends Form
             return;
         }
 
-        event(new Lockout(request()));
-
-        $seconds = RateLimiter::availableIn($this->throttleKey());
-
         throw ValidationException::withMessages([
-            'form.email' => trans('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
+            'form.email' => 'Demasiados intentos. Vuelve a intentarlo en 10 minutos.',
         ]);
     }
 

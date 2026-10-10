@@ -3,13 +3,15 @@
 Estados: `pendiente` · `en curso` · `revisión` · `hecho` · `bloqueado`
 
 > Prioridad: `matriz-funcionalidades-unificada.md`. Implementación UX: `informe-funcionalidades-saas-demo.md` + `prompts-v2.md` (Laravel). Réplica profunda: DentalPin. **1.ª pasada: Claude Opus alto** (Prompts 0–11 hasta donde llegue); Cursor después. Secuencial, una tarea `en curso`.
+>
+> Tablero en Asana (import + MCP): [`ASANA.md`](ASANA.md) · CSV: [`asana/import-fase-1.csv`](asana/import-fase-1.csv).
 
 | ID | Fase | Módulo | Tarea | Agente | Estado | Rama | Notas |
 |----|------|--------|-------|--------|--------|------|-------|
 | F1-00 | 1 | Docs | Leer matriz + informe UX + guía v2 + DentalPin; dudas; ERD unificado; migraciones; alinear Prompts 0–11 con filas F1 | Claude Code (Opus alto) | hecho | — | Aprobado 2026-10-09. Commit docs `617fcc2` en `main` / `feat/claude-base`. ADR y riesgos F1-1…4 en `DECISIONES.md`; cron Verpex → F1-00b |
 | F1-01 | 1 | Base | Prompt 0 → Laravel 12, tokens Tailwind, tablas base, seed `catalogo_minsa` (JSON pendiente) | Claude Code (Opus alto) | revisión | feat/claude-base | Bootstrap, phpstan, errores web, CI (sin push), checklist de navegador y foco en `birth_date`. Falta el seeder `catalogo_minsa` (no bloquea M1) |
 | F1-02 | 1 | SaaS | Migraciones/modelos: `clinics`, `branches`, global scope `clinic_id` | Claude Code | pendiente | feat/saas-clinics | |
-| F1-03 | 1 | Auth | Login, `spatie/laravel-permission`, roles MVP (admin, odontólogo, recepción, asistente), policies base | Cursor | en curso [Cursor] | feat/claude-base | **2026-10-10:** columnas de `users` (sin `can_view_clinical` ni `clinic_id`), `pin_hash`/`pin_set_at`, `audit_logs`, listeners de login/fallo/logout, `last_login_at` en UTC. Falta: PIN, throttle propio, middleware de cambiar contraseña, pantalla Equipo, listado de auditoría |
+| F1-03 | 1 | Auth | Login, `spatie/laravel-permission`, roles MVP (admin, odontólogo, recepción, asistente), policies base | Cursor | revisión | feat/claude-base | **2026-10-10:** Equipo, auditoría en hora Lima, throttle 5/10 min, `must_change_password`, PIN en PC habilitada (`trusted_devices`). Sin `can_view_clinical` ni `clinic_id`. 2FA queda fuera (el prompt lo deja opcional). Policies de pacientes cuando exista el módulo |
 | F1-04 | 1 | Config | Servicios, sedes, horarios, profesionales (COP), catálogo servicios/precios (backend) | Claude Code | pendiente | feat/config-clinic | |
 | F1-05 | 1 | Pacientes | Migraciones, modelos, policies, servicios CRUD paciente (ubigeo, antecedentes, adjuntos) | Claude Code | pendiente | feat/patients-backend | |
 | F1-06 | 1 | Pacientes | UI Livewire: listado, ficha, alta/edición, búsqueda y paginación | Cursor | pendiente | feat/patients-ui | Depende F1-05 |

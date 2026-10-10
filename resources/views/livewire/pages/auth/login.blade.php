@@ -1,6 +1,8 @@
 <?php
 
 use App\Livewire\Forms\LoginForm;
+use App\Models\User;
+use App\Services\TrustedDevices;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
@@ -8,6 +10,18 @@ use Livewire\Volt\Component;
 new #[Layout('layouts.guest')] class extends Component
 {
     public LoginForm $form;
+
+    public function with(): array
+    {
+        $trusted = app(TrustedDevices::class)->findCurrent() !== null;
+
+        return [
+            'trustedDevice' => $trusted,
+            'pinUsers' => $trusted
+                ? User::query()->where('is_active', true)->whereNotNull('pin_hash')->orderBy('name')->get(['name', 'email'])
+                : collect(),
+        ];
+    }
 
     /**
      * Handle an incoming authentication request.
@@ -49,4 +63,30 @@ new #[Layout('layouts.guest')] class extends Component
             <span wire:loading wire:target="login">Ingresando…</span>
         </button>
     </form>
+
+    @if ($trustedDevice)
+        <form method="POST" action="{{ route('login.pin') }}" class="mt-8 space-y-4 border-t border-line pt-6">
+            @csrf
+            <h2 class="text-sm font-bold text-ink">Entrar con PIN</h2>
+            <p class="text-sm text-mute">Esta PC está habilitada. Elige tu usuario.</p>
+            @if ($pinUsers->isEmpty())
+                <p class="text-sm text-mute">Nadie configuró un PIN todavía.</p>
+            @else
+                <div>
+                    <label for="pin_email" class="field-label">Usuario</label>
+                    <select id="pin_email" name="email" class="field pr-9" required>
+                        @foreach ($pinUsers as $pinUser)
+                            <option value="{{ $pinUser->email }}">{{ $pinUser->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="pin" class="field-label">PIN</label>
+                    <input id="pin" name="pin" type="password" inputmode="numeric" pattern="\d{4,6}" class="field" required @error('pin') aria-invalid="true" aria-describedby="pin-error" @enderror>
+                    <x-field-error name="pin" id="pin-error" />
+                </div>
+                <button type="submit" class="btn-primary w-full">Entrar con PIN</button>
+            @endif
+        </form>
+    @endif
 </div>

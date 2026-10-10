@@ -76,3 +76,11 @@
 - Decisiones tomadas y por qué: no existe `users.can_view_clinical` ni `clinic_id`. `must_change_password` queda en false por defecto para no romper el factory de Breeze; el true es de altas hechas por admin, más adelante. Hora con `now()` (app en UTC), no `ClinicClock`. Acciones: `auth.login`, `auth.login_failed`, `auth.logout`. El fallo no guarda la contraseña. Borrar la cuenta del perfil ahora es soft delete (`assertSoftDeleted`): `fresh()` ignora el scope y veía la fila. Las dos migraciones quedaron dentro de `2c6b931` (el commit de handoff las barrió); este commit cierra modelo, listeners y tests.
 - Pendientes / dudas para el otro asistente o el usuario: PIN y `trusted_devices`, throttle de 5/10 min, middleware `EnsurePasswordChanged`, pantalla Equipo, listado de auditoría en hora Lima, validaciones COP/color, último admin.
 - Tests: `vendor/bin/pint` OK. `php artisan test` → 60 passed. `vendor/bin/phpstan analyse --memory-limit=512M --no-progress` OK.
+
+## 2026-10-10 00:36 (America/Lima) · F1-03 Equipo, auditoría, PIN
+
+- Qué hice: pantalla Equipo (alta/edición, COP, color único, último admin, casilla de agenda de todos). Auditoría filtrable, 50 por página, hora Lima. Throttle de login 5 intentos / 10 min. Middleware que obliga a cambiar la clave temporal. PIN de 4 a 6 dígitos solo si la PC está en `trusted_devices`. Sesión 480 min y «recordarme» 30 días.
+- Archivos tocados: middleware, `LoginForm`, Volt de Equipo y auditoría, perfil (celular, color, PIN), `PinLogin`, migración `trusted_devices`, tests, kanban, Estado vivo, esta bitácora.
+- Decisiones tomadas y por qué: recepción sin `clinical.view` recibe 403 en `/patients/{id}/clinical`; el asistente ya tiene el permiso por rol (no volví a crear `can_view_clinical`). `trusted_devices` sin `clinic_id`. El perfil ya no muestra «eliminar cuenta»; desactivar está en Equipo. Trait `Auditable` no: ningún modelo audita create/update/delete todavía.
+- Pendientes / dudas: 2FA opcional del prompt. Policies de pacientes cuando exista el módulo. Citas futuras al desactivar siguen vacías hasta la agenda. No pude recorrer la UI en el navegador (el llenado del login quedó bloqueado); lo cubren los tests HTTP.
+- Tests: `vendor/bin/pint` OK. `php artisan test` → 71 passed. PHPStan OK.
