@@ -53,6 +53,13 @@ final class SequenceService
         return sprintf('%s-%d-%s', $prefix, $year, str_pad((string) $n, $pad, '0', STR_PAD_LEFT));
     }
 
+    public function internalReceiptNumber(int $year): string
+    {
+        $n = $this->next('payment_receipt_'.$year);
+
+        return $this->yearly('RC', $year, $n, 6);
+    }
+
     private function resolveClinicId(): int
     {
         $user = auth()->user();
