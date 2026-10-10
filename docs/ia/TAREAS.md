@@ -33,3 +33,6 @@
 
 - [2026-10-10 16:00 Cursor] F1-11 rediseño odontograma parte (a) a revisión: e0a8430 en eat/cashier (cabecera, pestañas, layout 65/35, notas, resumen). Partes (b)–(f) pendientes, esperan 'sigue'. Pest 160 OK, pint OK.
 - [2026-10-10 16:30 Cursor] feat/cursor-odontograma: SVG ya en ruta real; pestaña Presupuesto borrador + autoguardado sigla/estado/caras; `_tmp-odo-verify.html` no encontrado en repo. Pest odontograma 35 OK. Espera «aprobado» humano → ver CURSOR.md.
+
+- [2026-10-10 17:00 Cursor] F1-11 rediseño odontograma parte (b) a revisión: e2abf65 en eat/cashier (selector por especialidad, recientes, pincel, atajos). Pest 176 OK. Partes (c)–(f) pendientes.
+- [2026-10-10 18:00 Cursor] F1-11 odontograma parte (c) a revision: commit 515a4ea en feat/cursor-odontograma (desde 642efe5). Sellantes en fisura, fusion como 2 piezas, fractura en linea simple, extraccion sin aspa MINSA, leyenda y pagina del catalogo. Pest 181 OK, pint OK, phpstan OK. Pendiente: giroversion (sentido), npm run build, reseed CatalogoMinsaSeeder. Partes (d)-(f) pendientes.

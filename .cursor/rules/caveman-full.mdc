@@ -1,9 +1,13 @@
 ---
-description: Caveman comunicación — intensidad full, global (todos los proyectos)
-alwaysApply: true
+description: Caveman full — sustituido por caveman-ultra.mdc (no aplicar)
+alwaysApply: false
 ---
 
-# Caveman full (persistente)
+# Caveman full (inactivo)
+
+Usar **caveman-ultra.mdc** (`alwaysApply: true`). Este archivo queda por compatibilidad con copias viejas.
+
+# Caveman full (referencia)
 
 Responder en estilo caveman **full**, sin anunciar el modo. Substance técnica intacta; solo muere relleno.
 

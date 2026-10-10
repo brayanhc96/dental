@@ -228,3 +228,39 @@
 - Qué hice: roadmap aplicado (no solo propuesta) — `docs/coordinacion/SEGURIDAD-SAAS-ROADMAP.md` (fases A/B/C), `docs/operaciones/RESPUESTA-INCIDENTES.md`, ampliación `docs/hosting-verpex.md` (backups, monitoreo, deploy), filas `F1-SEC-01`…`F1-SEC-08` en TAREAS, ADR en DECISIONES, enlaces en `AGENTS.md`; comando `php artisan security:production-smoke` + tests + paso en CI; `scripts/backup-mysql.example.sh`.
 - Pendientes humanos: backups/restore mensual, uptime `/up`, contactos en incidentes, merge/deploy `feat/cursor-seguridad`.
 - Tests: `SecurityProductionSmokeTest` + suite según cierre.
+
+
+## 2026-10-10 17:00 (America/Lima) — F1-11 rediseño odontograma, parte (b)
+
+- Qué hice: selector de hallazgos en tarjetas (componente odontogram/finding-card) con pestañas por área clínica (App\Support\OdontogramSpecialties: caries y restauración, pulpa y endodoncia, ausencias y prótesis, ortodoncia y posición, otros), búsqueda, bloque Recientes (últimos 5 en sesión), popover de ubicación y notas al pasar el cursor o enfocar, pincel (solo hallazgos de pieza completa), atajos /, B, Esc.
+- Flujo: hallazgo + pieza guardan solos cuando no falta nada (dos clics); siglas obligatorias si hay varias; caras múltiples y rango ya existían y se mantienen.
+- Commit: e2abf65 en eat/cashier (sobre e0a8430). Incluye solo odontograma.blade, OdontogramSpecialties, finding-card y OdontogramSelectorTest (9 tests).
+- Incidente: al commitear, git rev-parse HEAD tomó el HEAD de la rama de checkout (eat/cursor-seguridad, de otro agente), y eat/cashier quedó temporalmente en 8674cbc, mal construido. Corregido creando e2abf65 sobre e0a8430 y moviendo la rama con verificación del valor anterior. 8674cbc queda solo en reflog. No se tocó la rama de seguridad.
+- Fuera de este commit (no mío, en working tree): pp/Support/OdontogramBudgetPreview.php y su test unitario (sin trackear), y el cambio en 	ests/Feature/Odontogram/OdontogramHeaderTabsTest.php (test de presupuesto). Pertenecen al trabajo de presupuesto.
+- Verificación visual 1440px: pestañas en varias líneas, tarjetas con siglas, resumen y registro correctos. Popover y pincel cubiertos por tests, no revisados visualmente.
+- Pendientes detectados: la fila de piezas sigue sin caber en la columna 65% a 1440px (geometría fija). Parte (c): símbolos NTS 188 y leyenda exacta.
+- Tests: Pest 176 passed (BD aislada); Pint OK; PHPStan OK en OdontogramSpecialties.
+
+## 2026-10-10 18:00 (America/Lima) - F1-11 rediseño odontograma, parte (c): símbolos NTS 188
+
+- Rama: `feat/cursor-odontograma` (creada por fast-forward desde `e0a8430` hasta `642efe5`, la punta de `feat/cursor-seguridad`, que ya trae presupuesto). Comparé `e2abf65` (`feat/cashier`) con `642efe5`: los archivos del selector son idénticos, así que no hubo nada que traer. `feat/cashier` no se tocó. No hay merge a `main`.
+- Qué hice: sellantes (6.1.35) pasa de contorno a recorrido de fisuras en la oclusal (`fissure`, CSS sin relleno); fusión (6.1.11) pasa a hallazgo de dos piezas (`entre_piezas` en el JSON) y se dibuja con dos óvalos que se cruzan, uno por número; fractura (6.1.10) es una línea simple sin zig-zag; extracción indicada deja de dibujar aspa MINSA (sigue como convención de la clínica, solo sigla); leyenda con etiquetas NTS; seeder de catálogo guarda la primera página cuando el numeral tiene varias (ej. corona 6–7).
+- Ya cumplían y no cambié: color fijo por `color_regla` (validado en `OdontogramService::conditionFor`, la UI pide estado solo en A/R), siglas obligatorias por lista de `abbreviations`, corona temporal en rojo con CT, pulpotomía PP aparte, espigo-muñón, clavija, erupción, extruida/intruida, supernumeraria, transposición, aparato fijo, puentes, removible, completa, edéntulo, geminación (anillo CSS sobre el número), DES.
+- Pendiente: giroversión (6.1.13) necesita sentido horario/antihorario; no hay campo para elegirlo y no lo inventé. Los óvalos de fusión son aplanados (rx 26, ry 11) porque con 48 px entre piezas no se cruzan círculos.
+- Archivos (commit `515a4ea`): `app/Support/OdontogramCanvas.php`, `resources/views/components/odontogram/{tooth,span,legend}.blade.php`, `resources/css/app.css`, `database/seeders/CatalogoMinsaSeeder.php`, `database/data/minsa_hallazgos.json`, `tests/Unit/OdontogramCanvasTest.php` (test de fusión/geminación actualizado), `tests/Feature/Odontogram/OdontogramSymbolsTest.php` (nuevo). Sin borrados.
+- Tests: Pest 181 passed (BD aislada `clinica_dental_test_cursor`); Pint OK; PHPStan OK en OdontogramCanvas.
+- Pendiente humano: `npm run build` para ver el CSS nuevo; `php artisan db:seed --class=CatalogoMinsaSeeder` en bases con catálogo viejo (la fusión cambió de tipo de marcado); decidir el sentido de la giroversión.
+- Nota de repo: `docs/ia/CURSOR.md` y `docs/ia/TAREAS.md` tenían cambios sin commit de otro agente; esta entrada queda sin commit para no mezclarlos.
+
+## 2026-10-10 19:00 (America/Lima) — Cierre rama `feat/cashier` vs `feat/cursor-odontograma`
+
+- Rama activa: **`feat/cursor-odontograma`** @ `515a4ea` (sin cambios de código en este bloque).
+- Comparación selector **`e2abf65`** (`feat/cashier`, parte b) vs punta viva (`515a4ea`):
+  - `git diff e2abf65 HEAD` en `odontogram.blade.php`, `OdontogramSpecialties.php`, `finding-card.blade.php`, `OdontogramSelectorTest.php` → **idénticos** (sin diff).
+  - Lo que `e2abf65` tenía y la viva **no** necesita recuperar del commit aislado:
+    - Nada en el selector: el mismo contenido ya está en `642efe5` (mismo diff de esos cuatro archivos entre `e2abf65` y `642efe5` = vacío).
+    - `OdontogramHeaderTabsTest.php` en `e2abf65` era **peor** (pestaña Presupuesto «Disponible próximamente»); la viva tiene test con `ServiceCatalogSeeder`, líneas y total (`642efe5`+).
+  - La viva añade respecto a `e2abf65`: seguridad SaaS (11 commits), `OdontogramBudgetPreview` + pestaña presupuesto, símbolos NTS (`515a4ea`), etc.
+- **`git log feat/cursor-odontograma..feat/cashier --oneline`**: un solo commit → `e2abf65` (conteo `rev-list` = 1). No hay otros commits únicos en la antigua `feat/cashier`.
+- Acción: **`git branch -m feat/cashier archivo/cashier`** (rama conservada, tip `e2abf65`; no borrada). Ningún cherry-pick ni merge: nada útil que portar.
+- Siguiente trabajo: solo en `feat/cursor-odontograma` (partes d–f del rediseño cuando el humano diga «sigue»).
