@@ -24,6 +24,9 @@ Volt::route('pacientes/nuevo', 'pages.patients.form')->middleware(['auth', 'can:
 Volt::route('pacientes/{patient}/editar', 'pages.patients.form')->middleware(['auth', 'can:patients.update'])->name('patients.edit');
 Volt::route('pacientes/{patient}', 'pages.patients.show')->middleware(['auth', 'can:patients.view'])->name('patients.show');
 
+// Permiso de agenda (view_own o view_all) se valida en mount(): un rol puede tener solo uno de los dos.
+Volt::route('agenda', 'pages.appointments.index')->middleware('auth')->name('appointments.index');
+
 Route::get('patients/{patient}/clinical', function () {
     return response('Historia clínica', 200);
 })->middleware(['auth', 'can:clinical.view'])->name('patients.clinical');

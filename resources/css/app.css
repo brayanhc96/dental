@@ -46,4 +46,23 @@
     .btn-ghost { @apply btn text-ink-2 hover:bg-accent-50; }
     .btn-danger { @apply btn bg-danger text-white; }
     .num { @apply font-num tabular-nums; }
+
+    /* Agenda (FullCalendar): tokens del tema. FullCalendar pone la clase fc en el propio contenedor, por eso .agenda-calendar.fc (no descendiente). */
+    .agenda-calendar.fc {
+        --fc-border-color: var(--line); --fc-page-bg-color: var(--card); --fc-neutral-bg-color: var(--bg);
+        --fc-neutral-text-color: var(--mute); --fc-today-bg-color: var(--accent-50);
+        --fc-non-business-color: var(--line); --fc-now-indicator-color: var(--danger);
+        --fc-event-text-color: #fff; --fc-button-text-color: #fff; --fc-button-bg-color: var(--primary);
+        --fc-button-border-color: var(--primary); --fc-button-hover-bg-color: var(--accent-2);
+        --fc-button-hover-border-color: var(--accent-2); --fc-button-active-bg-color: var(--accent-2);
+        --fc-button-active-border-color: var(--accent-2);
+        color: var(--ink); font-size: 14px;
+    }
+    .agenda-calendar .fc-event { border-radius: 6px; }
+    .agenda-calendar .fc-appt--cancelled,
+    .agenda-calendar .fc-appt--no_show { opacity: .5; }
+    .agenda-calendar .fc-appt--cancelled .fc-event-title { text-decoration: line-through; }
+    .agenda-calendar .fc-bg-event.fc-closed--holiday { background: var(--warn-50); }
+    .agenda-calendar .fc-bg-event.fc-closed--vacation,
+    .agenda-calendar .fc-bg-event.fc-closed--block { background: var(--danger-50); }
 }

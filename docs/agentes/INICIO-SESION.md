@@ -26,12 +26,12 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 | Campo | Valor |
 |-------|--------|
-| **Actualizado** | 2026-10-10 ~11:45 (America/Lima) — handoff a chat nuevo |
+| **Actualizado** | 2026-10-10 ~12:20 (America/Lima) — F1-08 UI agenda commiteada, a revisión |
 | **Rama de trabajo** | `feat/claude-base` (sin push a remoto en esta máquina) |
-| **Último commit** | ver `git log -1` — docs handoff F1-08 (código agenda: `4136cf5`) |
-| **Kanban en curso** | ninguna (al abrir F1-08: marcar **en curso** una sola fila) |
-| **Kanban en revisión** | F1-01…F1-07 |
-| **Working tree** | limpio tras último commit en esta rama |
+| **Último commit** | ver `git log -1` — `feat(appointments): UI agenda FullCalendar, reprogramación y filtros (F1-08)` (padre `4b4bd1d`) |
+| **Kanban en curso** | ninguna |
+| **Kanban en revisión** | F1-01…F1-08 |
+| **Working tree** | limpio tras el commit de F1-08 (sin push). Vistas compiladas en `storage/framework/views` siguen sin trackear (preexistentes, fuera de este commit) |
 
 ### Ya hecho (no rehacer)
 
@@ -47,12 +47,14 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 - F1-05 backend: `sequences`+`SequenceService`, `patients`/`medical_histories`/`patient_files`, Create/Archive/Unarchive, `PatientPolicy`. Sin MergePatients ni seed ubigeo.
 - F1-06 UI: `/pacientes` listado, alta/edición y ficha. Búsqueda sin tilde y por celular. Anamnesis solo con `clinical.view`.
 - F1-07 backend: `appointments` + `appointment_plan_items` (sin FK de plan), estados, solape servidor, horario/feriado Lima, `public_code`. Sin FullCalendar.
+- F1-08 UI: `/agenda` (Volt `pages/appointments/index`) con FullCalendar MIT en `resources/js/agenda.js` (carga aparte desde `window.agendaCalendar`). Filtros, diálogo crear/editar/estado/cancelar, arrastrar con validación del servidor. `AgendaPageTest` (11). Sin DayBoard ni WhatsApp.
 - Zip DentalPin fuera de git; no `laravel new` otra vez
 
 ### Siguiente bloque recomendado
 
-1. **F1-08:** UI agenda FullCalendar + reprogramación y filtros (rama kanban sugiere `feat/appointments-ui`; puede seguir en `feat/claude-base` si el humano no pide rama nueva)
-2. Revisión humana F1-01…07 antes de merge a `main`
+1. **Revisión humana F1-01…F1-08** antes de merge a `main`. Para probar la agenda hacen falta sillones y un odontólogo con horario propio (la BD de desarrollo aún no los tiene: ejecutar `ClinicScheduleSeeder` y crear un usuario con rol dentist).
+2. **Kanban siguiente (Claude):** F1-09 historia clínica backend y F1-10 odontograma MINSA. F1-11 (UI Cursor) depende de ambos.
+3. **Pendientes de agenda (backend, Claude):** método de servicio para editar motivo y notas; guard de estado en `reschedule`; cambio simultáneo de hora y profesional (hoy valida primero con el profesional anterior); `slots()` de huecos; DayBoard del Prompt 5.
 
 ### Handoff — siguiente chat (2026-10-10)
 
