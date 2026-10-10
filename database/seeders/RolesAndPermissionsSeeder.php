@@ -39,7 +39,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $this->role(UserRole::Dentist, [
             'patients.view', 'patients.update',
             'clinical.view', 'clinical.edit',
-            'odontogram.edit', 'odontogram.close',
+            'odontogram.edit', 'odontogram.void_finding', 'odontogram.close',
             'plans.manage', 'quotes.manage', 'quotes.accept',
             'appointments.view_own', 'appointments.manage',
             'reports.view_own',
@@ -47,7 +47,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $this->role(UserRole::Receptionist, [
             'patients.view', 'patients.create', 'patients.update',
             'appointments.view_own', 'appointments.view_all', 'appointments.manage', 'online_bookings.decide',
-            'payments.create', 'payments.void', 'cash.open_close',
+            'payments.create', 'cash.open_close',
             'sales_documents.issue',
             'recalls.manage', 'messages.send_link',
         ]);
@@ -58,10 +58,12 @@ class RolesAndPermissionsSeeder extends Seeder
             'appointments.view_own', 'appointments.view_all', 'appointments.manage',
         ]);
 
-        $admin = User::query()->firstOrCreate(
-            ['email' => 'admin@consultorio.test'],
-            ['name' => 'Administrador', 'password' => 'password'],
-        );
+        $admin = User::query()
+            ->withoutGlobalScope('clinic')
+            ->firstOrCreate(
+                ['email' => 'admin@consultorio.test'],
+                ['name' => 'Administrador', 'password' => 'password', 'clinic_id' => 1],
+            );
         $admin->assignRole(UserRole::Admin->value);
     }
 
