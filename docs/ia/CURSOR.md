@@ -115,3 +115,11 @@
 - Decisiones: sin sedes; sin UI Livewire/plantillas/series/tributario (Prompt 2 UI queda pendiente). COP profesionales = columnas `users` ya hechas en F1-03. Seeders no en `DatabaseSeeder` aún (invocar por clase).
 - Pendientes: UI Settings (horarios, sillones, catálogo) o F1-05 pacientes backend.
 - Tests: pint OK; `php artisan test` → 82 passed; PHPStan OK.
+
+## 2026-10-10 11:15 (America/Lima) · F1-05 backend pacientes
+
+- Qué hice: `sequences` + `SequenceService` (HC-000001…); migraciones patients/medical_histories/patient_files + FK `audit_logs.actor_patient_id`; enums documento/sexo/estado/archivo; modelo Patient (fullName, age, alerts); actions Create/Archive/Unarchive; `PatientPolicy`; factory + 6 tests. F1-05 → revisión.
+- Archivos tocados: migraciones `170000`/`170001`, models/actions/policy/enums/factory/tests, kanban, Estado vivo, esta bitácora. **Sin borrados.**
+- Decisiones: sin UI Livewire (F1-06); sin MergePatients ni UbigeoSeeder; disco archivos `local` (private en UI después).
+- Pendientes: F1-06 UI pacientes.
+- Tests: pint OK; `php artisan test` → 88 passed; PHPStan OK.

@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Actions\Patients;
+
+use App\Enums\PatientStatus;
+use App\Models\Patient;
+use App\Models\User;
+use App\Services\AuditLogger;
+
+final class UnarchivePatient
+{
+    public function __construct(private readonly AuditLogger $audit) {}
+
+    public function execute(Patient $patient, ?User $actor = null): Patient
+    {
+        $actor ??= auth()->user() instanceof User ? auth()->user() : null;
+        $before = ['status' => $patient->status->value];
+
+        $patient->forceFill([
+            'status' => PatientStatus::Active,
+            'archived_at' => null,
+            'updated_by' => $actor?->id,
+        ])->save();
+
+        $this->audit->log('patients.unarchived', $patient, $before, [
+            'status' => PatientStatus::Active->value,
+        ]);
+
+        return $patient->refresh();
+    }
+}

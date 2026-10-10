@@ -15,6 +15,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Traits\HasRoles;
 
+/**
+ * @property int $clinic_id
+ */
 class User extends Authenticatable
 {
     /** @var list<string> */
