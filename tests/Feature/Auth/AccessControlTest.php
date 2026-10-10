@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Models\Patient;
 use App\Models\TrustedDevice;
 use App\Models\User;
 use App\Services\TrustedDevices;
@@ -44,14 +45,15 @@ test('una cuenta inactiva no entra', function () {
 });
 
 test('recepción no ve la historia hasta recibir el permiso directo', function () {
+    $patient = Patient::factory()->create();
     $user = User::factory()->create()->assignRole(UserRole::Receptionist->value);
     $this->actingAs($user);
 
-    $this->get(route('patients.clinical', ['patient' => 1]))->assertForbidden();
+    $this->get(route('patients.clinical', $patient))->assertForbidden();
 
     $user->givePermissionTo('clinical.view');
 
-    $this->get(route('patients.clinical', ['patient' => 1]))->assertOk();
+    $this->get(route('patients.clinical', $patient))->assertOk();
 });
 
 test('el pin solo entra en una pc habilitada', function () {

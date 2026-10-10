@@ -27,9 +27,13 @@ Volt::route('pacientes/{patient}', 'pages.patients.show')->middleware(['auth', '
 // Permiso de agenda (view_own o view_all) se valida en mount(): un rol puede tener solo uno de los dos.
 Volt::route('agenda', 'pages.appointments.index')->middleware('auth')->name('appointments.index');
 
-Route::get('patients/{patient}/clinical', function () {
-    return response('Historia clínica', 200);
-})->middleware(['auth', 'can:clinical.view'])->name('patients.clinical');
+Volt::route('patients/{patient}/clinical', 'pages.patients.clinical')
+    ->middleware(['auth', 'can:clinical.view'])
+    ->name('patients.clinical');
+
+Volt::route('pacientes/{patient}/odontograma', 'pages.patients.odontogram')
+    ->middleware(['auth', 'can:clinical.view'])
+    ->name('patients.odontogram');
 
 // Catálogo de componentes para desarrollo (referencia de UI para Cursor). Nunca en producción.
 if (app()->isLocal()) {

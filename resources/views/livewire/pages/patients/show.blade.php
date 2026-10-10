@@ -31,6 +31,10 @@ new #[Layout('layouts.app')] class extends Component
 <div>
     <x-page-header :title="$patient->full_name" :subtitle="$patient->clinical_record_number" :back="route('patients.index')">
         <x-slot:actions>
+            @can('viewClinical', $patient)
+                <a href="{{ route('patients.clinical', $patient) }}" wire:navigate class="btn-outline">Historia clínica</a>
+                <a href="{{ route('patients.odontogram', $patient) }}" wire:navigate class="btn-outline">Odontograma</a>
+            @endcan
             @can('update', $patient)
                 <a href="{{ route('patients.edit', $patient) }}" wire:navigate class="btn-outline">Editar</a>
             @endcan

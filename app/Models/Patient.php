@@ -233,4 +233,25 @@ class Patient extends Model
     {
         return $this->belongsTo(PriceList::class);
     }
+
+    /**
+     * @return HasMany<Odontogram, $this>
+     */
+    public function odontograms(): HasMany
+    {
+        return $this->hasMany(Odontogram::class);
+    }
+
+    /**
+     * @return HasMany<ClinicalNote, $this>
+     */
+    public function clinicalNotes(): HasMany
+    {
+        return $this->hasMany(ClinicalNote::class);
+    }
+
+    public function activeOdontogram(): ?Odontogram
+    {
+        return $this->odontograms()->where('active_marker', 1)->first();
+    }
 }

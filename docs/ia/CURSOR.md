@@ -168,3 +168,11 @@
 - Decisiones: `treatment_plan_id` y `resolved_by_procedure_id` sin FK (esas tablas no existen). La evolución no copia hallazgos. El asistente marca y no anula (`odontogram.void_finding` solo admin).
 - Pendientes: F1-11 UI. Reglas automáticas del odontograma y presupuesto desde hallazgos (fase 2). Deuda de agenda (motivo/notas, guard de `reschedule`, `slots()`).
 - Tests: pint OK; `php artisan test` 115 passed; PHPStan OK. BD de desarrollo migrada y CIE-10 sembrado. Commit en `feat/claude-base`, sin push.
+
+## 2026-10-10 13:45 (America/Lima) · F1-11 UI historia clínica y odontograma
+
+- Qué hice: pantalla historia (`patients/{patient}/clinical`): auditoría al abrir, listado de notas, alta, firma, descarte y diagnóstico CIE-10 con búsqueda. Odontograma (`pacientes/{patient}/odontograma`): abrir inicial, grilla FDI por dentición (`App\Support\Fdi`), catálogo MINSA, registro de hallazgos vía `OdontogramService`, colores NTS en tokens CSS, evolución y anulación (permiso). Enlaces desde ficha paciente.
+- Archivos tocados: Volt `clinical` y `odontogram`, `routes/web.php`, `Patient` (relaciones), `Fdi.php`, tests `ClinicalRecordPageTest`, `OdontogramPageTest`, `AccessControlTest`, kanban, Estado vivo, esta bitácora. **Sin borrados.**
+- Decisiones: MVP sin lienzo SVG NTS 6A, modos 6C, reglas 6D ni presupuesto; la ruta clínica sigue en inglés (`patients/.../clinical`) por tests y stub previo; odontograma en español `pacientes/.../odontograma`.
+- Pendientes: SVG/caras oclusales (prompt 6A), QA-01…14, presupuesto F1-18; navegador no recorrido en este bloque.
+- Tests: pint OK; `php artisan test` 118 passed; PHPStan OK. Commit sin push.
