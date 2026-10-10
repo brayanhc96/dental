@@ -35,6 +35,8 @@ Volt::route('pacientes/{patient}/odontograma', 'pages.patients.odontogram')
     ->middleware(['auth', 'can:clinical.view'])
     ->name('patients.odontogram');
 
+require __DIR__.'/modules/cashier.php';
+
 // Catálogo de componentes para desarrollo (referencia de UI para Cursor). Nunca en producción.
 if (app()->isLocal()) {
     Volt::route('_componentes', 'pages.ui-kit')->middleware('auth')->name('ui-kit');
