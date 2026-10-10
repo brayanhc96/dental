@@ -22,25 +22,27 @@ class LoginForm extends Form
     public bool $remember = false;
 
     /**
-     * Attempt to authenticate the request's credentials.
-     *
      * @throws ValidationException
      */
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
 
-        $existing = User::query()->where('email', $this->email)->first();
+        $existing = User::query()
+            ->withoutGlobalScope('clinic')
+            ->where('email', $this->email)
+            ->first();
+
         if ($existing instanceof User && ! $existing->is_active) {
-            RateLimiter::hit($this->throttleKey(), 600);
+            $this->registerFailedAttempt();
 
             throw ValidationException::withMessages([
-                'form.email' => 'Esta cuenta está desactivada.',
+                'form.email' => trans('auth.failed'),
             ]);
         }
 
         if (! Auth::attempt($this->only(['email', 'password']), $this->remember)) {
-            RateLimiter::hit($this->throttleKey(), 600);
+            $this->registerFailedAttempt();
 
             throw ValidationException::withMessages([
                 'form.email' => trans('auth.failed'),
@@ -48,27 +50,32 @@ class LoginForm extends Form
         }
 
         RateLimiter::clear($this->throttleKey());
+        RateLimiter::clear($this->accountThrottleKey());
     }
 
-    /**
-     * Ensure the authentication request is not rate limited.
-     */
     protected function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
-            return;
+        if (RateLimiter::tooManyAttempts($this->throttleKey(), 5)
+            || RateLimiter::tooManyAttempts($this->accountThrottleKey(), 5)) {
+            throw ValidationException::withMessages([
+                'form.email' => 'Demasiados intentos. Vuelve a intentarlo en 10 minutos.',
+            ]);
         }
-
-        throw ValidationException::withMessages([
-            'form.email' => 'Demasiados intentos. Vuelve a intentarlo en 10 minutos.',
-        ]);
     }
 
-    /**
-     * Get the authentication rate limiting throttle key.
-     */
+    protected function registerFailedAttempt(): void
+    {
+        RateLimiter::hit($this->throttleKey(), 600);
+        RateLimiter::hit($this->accountThrottleKey(), 600);
+    }
+
     protected function throttleKey(): string
     {
         return Str::transliterate(Str::lower($this->email).'|'.request()->ip());
+    }
+
+    protected function accountThrottleKey(): string
+    {
+        return 'login|account|'.Str::transliterate(Str::lower($this->email));
     }
 }

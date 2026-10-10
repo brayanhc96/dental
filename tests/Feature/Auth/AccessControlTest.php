@@ -39,7 +39,7 @@ test('una cuenta inactiva no entra', function () {
         ->set('form.email', $user->email)
         ->set('form.password', 'password')
         ->call('login')
-        ->assertHasErrors(['form.email' => 'Esta cuenta está desactivada.']);
+        ->assertHasErrors(['form.email']);
 
     $this->assertGuest();
 });
@@ -70,7 +70,11 @@ test('el pin solo entra en una pc habilitada', function () {
 
     $this->assertGuest();
 
+    $this->actingAs($user);
+
     $token = app(TrustedDevices::class)->trust();
+
+    auth()->logout();
 
     $this->withCookie('trusted_device', $token)
         ->post(route('login.pin'), [
