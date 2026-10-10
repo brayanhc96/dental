@@ -26,12 +26,12 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 | Campo | Valor |
 |-------|--------|
-| **Actualizado** | 2026-10-10 ~13:45 (America/Lima) — F1-11 UI HC + odontograma MVP commiteado, a revisión |
-| **Rama de trabajo** | `feat/claude-base` (sin push a remoto en esta máquina) |
-| **Último commit** | ver `git log -1` — `feat(clinical): UI historia clínica y odontograma FDI (F1-11)` |
-| **Kanban en curso** | ninguna |
-| **Kanban en revisión** | F1-01…F1-11 |
-| **Working tree** | limpio tras commit F1-11 (sin push) |
+| **Actualizado** | 2026-10-10 ~16:20 (America/Lima) — hardening seguridad en `feat/cursor-seguridad` (`49cad4f`…`7293b62`); tests 165 OK; sin merge a `main` |
+| **Rama de trabajo** | `feat/cursor-seguridad` |
+| **Último commit** | `7293b62` (docs); bloque seguridad 10 commits hasta `f8ed1f2`; odontograma previo `e0a8430` |
+| **Kanban en curso** | F1-11 rediseño odontograma (partes b–f pendientes; esperar «sigue») |
+| **Kanban en revisión** | F1-01…F1-13 + parche seguridad |
+| **Working tree** | fuera de seguridad: `.cursor/rules/*`, `AGENTS.md`, WIP presupuesto odontograma (sin commit) |
 
 ### Ya hecho (no rehacer)
 

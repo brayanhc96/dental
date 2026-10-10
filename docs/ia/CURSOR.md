@@ -176,3 +176,49 @@
 - Decisiones: MVP sin lienzo SVG NTS 6A, modos 6C, reglas 6D ni presupuesto; la ruta clínica sigue en inglés (`patients/.../clinical`) por tests y stub previo; odontograma en español `pacientes/.../odontograma`.
 - Pendientes: SVG/caras oclusales (prompt 6A), QA-01…14, presupuesto F1-18; navegador no recorrido en este bloque.
 - Tests: pint OK; `php artisan test` 118 passed; PHPStan OK. Commit sin push.
+
+## 2026-10-10 14:10 (America/Lima) · F1-12 + F1-13 caja y cobros
+
+- Qué hice: backend M9 (`cash_sessions` por usuario+sillón, `payments` RC-AAAA-NNNNNN vía `SequenceService`, `payment_allocations`, stub `quotes` para imputación). Servicios `PaymentService`, `CashSessionService`, `PatientBalance` con Money/brick. UI: cobro desde ficha (`/pacientes/{patient}/cobro`), cierre (`/finanzas/caja`), recibo imprimible. Rutas `routes/modules/cashier.php`. `CashPermissionsSeeder` (`payments.view`; asistente sin caja). Sin SUNAT.
+- Archivos tocados: migraciones `2026_10_11_100000`–`100003`, modelos/enums/policies/services, Volt cash/payment/receipt, ficha paciente, tests `PaymentServiceTest`/`CashierPageTest`, kanban, esta bitácora. **Sin borrados** en layouts ni `app.css`.
+- Decisiones: «sede» = `room_id` (sin `branches` F1). Presupuesto completo queda F1-18; tabla `quotes` mínima solo para abonos. Lista KPI caja / estado de cuenta / WhatsApp fuera de este bloque.
+- Pendientes: F1-14 PDF; enlace rail a caja (navigation protegida); sembrar `CashPermissionsSeeder` en deploy.
+- Tests: pint OK; `php artisan test` 126 passed; PHPStan OK (512M). Sin commit hasta que el humano lo pida.
+
+## 2026-10-10 14:58 (America/Lima) — F1-11 UI odontograma SVG (fases 1 y 2)
+
+- Qué hice: odontograma SVG por pieza con 5 caras clicables (vestibular, lingual o palatino, mesial, distal, oclusal o incisal), raíces arriba o abajo según la arcada y formas de incisivo, canino, premolar y molar. Panel de registro con catálogo MINSA filtrado; al elegir un hallazgo completo se guarda y se pinta en azul `#1C4FD1` (bueno o realizado) o rojo `#C0271F` (malo o pendiente) con su figura NTS 188. Selector de dentición (permanente 11–48, temporal 51–85, mixta) limitado a lo que admite el odontograma, leyenda bajo el gráfico y arcadas con desplazamiento horizontal en celular. Sin cambios en modelos, migraciones ni API.
+- Archivos tocados: `app/Support/OdontogramCanvas.php` (nuevo), `resources/views/components/odontogram/tooth.blade.php`, `span.blade.php` y `legend.blade.php` (nuevos), `resources/views/livewire/pages/patients/odontogram.blade.php`, `resources/css/app.css` (bloque `.odo-*` al final), `tests/Feature/Odontogram/OdontogramSvgPageTest.php` y `tests/Unit/OdontogramCanvasTest.php` (nuevos). **Sin borrados.**
+- Commits en `feat/cashier` (sin push): `7955d56` «feat(odontogram): UI SVG con caras y hallazgos» y `1ceafef` «feat(odontogram): página completa rediseñada». Creados con `commit-tree` porque el wrapper de `git commit --trailer "Co-authored-by: Cursor <cursoragent@cursor.com>"` inyecta `--trailer`. La caja (F1-12/13) ya estaba commiteada (`b483fd3`, `def5ed6`) y no entró en estos commits.
+- Decisiones: el selector cambia solo la vista; no altera el odontograma ni la validación de hallazgos. Una arcada (p. ej., edéntulo total) se dibuja en cada fila de su arcada; en la mixta, permanente y temporal. Fusión y geminación como anillo sobre el número. Sellantes como contorno (aproximación: la norma pide el recorrido de la fisura). Figuras NTS 188 aproximadas: falta revisión clínica.
+- Pendientes: en celular el panel de registro queda debajo del gráfico (sin bottom sheet). Navegador: verificación con vista previa estática (sin login ni BD de desarrollo); el panel lateral en escritorio no quedó revisado visualmente.
+- Tests: pint OK; `php artisan test` 146 passed; PHPStan OK en `OdontogramCanvas.php`; `npm run build` OK.
+
+## 2026-10-10 15:40 (America/Lima) · Auditoría seguridad F1 (hardening)
+
+- Qué hice: cierre del plan de auditoría — registro público off, `clinic_id` sin default en users/audit/trusted_devices, PIN y PCs por clínica con expiración y revocación, pagos con void/duplicados, HC (firmar/borrar, `signed_by`), `#[Locked]` en Volt sensibles, scope tenant fail-closed en HTTP, login/PIN throttle y contraseñas staff, `SecurityHeaders`, alertas médicas sin `clinical.view`, auditoría de vistas, `$guarded` en modelos críticos, ADR en DECISIONES, roles (recepción sin `payments.void`, dentista `odontogram.void_finding`).
+- Archivos tocados: ver `git status` en rama `feat/cashier` (migraciones `2026_10_11_120000`–`120001`, servicios auth/pagos/PIN, policies, middleware, tests `PinClinicIsolationTest`, `ClinicalNoteAuthorizationTest`, `SecurityHeadersTest`, etc.). **Sin borrados** de docs largos.
+- Decisiones: `AuditLogger` siempre escribe `clinic_id` (actor, auditable o email); sin actor en consola el scope de clínica no filtra (seed/artisan); colas deben impersonar clínica o usar `withoutGlobalScope` explícito.
+- Pendientes: **commits temáticos** (~10) si el humano lo pide; push; revisión navegador post-CSP.
+- Tests: `vendor/bin/pint` OK; `php artisan test` **160 passed**; `composer audit` sin CVE (2 paquetes abandoned informativos).
+
+
+## 2026-10-10 16:00 (America/Lima) — F1-11 rediseño odontograma, parte (a)
+
+- Qué hice: cabecera sticky (paciente, edad, HC, DNI, alertas en rojo, selector de versión Inicial/Evolución N, botones Historia clínica / Imprimir MINSA (deshabilitado) / Nueva evolución); pestañas Odontograma / Presupuesto / Evolución / Historial (solo Odontograma activa); layout 65/35 en ≥1280px; notas (especificaciones y observaciones) con autoguardado y auditoría; resumen de la boca con conteos y hallazgos agrupados por pieza/arcada; versiones anteriores en solo lectura.
+- Capturas de referencia (commit separado \90cfcee\): \docs/referencia/ref-odontograma/\. Del análisis: DentalPin manda en la interacción (resumen → ficha de pieza → catálogo); NTS 188 manda en símbolos y colores. No se copió código, textos ni íconos.
+- Archivos: \pp/Services/OdontogramService.php\ (saveNotes, solo adiciones), \esources/views/livewire/pages/patients/odontogram.blade.php\, \	ests/Feature/Odontogram/OdontogramHeaderTabsTest.php\ (10 tests).
+- Verificación visual: vista renderizada con sesión real del demo (BD aislada) en 1440px: cabecera, pestañas, columnas y resumen correctos. El login del navegador no funcionó (diagnóstico pendiente, no bloquea); la captura se hizo con HTML generado y un marco temporal, ya borrados.
+- Pendientes detectados (no resueltos en (a)): en 1440px la fila de piezas (geometría fija de 48 px por celda) no cabe en la columna 65% y hace scroll horizontal; decidir si escalar la geometría (parte f) o aceptar scroll.
+- Decisiones: "Editar" en el resumen abre la pieza (los hallazgos son inmutables, NTS 5.6: corregir = anular y registrar de nuevo). "Crear presupuesto" queda deshabilitado sin pendientes en rojo.
+- Tests: Pest 160 passed (BD aislada \clinica_dental_test_cursor\); pint OK.
+- Commits en \eat/cashier\ (sin push): \90cfcee\ (docs referencia) y \e0a8430\ (parte a). Docs de coordinación no commiteados (tenían cambios previos de otro trabajo).
+- Modelo: sigue Composer 2.5 para la UI; partes (d) presupuesto y migraciones pasan a Claude/Grok según \model-routing\.
+
+## 2026-10-10 16:30 (America/Lima) · Unificar odontograma REAL (feat/cursor-odontograma)
+
+- Qué hice: rama `feat/cursor-odontograma` desde `feat/cashier`. Prototipo `_tmp-odo-verify.html` **no está en el repo** ni respondió en `127.0.0.1:8123` (búsqueda en disco y Synology vacía). El diseño con dientes SVG ya vive en la ruta real: `x-odontogram.tooth`, `OdontogramCanvas`, CSS `.odo-*` en `resources/css/app.css` (commits `7955d56`, `1ceafef`, `e0a8430`). Añadí borrador de **Presupuesto** desde hallazgos en rojo + autoguardado al elegir estado/sigla/caras cuando el hallazgo ya está completo.
+- Archivos tocados: `app/Support/OdontogramBudgetPreview.php` (nuevo), `resources/views/livewire/pages/patients/odontogram.blade.php`, `tests/Unit/OdontogramBudgetPreviewTest.php` (nuevo), `tests/Feature/Odontogram/OdontogramHeaderTabsTest.php`, `docs/ia/CURSOR.md`, `docs/ia/TAREAS.md`. **Sin borrados** (incl. no se tocó `_tmp-odo-verify.html` porque no existe en el workspace).
+- Decisiones: presupuesto = vista borrador (mapeo fijo hallazgo→código de servicio + `PriceResolver`); F1-18 sigue para presupuesto formal. Colores NTS: `#1C4FD1` / `#C0271F` vía tokens `--odonto-blue` / `--odonto-red`.
+- Pendientes / humano: copiar `_tmp-odo-verify.html` y assets al repo si hay diff visual vs producción; `npm run build` si solo ves números (CSS viejo); `php artisan db:seed --class=ServiceCatalogSeeder` para precios en presupuesto; **esperar «aprobado»** antes de borrar prototipo o merge.
+- Tests: `php artisan test --filter=Odontogram` → **35 passed**. Navegador: `http://127.0.0.1:8000/pacientes/1/odontograma` — piezas SVG, caras V/L/M/D/O, leyenda NTS, pestañas. Suite completa: fallos previos en BD test (`permissions` / catálogo); no revalidada entera en este bloque.

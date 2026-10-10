@@ -28,3 +28,8 @@
 - [2026-10-10 12:10 Cursor] F1-08 UI a revisión: `/agenda` con FullCalendar, filtros, diálogo crear/editar/estado/cancelar y arrastre validado por el servidor. 110 tests. Siguiente en kanban: F1-09 y F1-10 (Claude); revisión humana F1-01…F1-08.
 - [2026-10-10 12:55 Cursor] F1-09 y F1-10 backend commiteados, a revisión: notas clínicas, CIE-10 importable, odontograma inicial/evolución. 115 tests. Sin push. Siguiente: F1-11 UI.
 - [2026-10-10 13:45 Cursor] F1-11 UI a revisión: historia clínica + odontograma FDI MVP. 118 tests. Sin push. Siguiente: revisión humana F1-01…F1-11 o F1-12 caja (Claude).
+- [2026-10-10 14:10 Cursor] feat/cashier: F1-12+F1-13 caja/cobros backend+UI, 126 tests, a revisión. Sin commit.
+- [2026-10-10 14:58 Cursor] F1-11 UI odontograma SVG (fases 1 y 2) a revisión: commits `7955d56` y `1ceafef` en `feat/cashier`, selector de dentición, leyenda, 146 tests. Sin push.
+
+- [2026-10-10 16:00 Cursor] F1-11 rediseño odontograma parte (a) a revisión: e0a8430 en eat/cashier (cabecera, pestañas, layout 65/35, notas, resumen). Partes (b)–(f) pendientes, esperan 'sigue'. Pest 160 OK, pint OK.
+- [2026-10-10 16:30 Cursor] feat/cursor-odontograma: SVG ya en ruta real; pestaña Presupuesto borrador + autoguardado sigla/estado/caras; `_tmp-odo-verify.html` no encontrado en repo. Pest odontograma 35 OK. Espera «aprobado» humano → ver CURSOR.md.
