@@ -66,3 +66,34 @@ composer install --no-dev --optimize-autoloader
 - `.env.example` con drivers documentados (`mysql`, `redis`).
 - README con comandos de optimize y nota Cloudflare.
 - Health check ligero (`/up` Laravel 11+) sin exponer datos.
+
+## Backups MySQL (obligatorio con datos reales)
+
+- **Frecuencia:** dump diario (cron en servidor o backup automático de cPanel si Verpex lo ofrece).
+- **Retención:** mínimo 30 días; copia off-site (otro disco, S3, NAS) semanal.
+- **Restore:** probar restauración en BD vacía **al menos una vez al mes** (documentar minutos y pasos).
+- **Script de referencia:** [`scripts/backup-mysql.example.sh`](../scripts/backup-mysql.example.sh) (ajustar usuario, ruta, nunca commitear contraseñas).
+- **Qué incluir:** solo BD de la app; `storage/` por separado si hay adjuntos de pacientes (`patient_files`).
+
+## Monitoreo mínimo
+
+| Señal | Cómo |
+|-------|------|
+| App viva | HTTP GET `https://tu-dominio/up` cada 1–5 min (UptimeRobot, Better Stack, Cloudflare Health Checks) |
+| Errores 5xx | Logs Laravel + alerta si > N en 15 min |
+| Disco / BD | Alertas cPanel o script; MySQL no al 95% |
+| Cola atascada | Si usas `QUEUE_CONNECTION=database`, revisar `jobs` / `failed_jobs` |
+
+No hace falta APM caro en MVP; sí hace falta **saber cuando cae** antes que el consultorio.
+
+## Deploy seguro (resumen)
+
+Ver checklist completo en [`docs/coordinacion/SEGURIDAD-SAAS-ROADMAP.md`](coordinacion/SEGURIDAD-SAAS-ROADMAP.md).
+
+```bash
+php artisan migrate --force
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+php artisan security:production-smoke
+```
+
+Incidentes: [`docs/operaciones/RESPUESTA-INCIDENTES.md`](operaciones/RESPUESTA-INCIDENTES.md).

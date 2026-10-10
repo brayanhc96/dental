@@ -28,7 +28,7 @@ test('el middleware de cola con clinic_id solo cuenta pacientes de esa clínica'
     Patient::factory()->create(['clinic_id' => $clinicB->id]);
 
     $job = new CountClinicPatients($clinicA->id);
-    $middleware = new ApplyClinicContext();
+    $middleware = new ApplyClinicContext;
 
     $count = $middleware->handle($job, fn (CountClinicPatients $queued) => $queued->handle());
 
@@ -36,14 +36,14 @@ test('el middleware de cola con clinic_id solo cuenta pacientes de esa clínica'
 });
 
 test('un job con middleware y sin clinic_id falla al procesarse', function () {
-    expect(fn () => dispatch_sync(new ProbeMissingClinicJob()))->toThrow(MissingClinicContextException::class);
+    expect(fn () => dispatch_sync(new ProbeMissingClinicJob))->toThrow(MissingClinicContextException::class);
 });
 
 test('un job en cola sin contexto de clínica no ve datos tenant', function () {
     $clinic = Clinic::query()->find(1) ?? Clinic::factory()->create();
     Patient::factory()->create(['clinic_id' => $clinic->id]);
 
-    $job = new ProbePatientCountJob();
+    $job = new ProbePatientCountJob;
     $job->handle();
 
     expect($job->seen)->toBe(0);

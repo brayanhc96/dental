@@ -30,4 +30,12 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecho` · `bloqueado`
 | F1-19 | 1 | Presupuesto | UI presupuesto bajo el odontograma + aceptación | Claude/Cursor | pendiente | feat/claude-quotes-ui | Propuesta F1-00. Depende F1-18 |
 | F1-20 | 1 | Atención | Registrar atención: evolución, procedimientos realizados, CIE-10 (spec M8 / Prompt 5) | Claude Code | pendiente | feat/claude-clinical-care | Propuesta F1-00. Depende F1-07, F1-18 |
 | F1-00b | 1 | Hosting | Humano: confirmar Cron Jobs en cPanel Verpex (`* * * * * php /ruta/artisan schedule:run`) y límite de ejecuciones | Humano | pendiente | — | Hasta confirmar: cola `database`, scheduler en README, sin Horizon (ADR riesgo F1-4) |
+| F1-SEC-01 | 1 | Seguridad | Roadmap SaaS (fases A/B/C) documentado | Cursor | hecho | feat/cursor-seguridad | `docs/coordinacion/SEGURIDAD-SAAS-ROADMAP.md` + incidentes + backup ejemplo |
+| F1-SEC-02 | 1 | Seguridad | Smoke deploy `php artisan security:production-smoke` | Cursor | hecho | feat/cursor-seguridad | Comando + tests; usar en cada deploy prod |
+| F1-SEC-03 | 1 | Seguridad | Backups MySQL + restore mensual probado | Humano | pendiente | — | `scripts/backup-mysql.example.sh`, `hosting-verpex.md` § Backups |
+| F1-SEC-04 | 1 | Seguridad | Monitoreo uptime `/up` + alertas 5xx/disco | Humano | pendiente | — | Ver `hosting-verpex.md` § Monitoreo |
+| F1-SEC-05 | 1 | Seguridad | Completar contactos en `RESPUESTA-INCIDENTES.md` | Humano | pendiente | — | Antes de pacientes reales en prod |
+| F1-SEC-06 | 1 | Seguridad | Merge/deploy rama hardening app (`feat/cursor-seguridad`) | Humano | pendiente | — | Tras revisión y `migrate` en prod |
+| F1-SEC-07 | 1 | Seguridad | Revisión seguridad al cerrar **portal** (M12B) | Claude/Cursor | pendiente | — | Checklist fase B en roadmap |
+| F1-SEC-08 | 1 | Seguridad | 2FA admin + CSP estricta + pentest pre-GA | Claude/Humano | pendiente | — | Fase C; antes de escalar clientes |
 | F1-21 | 1 | Catálogos | Import CIE-10 / ubigeo completo — fuente y URL en DECISIONES cuando se confirme | Claude Code | bloqueado | — | Bloqueado: falta fuente oficial; F1 usa subconjunto demo |

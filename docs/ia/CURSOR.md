@@ -222,3 +222,9 @@
 - Decisiones: presupuesto = vista borrador (mapeo fijo hallazgo→código de servicio + `PriceResolver`); F1-18 sigue para presupuesto formal. Colores NTS: `#1C4FD1` / `#C0271F` vía tokens `--odonto-blue` / `--odonto-red`.
 - Pendientes / humano: copiar `_tmp-odo-verify.html` y assets al repo si hay diff visual vs producción; `npm run build` si solo ves números (CSS viejo); `php artisan db:seed --class=ServiceCatalogSeeder` para precios en presupuesto; **esperar «aprobado»** antes de borrar prototipo o merge.
 - Tests: `php artisan test --filter=Odontogram` → **35 passed**. Navegador: `http://127.0.0.1:8000/pacientes/1/odontograma` — piezas SVG, caras V/L/M/D/O, leyenda NTS, pestañas. Suite completa: fallos previos en BD test (`permissions` / catálogo); no revalidada entera en este bloque.
+
+## 2026-10-10 16:35 (America/Lima) · Roadmap seguridad SaaS (ops + fases)
+
+- Qué hice: roadmap aplicado (no solo propuesta) — `docs/coordinacion/SEGURIDAD-SAAS-ROADMAP.md` (fases A/B/C), `docs/operaciones/RESPUESTA-INCIDENTES.md`, ampliación `docs/hosting-verpex.md` (backups, monitoreo, deploy), filas `F1-SEC-01`…`F1-SEC-08` en TAREAS, ADR en DECISIONES, enlaces en `AGENTS.md`; comando `php artisan security:production-smoke` + tests + paso en CI; `scripts/backup-mysql.example.sh`.
+- Pendientes humanos: backups/restore mensual, uptime `/up`, contactos en incidentes, merge/deploy `feat/cursor-seguridad`.
+- Tests: `SecurityProductionSmokeTest` + suite según cierre.
