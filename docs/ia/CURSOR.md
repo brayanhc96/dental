@@ -331,3 +331,27 @@
   - Navegador (BD de desarrollo, admin): `/configuracion/servicios` y `/configuracion/horarios` renderizan a escritorio (screenshot), y la barra móvil muestra 5 accesos (Inicio, Agenda, Pacientes, Caja, Ajustes). Verificación de 390 px incompleta: la captura no quedó bien encuadrada tras la emulación. Login/pacientes/agenda/caja: cubiertos por los tests existentes (`AgendaPageTest`, `PatientPagesTest`, `CashierPageTest`), no revisados a mano en navegador.
 - **Riesgo observado:** un test de `ServicesSettingsTest` falló una vez con `Deadlock found` en `model_has_roles` (transitorio, la segunda corrida pasó). Revisar si vuelve.
 - **Pendientes / no hecho:** auditoría de cambios de servicios y horarios (`AuditLogger`); toggle de tema en móvil (dentistas y asistentes no ven Ajustes en móvil); IGV del catálogo solo por servicio, sin ajuste global (`tax_settings.manage` sin modelo); revisión de contraste y foco de tablas con last-20-percent y web-design-guidelines sin completar.
+
+## 2026-10-10 20:00 (America/Lima) - Oleada 2: HUB paciente + deudas de Oleada 1 en feat/integration
+
+- **Ficha `/pacientes/{id}`** (`pages/patients/show`): pestañas Resumen · Datos · Administración · Galería · Timeline. Estado en URL (`?tab=`, `#[Url]`), tab desconocido cae en Resumen. Accesible: `role=tablist`/`tab`/`tabpanel`, `aria-selected`, roving tabindex, flechas izquierda/derecha por Alpine. Scroll horizontal en móvil.
+  - Resumen: alertas médicas solo con `clinical.view` (a recepción se le muestra un aviso, no las alertas). Próxima cita y última atención con `Appointment::visibleTo`. Saldo con `PatientBalance` solo con `payments.view`. Enlaces HC y odontograma (solo enlace, la pestaña odontograma no se tocó). Acciones Agendar, Cobrar, Editar.
+  - Datos: documento, apodo (`preferred_name`), nacimiento y edad, sexo, celular, correo, dirección, distrito, ubigeo, ocupación, apoderado. Todo viene de columnas que ya existían en `patients`; no hay migración nueva.
+  - Administración: estado y archivo/reactivación (`archive`). Antecedentes solo con `clinical.view`. Actividad reciente paginada (10) de `audit_logs` solo con `audit.view`.
+  - Galería: solo con `clinical.view`, lista de `patient_files` con estado vacío. La subida de archivos no existe aún.
+  - Timeline: stub con estado vacío.
+  - Se quitaron de la cabecera «Cobrar» y «Editar» porque ya están en Resumen (evitar duplicados).
+- **Alta/edición**: campos apodo, ocupación, dirección y distrito, en dos columnas en escritorio y una en móvil. Se guardan en `CreatePatient` y en la actualización. Las reglas de validación de `PatientPolicy` y de `CreatePatient` no cambian.
+- **Deuda Oleada 1**
+  - Auditoría: `settings.services.created|updated` en guardar, activar y categorías; `settings.schedule.updated` en turnos, sillones, excepciones y horario por profesional. Tests que comprueban el registro.
+  - Tema en móvil: franja superior `nav:hidden` en flujo normal, con `x-theme-toggle`. No tapa contenido.
+  - Deadlock `model_has_roles`/`permissions`: `SHOW ENGINE INNODB STATUS` muestra dos transacciones de `Permission::findOrCreate` del seeder de roles, a la vez, sobre `clinica_dental_test` (`insert into permissions ... patients.view` vs `patients.update`). Causa: dos procesos de pruebas en paralelo sobre la misma BD de test. No es código de la app. Mitigación: no lanzar dos `php artisan test` a la vez; el seeder de roles sigue en `beforeEach`. No se cambió la estrategia de BD.
+- **Bugs encontrados y corregidos en esta oleada**
+  - En tests, un texto no coincidía con mayúsculas (`No tienes permiso…`).
+  - Al editar scripts de tests con PowerShell (`Set-Content -Encoding UTF8` sobre contenido leído en ANSI) se doblemente codificaron acentos en tres archivos de test. Corregido releyendo los bytes, y ya no hay `Ã` en el repo.
+  - `PatientPagesTest` esperaba el texto «No tienes permiso para ver la anamnesis» en la ficha. Se mantiene en el resumen para quien no tiene permiso clínico.
+- **Verificación**
+  - `pint` passed. `php artisan test`: **209 passed** (antes 200). `phpstan analyse --memory-limit=1G`: exit 0. `npm run build`: OK.
+  - Navegador en `127.0.0.1:8032`, admin con BD de desarrollo: Resumen, Datos y Administración en escritorio (1440 aprox.); en móvil (390), barra inferior de 5 accesos, franja con tema y pestaña Administración con paginación. La captura de móvil no quedó bien encuadrada, así que no confirmo visualmente el scroll de pestañas a 390.
+  - No se probó navegador como recepción. La cobertura de permisos está en `PatientHubTest`.
+- **Pendientes / no hecho**: chips de antecedentes/alergias en el formulario; selector de ubigeo (falta catálogo); `Agendar` lleva a la agenda sin preseleccionar paciente (la agenda no lee query); timeline real; subida de archivos a la galería; contraste y foco revisados por código, no con herramienta de accesibilidad.

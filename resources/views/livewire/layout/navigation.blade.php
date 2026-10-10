@@ -89,6 +89,14 @@ new class extends Component
         </div>
     </nav>
 
+    {{-- Móvil (< 900 px): franja superior en flujo normal (no tapa contenido) con el cambio de tema. --}}
+    <header class="nav:hidden flex h-12 items-center justify-between bg-rail px-4">
+        <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center" aria-label="Inicio">
+            <x-application-logo class="size-7" />
+        </a>
+        <x-theme-toggle class="grid size-10 place-items-center rounded-lg text-xl text-white/70 hover:bg-rail-hover hover:text-white" />
+    </header>
+
     {{-- Móvil (< 900 px): barra inferior de 5 accesos --}}
     <nav aria-label="Principal" class="nav:hidden fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 bg-rail pb-[env(safe-area-inset-bottom)]">
         @foreach (array_filter($items, fn ($i) => $i[3] && Route::has($i[0])) as [$route, $label, $icon])

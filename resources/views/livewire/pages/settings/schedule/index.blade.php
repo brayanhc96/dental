@@ -92,13 +92,14 @@ new #[Layout('layouts.app')] class extends Component
             return;
         }
 
-        ClinicHour::query()->create([
+        $turn = ClinicHour::query()->create([
             'clinic_id' => $clinicId,
             'weekday' => $this->turn_weekday,
             'start_time' => $start,
             'end_time' => $end,
         ]);
 
+        $this->audit('settings.schedule.updated', $turn, [], ['change' => 'turn_added', 'weekday' => $turn->weekday, 'start' => $start, 'end' => $end]);
         session()->flash('status', 'Turno agregado.');
     }
 
@@ -106,7 +107,9 @@ new #[Layout('layouts.app')] class extends Component
     {
         $this->authorizeManage();
 
-        ClinicHour::query()->findOrFail($id)->delete();
+        $turn = ClinicHour::query()->findOrFail($id);
+        $turn->delete();
+        $this->audit('settings.schedule.updated', $turn, ['weekday' => $turn->weekday], ['change' => 'turn_removed']);
         session()->flash('status', 'Turno eliminado.');
     }
 
@@ -122,7 +125,7 @@ new #[Layout('layouts.app')] class extends Component
             'room_name.unique' => 'Ya existe un sillón con ese nombre.',
         ]);
 
-        Room::query()->create([
+        $room = Room::query()->create([
             'clinic_id' => $clinicId,
             'name' => $validated['room_name'],
             'color' => $validated['room_color'],
@@ -131,6 +134,7 @@ new #[Layout('layouts.app')] class extends Component
         ]);
 
         $this->room_name = '';
+        $this->audit('settings.schedule.updated', $room, [], ['change' => 'room_added', 'name' => $room->name]);
         session()->flash('status', 'Sillón agregado.');
     }
 
@@ -139,7 +143,9 @@ new #[Layout('layouts.app')] class extends Component
         $this->authorizeManage();
 
         $room = Room::query()->findOrFail($id);
+        $old = ['is_active' => $room->is_active];
         $room->update(['is_active' => ! $room->is_active]);
+        $this->audit('settings.schedule.updated', $room, $old, ['is_active' => $room->is_active]);
     }
 
     public function addException(): void
@@ -175,7 +181,7 @@ new #[Layout('layouts.app')] class extends Component
             return;
         }
 
-        ScheduleException::query()->create([
+        $exception = ScheduleException::query()->create([
             'clinic_id' => $clinicId,
             'user_id' => $validated['exc_user_id'] ?: null,
             'room_id' => $validated['exc_room_id'] ?: null,
@@ -187,6 +193,7 @@ new #[Layout('layouts.app')] class extends Component
         ]);
 
         $this->exc_reason = '';
+        $this->audit('settings.schedule.updated', $exception, [], ['change' => 'exception_added', 'type' => $exception->type->value, 'starts_at' => $exception->starts_at->toIso8601String()]);
         session()->flash('status', 'Excepción registrada.');
     }
 
@@ -194,7 +201,9 @@ new #[Layout('layouts.app')] class extends Component
     {
         $this->authorizeManage();
 
-        ScheduleException::query()->findOrFail($id)->delete();
+        $exception = ScheduleException::query()->findOrFail($id);
+        $exception->delete();
+        $this->audit('settings.schedule.updated', $exception, ['type' => $exception->type->value], ['change' => 'exception_removed']);
         session()->flash('status', 'Excepción eliminada.');
     }
 
@@ -240,7 +249,7 @@ new #[Layout('layouts.app')] class extends Component
             return;
         }
 
-        ProfessionalSchedule::query()->create([
+        $proTurn = ProfessionalSchedule::query()->create([
             'clinic_id' => $clinicId,
             'user_id' => $professional->id,
             'weekday' => $validated['pro_weekday'],
@@ -249,6 +258,7 @@ new #[Layout('layouts.app')] class extends Component
             'room_id' => $validated['pro_room_id'] ?: null,
         ]);
 
+        $this->audit('settings.schedule.updated', $proTurn, [], ['change' => 'professional_added', 'user_id' => $proTurn->user_id, 'weekday' => $proTurn->weekday]);
         session()->flash('status', 'Horario del profesional agregado.');
     }
 
@@ -256,8 +266,16 @@ new #[Layout('layouts.app')] class extends Component
     {
         $this->authorizeManage();
 
-        ProfessionalSchedule::query()->findOrFail($id)->delete();
+        $proTurn = ProfessionalSchedule::query()->findOrFail($id);
+        $proTurn->delete();
+        $this->audit('settings.schedule.updated', $proTurn, ['user_id' => $proTurn->user_id], ['change' => 'professional_removed']);
         session()->flash('status', 'Horario eliminado.');
+    }
+
+    /** @param array<string, mixed> $old @param array<string, mixed> $new */
+    private function audit(string $action, \Illuminate\Database\Eloquent\Model $model, array $old, array $new): void
+    {
+        app(\App\Services\AuditLogger::class)->log($action, $model, $old, $new);
     }
 
     private function authorizeManage(): void

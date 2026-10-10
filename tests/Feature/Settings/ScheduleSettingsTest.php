@@ -1,7 +1,8 @@
-<?php
+?<?php
 
 use App\Enums\ScheduleExceptionType;
 use App\Enums\UserRole;
+use App\Models\AuditLog;
 use App\Models\Clinic;
 use App\Models\ClinicHour;
 use App\Models\ProfessionalSchedule;
@@ -126,4 +127,18 @@ test('un turno de otra clínica no se puede borrar', function () {
         ->toThrow(ModelNotFoundException::class);
 
     expect(ClinicHour::query()->withoutGlobalScopes()->whereKey($foreignTurn->id)->exists())->toBeTrue();
+});
+
+test('agregar un turno deja registro en auditoría', function () {
+    $admin = User::factory()->create()->assignRole(UserRole::Admin->value);
+    $this->actingAs($admin);
+
+    Volt::test('pages.settings.schedule.index')
+        ->set('turn_weekday', 4)
+        ->set('turn_start', '08:00')
+        ->set('turn_end', '10:00')
+        ->call('addTurn')
+        ->assertHasNoErrors();
+
+    expect(AuditLog::query()->where('action', 'settings.schedule.updated')->where('clinic_id', 1)->exists())->toBeTrue();
 });

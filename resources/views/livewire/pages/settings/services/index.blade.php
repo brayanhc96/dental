@@ -104,6 +104,10 @@ new #[Layout('layouts.app')] class extends Component
 
         DB::transaction(function () use ($validated, $clinicId): void {
             // Al editar no se toca is_active: se cambia solo con toggle().
+            $before = $this->serviceId
+                ? Service::query()->find($this->serviceId)?->only(['code', 'name', 'category_id', 'default_duration_min'])
+                : null;
+
             $service = $this->serviceId
                 ? Service::query()->findOrFail($this->serviceId)
                 : new Service(['is_active' => true]);
@@ -118,6 +122,13 @@ new #[Layout('layouts.app')] class extends Component
                 'igv_affectation' => $validated['igv_affectation'],
                 'is_bookable_online' => (bool) ($validated['is_bookable_online'] ?? false),
             ])->save();
+
+            $this->audit(
+                $this->serviceId ? 'settings.services.updated' : 'settings.services.created',
+                $service,
+                $before ?? [],
+                ['code' => $service->code, 'name' => $service->name, 'price' => $validated['price'] ?: null],
+            );
 
             $list = $this->defaultList(create: true);
 
@@ -139,7 +150,9 @@ new #[Layout('layouts.app')] class extends Component
         $this->authorizeManage();
 
         $service = Service::query()->findOrFail($id);
+        $old = ['is_active' => $service->is_active];
         $service->update(['is_active' => ! $service->is_active]);
+        $this->audit('settings.services.updated', $service, $old, ['is_active' => $service->is_active]);
     }
 
     public function addCategory(): void
@@ -154,11 +167,12 @@ new #[Layout('layouts.app')] class extends Component
             'newCategory.unique' => 'Ya existe una categoría con ese nombre.',
         ]);
 
-        ServiceCategory::query()->create([
+        $category = ServiceCategory::query()->create([
             'clinic_id' => $clinicId,
             'name' => $validated['newCategory'],
             'sort_order' => (int) ServiceCategory::query()->max('sort_order') + 1,
         ]);
+        $this->audit('settings.services.updated', $category, [], ['category' => $category->name]);
 
         $this->newCategory = '';
         session()->flash('status', 'Categoría creada.');
@@ -167,6 +181,12 @@ new #[Layout('layouts.app')] class extends Component
     private function authorizeManage(): void
     {
         abort_unless(auth()->user()?->can('services.manage'), 403);
+    }
+
+    /** @param array<string, mixed> $old @param array<string, mixed> $new */
+    private function audit(string $action, \Illuminate\Database\Eloquent\Model $model, array $old, array $new): void
+    {
+        app(\App\Services\AuditLogger::class)->log($action, $model, $old, $new);
     }
 
     /** Lista de precios por defecto de la clínica; con create=true la crea si falta (primer uso). */

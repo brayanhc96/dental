@@ -1,8 +1,9 @@
-<?php
+?<?php
 
 use App\Enums\ChargeMode;
 use App\Enums\IgvAffectation;
 use App\Enums\UserRole;
+use App\Models\AuditLog;
 use App\Models\Clinic;
 use App\Models\PriceList;
 use App\Models\Service;
@@ -148,4 +149,21 @@ test('agregar categoría crea una categoría de la clínica', function () {
         ->assertHasNoErrors();
 
     expect(ServiceCategory::query()->where('name', 'Periodoncia')->where('clinic_id', 1)->exists())->toBeTrue();
+});
+
+test('guardar un servicio deja registro en auditoría', function () {
+    $admin = User::factory()->create()->assignRole(UserRole::Admin->value);
+    $this->actingAs($admin);
+
+    Volt::test('pages.settings.services.index')
+        ->set('code', 'AUD-01')
+        ->set('name', 'Servicio auditado')
+        ->set('category_id', $this->category->id)
+        ->set('charge_mode', ChargeMode::PerService->value)
+        ->set('default_duration_min', 30)
+        ->set('igv_affectation', IgvAffectation::Gravado->value)
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(AuditLog::query()->whereIn('action', ['settings.services.created', 'settings.services.updated'])->where('clinic_id', 1)->exists())->toBeTrue();
 });
