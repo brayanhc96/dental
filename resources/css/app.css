@@ -66,3 +66,62 @@
     .agenda-calendar .fc-bg-event.fc-closed--vacation,
     .agenda-calendar .fc-bg-event.fc-closed--block { background: var(--danger-50); }
 }
+
+/* Odontograma NTS 188 (F1-11). Hoja clara fija en ambos temas: los colores oficiales (azul y rojo) conservan contraste.
+   Reglas planas fuera de @layer para que Tailwind no las purgue ni dependa del orden de capas. */
+.odo-board {
+    --odo-paper: #FFFFFF;
+    --odo-ink: #0E1320;
+    --odo-mute: #4B5567;
+    --odo-line: #CBD5E1;
+    --odo-stroke: #475569;
+    --odo-accent: #0E7490;
+    --odo-accent-50: #E4F1F5;
+    --odo-cream: #FFFBF2;
+    background-color: var(--odo-paper);
+    background-image: radial-gradient(#E2E8F0 1px, transparent 1px);
+    background-size: 16px 16px;
+    color: var(--odo-ink);
+}
+.odo-caption { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--odo-mute); text-align: center; }
+.odo-scroll { scrollbar-width: thin; scrollbar-color: var(--odo-line) transparent; }
+.odo-midline { position: relative; flex-shrink: 0; }
+.odo-midline::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px dashed var(--odo-line); }
+.odo-plane { height: 1px; background: var(--odo-line); }
+.odo-cell { position: relative; display: flex; flex-shrink: 0; align-items: center; justify-content: flex-start; gap: 3px; height: 100%; }
+.odo-box { display: flex; box-sizing: border-box; width: 44px; height: 18px; align-items: center; justify-content: center; gap: 3px; overflow: hidden; border: 1px dashed var(--odo-line); border-radius: 6px; font-size: 10px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.odo-box.has-siglas { border: 1px solid var(--odo-stroke); }
+.odo-sigla-good { color: var(--odonto-blue); }
+.odo-sigla-bad { color: var(--odonto-red); }
+.odo-num { display: inline-flex; height: 16px; min-width: 24px; align-items: center; justify-content: center; padding: 0 5px; border-radius: 9999px; font-size: 11px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--odo-ink); background: transparent; transition: background-color .15s ease, box-shadow .15s ease; }
+.odo-num:hover { background: var(--odo-accent-50); }
+.odo-num[aria-pressed='true'] { background: var(--odo-ink); color: #FFFFFF; }
+.odo-num.is-ring-good { box-shadow: 0 0 0 1.5px var(--odonto-blue); }
+.odo-num.is-ring-bad { box-shadow: 0 0 0 1.5px var(--odonto-red); }
+.odo-tooth { display: block; overflow: visible; }
+.odo-tooth [role='button'] { cursor: pointer; }
+.odo-root,
+.odo-crown { fill: var(--odo-paper); stroke: var(--odo-stroke); stroke-width: 1.1; stroke-linejoin: round; }
+.odo-deciduous .odo-root,
+.odo-deciduous .odo-crown { fill: var(--odo-cream); }
+.odo-outline { fill: none; stroke: var(--odo-stroke); stroke-width: 1.3; stroke-linejoin: round; pointer-events: none; }
+.odo-tooth.is-selected .odo-outline { stroke: var(--odo-accent); stroke-width: 2.2; }
+.odo-tooth.is-candidate .odo-outline { stroke: var(--odo-accent); stroke-width: 2; stroke-dasharray: 3 2; }
+.odo-face { fill: var(--odo-paper); stroke: var(--odo-line); stroke-width: .9; stroke-linejoin: round; outline: none; cursor: pointer; transition: fill .15s ease; }
+.odo-deciduous .odo-face { fill: var(--odo-cream); }
+.odo-face:hover { fill: var(--odo-accent-50); }
+.odo-face[data-selected='true'] { stroke: var(--odo-accent); stroke-width: 1.8; stroke-dasharray: 2 1.5; }
+.odo-face:focus-visible { stroke: var(--odo-accent); stroke-width: 2.4; }
+.odo-face[data-state='good'] { fill: var(--odonto-blue); }
+.odo-face[data-state='bad'] { fill: var(--odonto-red); }
+.odo-face[data-style='outline'][data-state='good'] { fill: none; stroke: var(--odonto-blue); stroke-width: 2.4; }
+.odo-face[data-style='outline'][data-state='bad'] { fill: none; stroke: var(--odonto-red); stroke-width: 2.4; }
+.odo-face[data-state='good']:hover,
+.odo-face[data-state='bad']:hover { opacity: .85; }
+.odo-glyph { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.odo-ink-good { stroke: var(--odonto-blue); color: var(--odonto-blue); }
+.odo-ink-bad { stroke: var(--odonto-red); color: var(--odonto-red); }
+.odo-fill-good { fill: var(--odonto-blue); stroke: none; }
+.odo-fill-bad { fill: var(--odonto-red); stroke: none; }
+.odo-text-good { color: var(--odonto-blue); }
+.odo-text-bad { color: var(--odonto-red); }
