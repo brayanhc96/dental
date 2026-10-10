@@ -107,3 +107,11 @@
 - Archivos tocados: `.cursor/rules/*`, `AGENTS.md`, docs agentes/coordinación. **Borrado autorizado:** `AGENTS (1).md` (ADR 2026-10-10).
 - Pendientes: F1-04 con Cursor si el humano lo pide (kanban decía Claude).
 - Tests: no aplica (solo docs).
+
+## 2026-10-10 11:00 (America/Lima) · F1-04 backend config clínica
+
+- Qué hice: migraciones schedule + catálogo; modelos con `BelongsToClinic`; enums ChargeMode/IgvAffectation/ScheduleExceptionType; `PriceResolver`, `QuantityResolver`, `ClinicHoursGuard`; seeders `ClinicScheduleSeeder`, `HolidaysSeeder`, `ServiceCatalogSeeder` (4 precios + resto NULL). Tests 7 nuevos. F1-04 → revisión.
+- Archivos tocados: migraciones `160000`/`160001`, modelos, enums, services, seeders, tests, kanban, Estado vivo, esta bitácora. **Sin borrados.**
+- Decisiones: sin sedes; sin UI Livewire/plantillas/series/tributario (Prompt 2 UI queda pendiente). COP profesionales = columnas `users` ya hechas en F1-03. Seeders no en `DatabaseSeeder` aún (invocar por clase).
+- Pendientes: UI Settings (horarios, sillones, catálogo) o F1-05 pacientes backend.
+- Tests: pint OK; `php artisan test` → 82 passed; PHPStan OK.

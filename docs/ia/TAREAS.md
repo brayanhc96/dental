@@ -20,3 +20,4 @@
 - [2026-10-10 00:36 Cursor] F1-03 a revisión: Equipo, auditoría Lima, throttle, contraseña temporal, PIN en PC habilitada. 71 tests. Siguiente: F1-02 clinics.
 - [2026-10-10 01:15 Cursor] F1-02 a revisión: `clinics` + `clinic_id` y scope. Sin sedes. 74 tests. Siguiente menor: seeder `catalogo_minsa`.
 - [2026-10-10 10:45 Cursor] F1-01: `minsa_findings` + `CatalogoMinsaSeeder` (38+1). 75 tests. Siguiente: F1-04 (Claude).
+- [2026-10-10 11:00 Cursor] F1-04 backend a revisión: horarios, sillones, feriados, catálogo/precios. 82 tests. Sin UI Settings. Siguiente: F1-05 o UI config.

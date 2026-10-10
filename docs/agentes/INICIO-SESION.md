@@ -28,9 +28,9 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 |-------|--------|
 | **Actualizado** | 2026-10-10 (America/Lima) |
 | **Rama de trabajo** | `feat/claude-base` |
-| **Último commit** | ver `git log -1` — docs: guías chat, Asana, limpieza AGENTS |
+| **Último commit** | ver `git log -1` — feat(config): horarios, sillones y catálogo precios |
 | **Kanban en curso** | ninguna |
-| **Kanban en revisión** | F1-01 (base M0), F1-02 (clinics/scope), F1-03 (auth/equipo) |
+| **Kanban en revisión** | F1-01…F1-04 |
 
 ### Ya hecho (no rehacer)
 
@@ -42,12 +42,13 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 - M1 usable: Equipo, auditoría (hora Lima), throttle 5/10 min, cambio obligatorio de contraseña, PIN solo en `trusted_devices`. 2FA no se hizo (el prompt lo deja opcional).
 - F1-02: `clinics` (id 1) y `clinic_id` en usuarios, auditoría y PCs habilitadas. Scope por clínica del usuario logueado. Sin sedes.
 - Catálogo odontograma: `minsa_findings` + `CatalogoMinsaSeeder` desde `database/data/minsa_hallazgos.json` (38 NTS + `extraccion_indicada`).
+- F1-04 backend: rooms, clinic_hours, professional_schedules, schedule_exceptions, catálogo servicios/precios + seeders. COP en `users` (Equipo). Sin sedes. Sin pantallas Settings Livewire.
 - Zip DentalPin fuera de git; no `laravel new` otra vez
 
 ### Siguiente bloque recomendado
 
-1. **F1-04:** servicios, horarios y precios (Claude) — rama `feat/config-clinic`; no abrir sin marcar `en curso` en kanban
-2. Revisión humana de F1-01…03 antes de merge a `main`
+1. **F1-05:** pacientes backend — o UI Settings de config (Livewire) si preferís pulir F1-04
+2. Revisión humana F1-01…04 antes de merge a `main`
 
 ### Entorno local
 
