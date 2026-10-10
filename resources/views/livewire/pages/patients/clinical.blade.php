@@ -7,6 +7,7 @@ use App\Models\Icd10Code;
 use App\Models\Patient;
 use App\Services\ClinicalNoteService;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
 
@@ -14,6 +15,7 @@ new #[Layout('layouts.app')] class extends Component
 {
     use WithPagination;
 
+    #[Locked]
     public Patient $patient;
 
     public string $body = '';
@@ -102,6 +104,11 @@ new #[Layout('layouts.app')] class extends Component
         $this->reset('diagnoseNoteId', 'icd10Search', 'icd10Code');
     }
 
+    public function selectIcd10(string $code): void
+    {
+        $this->icd10Code = $code;
+    }
+
     public function saveDiagnosis(ClinicalNoteService $notes): void
     {
         if ($this->diagnoseNoteId === null || $this->icd10Code === null) {
@@ -170,15 +177,21 @@ new #[Layout('layouts.app')] class extends Component
                             @endif
                         </p>
                     </div>
-                    @can('update', $note)
-                        <div class="flex flex-wrap gap-2">
-                            @if ($note->signed_at === null)
-                                <button type="button" wire:click="signNote({{ $note->id }})" class="btn-outline text-xs">Firmar</button>
-                                <button type="button" wire:click="discardNote({{ $note->id }})" wire:confirm="¿Descartar esta nota?" class="btn-outline text-xs text-danger">Descartar</button>
-                            @endif
-                            <button type="button" wire:click="openDiagnose({{ $note->id }})" class="btn-outline text-xs">CIE-10</button>
+                    <div class="flex flex-wrap gap-2">
+                            @can('sign', $note)
+                                @if ($note->signed_at === null)
+                                    <button type="button" wire:click="signNote({{ $note->id }})" class="btn-outline text-xs">Firmar</button>
+                                @endif
+                            @endcan
+                            @can('delete', $note)
+                                @if ($note->signed_at === null)
+                                    <button type="button" wire:click="discardNote({{ $note->id }})" wire:confirm="¿Descartar esta nota?" class="btn-outline text-xs text-danger">Descartar</button>
+                                @endif
+                            @endcan
+                            @can('update', $note)
+                                <button type="button" wire:click="openDiagnose({{ $note->id }})" class="btn-outline text-xs">CIE-10</button>
+                            @endcan
                         </div>
-                    @endcan
                 </div>
                 <p class="mt-2 whitespace-pre-wrap text-sm text-ink">{{ $note->body }}</p>
                 @if ($note->diagnoses->isNotEmpty())
@@ -213,7 +226,7 @@ new #[Layout('layouts.app')] class extends Component
                     <ul class="max-h-48 space-y-1 overflow-y-auto text-sm">
                         @forelse ($icdResults as $row)
                             <li>
-                                <button type="button" wire:click="$set('icd10Code', '{{ $row->code }}')" @class([
+                                <button type="button" wire:click="selectIcd10(@js($row->code))" @class([
                                     'w-full rounded-lg px-2 py-1.5 text-left hover:bg-accent-50',
                                     'bg-accent-50 ring-1 ring-accent' => $icd10Code === $row->code,
                                 ])>
