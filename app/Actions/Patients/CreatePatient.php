@@ -26,7 +26,13 @@ final class CreatePatient
     public function execute(array $attributes, array $history = [], ?User $actor = null): Patient
     {
         $actor ??= auth()->user() instanceof User ? auth()->user() : null;
-        $clinicId = (int) ($attributes['clinic_id'] ?? ($actor !== null ? $actor->getAttribute('clinic_id') : null) ?? 1);
+        $clinicId = (int) ($attributes['clinic_id'] ?? $actor?->getAttribute('clinic_id'));
+
+        if ($clinicId <= 0) {
+            throw ValidationException::withMessages([
+                'clinic_id' => 'No se pudo determinar la clínica del paciente.',
+            ]);
+        }
 
         $attributes = $this->normalize($attributes);
         $this->assertUniqueDocument($clinicId, $attributes);

@@ -4,6 +4,7 @@ namespace App\Models\Concerns;
 
 use App\Models\Clinic;
 use App\Models\User;
+use App\Support\ClinicContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,9 +14,16 @@ trait BelongsToClinic
     public static function bootBelongsToClinic(): void
     {
         static::addGlobalScope('clinic', function (Builder $builder): void {
-            $clinicId = self::authenticatedClinicId();
+            $clinicId = self::resolvedClinicId();
 
             if ($clinicId === null) {
+                // Login y sesión resuelven User antes de tener clinic_id en contexto.
+                if ($builder->getModel() instanceof User) {
+                    return;
+                }
+
+                $builder->whereRaw('1 = 0');
+
                 return;
             }
 
@@ -27,12 +35,23 @@ trait BelongsToClinic
                 return;
             }
 
-            $clinicId = self::authenticatedClinicId();
+            $clinicId = self::resolvedClinicId();
 
             if ($clinicId !== null) {
                 $model->setAttribute('clinic_id', $clinicId);
             }
         });
+    }
+
+    private static function resolvedClinicId(): ?int
+    {
+        $authId = self::authenticatedClinicId();
+
+        if ($authId !== null) {
+            return $authId;
+        }
+
+        return ClinicContext::id();
     }
 
     /**
