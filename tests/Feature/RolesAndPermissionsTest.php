@@ -16,18 +16,20 @@ test('siembra cuatro roles y el catálogo de permisos', function () {
         ->and(Permission::query()->count())->toBe(36);
 });
 
-test('el odontólogo ve su agenda y no la de todos ni la caja', function () {
+test('el odontólogo ve su agenda y puede anular hallazgos del odontograma', function () {
     $user = User::factory()->create()->assignRole(UserRole::Dentist->value);
 
     expect($user->can('appointments.view_own'))->toBeTrue()
         ->and($user->can('appointments.view_all'))->toBeFalse()
-        ->and($user->can('payments.create'))->toBeFalse();
+        ->and($user->can('payments.create'))->toBeFalse()
+        ->and($user->can('odontogram.void_finding'))->toBeTrue();
 });
 
-test('recepción cobra y no ve la historia hasta que se le conceda', function () {
+test('recepción cobra y no anula cobros ni ve la historia hasta que se le conceda', function () {
     $user = User::factory()->create()->assignRole(UserRole::Receptionist->value);
 
     expect($user->can('payments.create'))->toBeTrue()
+        ->and($user->can('payments.void'))->toBeFalse()
         ->and($user->can('clinical.view'))->toBeFalse();
 
     $user->givePermissionTo('clinical.view');

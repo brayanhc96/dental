@@ -38,6 +38,8 @@ jobs:
 
       - run: composer install --no-interaction --prefer-dist
 
+      - run: composer audit
+
       - run: npm ci && npm run build
 
       - run: cp .env.example .env && php artisan key:generate
