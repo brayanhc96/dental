@@ -9,10 +9,12 @@ use App\Support\ClinicClock;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component
 {
+    #[Locked]
     public ?int $patientId = null;
 
     public string $document_type = 'dni';
@@ -42,8 +44,12 @@ new #[Layout('layouts.app')] class extends Component
     public function mount(?Patient $patient = null): void
     {
         if (! $patient instanceof Patient || ! $patient->exists) {
+            $this->authorize('create', Patient::class);
+
             return;
         }
+
+        $this->authorize('update', $patient);
 
         $this->patientId = $patient->id;
         $this->document_type = $patient->document_type->value;
@@ -118,14 +124,21 @@ new #[Layout('layouts.app')] class extends Component
             'email' => $validated['email'] ?: null,
             'guardian_name' => $validated['guardian_name'] ?: null,
             'status' => $validated['status'],
-            'data_consent_at' => now(),
         ];
 
         if ($this->patientId !== null) {
             $patient = Patient::query()->findOrFail($this->patientId);
+            $this->authorize('update', $patient);
             $this->assertUniqueDocument($patient);
+
+            if ($patient->data_consent_at === null) {
+                $attributes['data_consent_at'] = now();
+            }
+
             $patient->update($attributes);
         } else {
+            $this->authorize('create', Patient::class);
+            $attributes['data_consent_at'] = now();
             $patient = $create->execute($attributes);
         }
 

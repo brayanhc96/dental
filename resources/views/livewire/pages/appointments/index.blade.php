@@ -22,6 +22,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component
@@ -38,8 +39,10 @@ new #[Layout('layouts.app')] class extends Component
     // Diálogo. appointmentId null = cita nueva.
     public bool $dialogOpen = false;
 
+    #[Locked]
     public ?int $appointmentId = null;
 
+    #[Locked]
     public ?int $patientId = null;
 
     public string $patientLabel = '';
@@ -293,6 +296,8 @@ new #[Layout('layouts.app')] class extends Component
         $patient = Patient::query()
             ->whereIn('status', [PatientStatus::Active->value, PatientStatus::Prospect->value])
             ->findOrFail($id);
+
+        $this->authorize('view', $patient);
 
         $this->patientId = $patient->id;
         $this->patientLabel = $patient->full_name;

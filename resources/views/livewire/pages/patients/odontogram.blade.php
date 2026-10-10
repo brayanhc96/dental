@@ -8,7 +8,9 @@ use App\Models\Odontogram;
 use App\Models\OdontogramFinding;
 use App\Models\Patient;
 use App\Services\OdontogramService;
+use App\Services\PriceResolver;
 use App\Support\Fdi;
+use App\Support\OdontogramBudgetPreview;
 use App\Support\OdontogramCanvas;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
@@ -92,6 +94,11 @@ new #[Layout('layouts.app')] class extends Component
             : collect();
 
         $paint = OdontogramCanvas::paint($findings);
+        $budgetLines = OdontogramBudgetPreview::lines(
+            $findings,
+            $this->patient->clinic_id,
+            app(PriceResolver::class),
+        );
 
         return [
             'shown' => $shown,
@@ -121,6 +128,8 @@ new #[Layout('layouts.app')] class extends Component
             'candidates' => $this->candidates(),
             'toothArch' => $this->tooth !== null ? OdontogramCanvas::archOf($this->tooth) : null,
             'toothLabel' => $this->tooth !== null ? OdontogramCanvas::describe($this->tooth) : null,
+            'budgetLines' => $budgetLines,
+            'budgetTotal' => OdontogramBudgetPreview::total($budgetLines),
         ];
     }
 
@@ -277,6 +286,7 @@ new #[Layout('layouts.app')] class extends Component
     {
         if (in_array($condition, [FindingCondition::Good->value, FindingCondition::Bad->value], true)) {
             $this->condition = $condition;
+            $this->autoSave();
         }
     }
 
@@ -286,6 +296,7 @@ new #[Layout('layouts.app')] class extends Component
 
         if ($item !== null && in_array($abbreviation, $item->abbreviations ?? [], true)) {
             $this->abbreviation = $abbreviation;
+            $this->autoSave();
         }
     }
 
@@ -316,6 +327,7 @@ new #[Layout('layouts.app')] class extends Component
             : [...$this->surfaces, $surface];
 
         $this->surfaces = array_values(array_intersect(['V', 'L', 'M', 'D', 'O'], $selected));
+        $this->autoSave();
     }
 
     public function applyMarking(OdontogramService $charts): void
@@ -747,10 +759,50 @@ new #[Layout('layouts.app')] class extends Component
     </nav>
 
     <div role="tabpanel" id="odo-panel-{{ $tab }}" aria-labelledby="odo-tab-{{ $tab }}">
-        @if ($tab !== 'odontograma')
+        @if ($tab === 'presupuesto')
+            <section class="card p-4 md:p-6" aria-labelledby="odo-budget-title">
+                <header class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-mute">Borrador</p>
+                        <h2 id="odo-budget-title" class="text-base font-bold text-ink">Presupuesto sugerido</h2>
+                        <p class="mt-1 max-w-xl text-sm text-mute">Se arma con los hallazgos en rojo del odontograma vigente. Los precios salen del catálogo de servicios (lista Normal).</p>
+                    </div>
+                    @if ($budgetTotal !== null)
+                        <p class="text-right">
+                            <span class="block text-xs text-mute">Total referencial</span>
+                            <span class="text-xl font-bold text-ink" data-testid="presupuesto-total">S/ {{ number_format($budgetTotal, 2, '.', '') }}</span>
+                        </p>
+                    @endif
+                </header>
+
+                @if ($chart === null)
+                    <p class="mt-6 text-sm text-mute">Abre un odontograma para ver sugerencias de tratamiento.</p>
+                @elseif ($budgetLines === [])
+                    <p class="mt-6 text-sm text-mute" data-testid="presupuesto-vacio">Sin hallazgos pendientes en rojo. Marca caries, fracturas u otros hallazgos patológicos en el odontograma.</p>
+                @else
+                    <ul class="mt-4 divide-y divide-line rounded-lg border border-line" data-testid="presupuesto-lineas">
+                        @foreach ($budgetLines as $line)
+                            <li class="flex flex-wrap items-start justify-between gap-3 px-4 py-3" wire:key="budget-{{ $loop->index }}">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-semibold text-ink">{{ $line['label'] }}</p>
+                                    <p class="text-xs text-mute">{{ $line['detail'] }}</p>
+                                </div>
+                                <p class="shrink-0 text-sm font-semibold text-ink">
+                                    @if ($line['amount'] !== null)
+                                        {{ $line['amount'] }}
+                                    @else
+                                        <span class="text-mute">Precio por definir</span>
+                                    @endif
+                                </p>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <p class="mt-3 text-xs text-mute">Versión formal del presupuesto (aceptación, descuentos y PDF) llegará en F1-18.</p>
+                @endif
+            </section>
+        @elseif ($tab !== 'odontograma')
             @php
                 $pending = [
-                    'presupuesto' => ['Presupuesto', 'Aquí armarás el presupuesto con los hallazgos en rojo, sus precios del catálogo y sus fases.'],
                     'evolucion' => ['Evolución', 'La nota del día con CIE-10, los procedimientos realizados y la firma del odontólogo.'],
                     'historial' => ['Historial', 'La línea de tiempo de las versiones y la comparación entre la inicial y la actual.'],
                 ];

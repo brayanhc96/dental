@@ -3,16 +3,21 @@
 use App\Actions\Patients\ArchivePatient;
 use App\Actions\Patients\UnarchivePatient;
 use App\Models\Patient;
+use App\Services\AuditLogger;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component
 {
+    #[Locked]
     public Patient $patient;
 
-    public function mount(Patient $patient): void
+    public function mount(Patient $patient, AuditLogger $audit): void
     {
+        $this->authorize('view', $patient);
         $this->patient = $patient->load('medicalHistory');
+        $audit->log('patients.viewed', $patient);
     }
 
     public function archive(ArchivePatient $action): void
@@ -53,7 +58,7 @@ new #[Layout('layouts.app')] class extends Component
 
     <div class="mb-4"><x-badge-status :status="$patient->status" /></div>
 
-    @php($alerts = $patient->medicalAlerts())
+    @php($alerts = $patient->medicalAlerts(auth()->user()))
     @if ($alerts !== [])
         <div class="mb-4 rounded-lg border border-warn/30 bg-warn-50 px-4 py-3 text-sm text-ink" role="status">
             <p class="font-semibold">Alertas médicas</p>
