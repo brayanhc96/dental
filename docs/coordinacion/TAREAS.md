@@ -2,6 +2,8 @@
 
 Estados: `pendiente` · `en curso` · `revisión` · `hecho` · `bloqueado`
 
+> **Oleada 0 (rama `feat/integration`, 2026-10-10):** ODO congelado hasta GATE-O. No tocar odontograma (`Odontogram*`, `pacientes/*/odontograma`, `components/odontogram/**`, `app/Support/Odontogram*`, `OdontogramCanvas`, `CatalogoMinsaSeeder`, `minsa_hallazgos.json`) hasta que el orquestador cierre GATE-O.
+>
 > Prioridad: `matriz-funcionalidades-unificada.md`. Implementación UX: `informe-funcionalidades-saas-demo.md` + `prompts-v2.md` (Laravel). Réplica profunda: DentalPin. **1.ª pasada: Claude Opus alto** (Prompts 0–11 hasta donde llegue); Cursor después. Secuencial, una tarea `en curso`.
 >
 > Tablero en Asana (import + MCP): [`ASANA.md`](ASANA.md) · CSV: [`asana/import-fase-1.csv`](asana/import-fase-1.csv).
@@ -32,7 +34,7 @@ Estados: `pendiente` · `en curso` · `revisión` · `hecho` · `bloqueado`
 | F1-00b | 1 | Hosting | Humano: confirmar Cron Jobs en cPanel Verpex (`* * * * * php /ruta/artisan schedule:run`) y límite de ejecuciones | Humano | pendiente | — | Hasta confirmar: cola `database`, scheduler en README, sin Horizon (ADR riesgo F1-4) |
 | F1-SEC-01 | 1 | Seguridad | Roadmap SaaS (fases A/B/C) documentado | Cursor | hecho | feat/cursor-seguridad | `docs/coordinacion/SEGURIDAD-SAAS-ROADMAP.md` + incidentes + backup ejemplo |
 | F1-SEC-02 | 1 | Seguridad | Smoke deploy `php artisan security:production-smoke` | Cursor | hecho | feat/cursor-seguridad | Comando + tests; usar en cada deploy prod |
-| F1-SEC-03 | 1 | Seguridad | Backups MySQL + restore mensual probado | Humano | pendiente | — | `scripts/backup-mysql.example.sh`, `hosting-verpex.md` § Backups |
+| F1-SEC-03 | 1 | Seguridad | Backups MySQL + restore mensual probado | Humano | revisión | feat/integration | **2026-10-10 (Oleada 0):** carril backup listo en local: `scripts/backup-mysql.example.sh` (dump `--single-transaction` .sql.gz) + `scripts/backup-files.example.sh` (tar.gz `storage/app/private`), retención 30 días, restore documentado en `hosting-verpex.md` § Backups. Prueba local: dump 20 KB → BD `clinica_dental_restore_test`, conteos iguales (users 3, patients 1, appointments 1; todas las tablas 0 diferencias), app responde 200. **No es hecho** hasta que el humano confirme restore en servidor Verpex real + cron + copia off-site |
 | F1-SEC-04 | 1 | Seguridad | Monitoreo uptime `/up` + alertas 5xx/disco | Humano | pendiente | — | Ver `hosting-verpex.md` § Monitoreo |
 | F1-SEC-05 | 1 | Seguridad | Completar contactos en `RESPUESTA-INCIDENTES.md` | Humano | pendiente | — | Antes de pacientes reales en prod |
 | F1-SEC-06 | 1 | Seguridad | Merge/deploy rama hardening app (`feat/cursor-seguridad`) | Humano | pendiente | — | Tras revisión y `migrate` en prod |

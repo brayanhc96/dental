@@ -57,3 +57,36 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+---
+
+## Clínica dental: arranque local y seeders de demo
+
+Requisitos: PHP 8.3, Composer, Node, MySQL (Laragon). Copiar `.env.example` a `.env` y configurar `DB_*`.
+
+```bash
+composer install
+php artisan key:generate
+php artisan migrate
+npm install && npm run build
+php artisan serve
+```
+
+Datos de demo (orden recomendado; `ClinicScheduleSeeder` reemplaza los horarios de la clínica 1 al volver a ejecutarse; no se ha verificado la reejecución de los demás):
+
+| Orden | Comando | Qué carga |
+|-------|---------|-----------|
+| 1 | `php artisan db:seed --class=RolesAndPermissionsSeeder` | 4 roles, permisos y usuario admin `admin@consultorio.test` / `password` (solo demo) |
+| 2 | `php artisan db:seed --class=Permissions\\CashPermissionsSeeder` | Permiso de caja (`payments.view`) |
+| 3 | `php artisan db:seed --class=ClinicScheduleSeeder` | Horario L–V + Sábado, 2 sillones (rooms) y horarios por profesional |
+| 4 | `php artisan db:seed --class=HolidaysSeeder` | Feriados Perú 2026–2027 como excepciones de horario (requiere el admin del paso 1) |
+| 5 | `php artisan db:seed --class=ServiceCatalogSeeder` | Categorías, servicios y 4 precios de demo (COP) |
+| 6 | `php artisan db:seed --class=CatalogoMinsaSeeder` | Catálogo de hallazgos odontológicos MINSA (`database/data/minsa_hallazgos.json`, 38 NTS + `extraccion_indicada`) |
+
+Opcional: `php artisan db:seed --class=Cie10Seeder` carga el subconjunto dental de CIE-10 (`database/data/cie10.json`); el archivo oficial se importa con `php artisan cie10:import {json}`.
+
+`php artisan migrate --seed` ejecuta solo `DatabaseSeeder` (roles, permisos y un usuario de prueba); para la demo completa usa los comandos de la tabla en el orden indicado.
+
+Tests: `php artisan test` (BD `clinica_dental_test`) y calidad: `vendor/bin/pint` y `vendor/bin/phpstan analyse`.
+
+Backups y restore: ver [`docs/hosting-verpex.md`](docs/hosting-verpex.md) § Backups y `scripts/backup-mysql.example.sh` / `scripts/backup-files.example.sh`.

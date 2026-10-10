@@ -281,3 +281,19 @@
 - Política repo: nuevo `.cursor/rules/rtk.mdc`; `stack-liviano.mdc` y `skills-global.mdc` con RTK+Graphify; `docs/agentes/CURSOR-NUEVO-USUARIO.md` §2b/2c.
 - Verificación: `rtk gain` sin datos aún (normal); `graphify god-nodes` OK. Commit en rama `feat/cursor-odontograma` (mensaje `docs(cursor): politica RTK y Graphify…`).
 - Referencia: [RTK README_es](https://github.com/rtk-ai/rtk/blob/develop/README_es.md).
+
+## 2026-10-10 17:40 (America/Lima) - Oleada 0 (worker): GATE-0 bloqueado por PHPStan; backup verificado
+
+- Rama: `feat/integration` creada desde la punta actual de `feat/cursor-odontograma` (`329ade9`). Nota: el brief indicaba HEAD `515a4ea`; la rama ya tenía 3 commits posteriores (`8827fb1`, `f7e04c5`, `329ade9`), no se rehizo nada. Odontograma no tocado. `feat/cursor-odontograma` no se movió.
+- Paso 0.2 (backup): `scripts/backup-mysql.example.sh` ampliado (`--single-transaction --quick --routines --triggers --no-tablespaces`, `.sql.gz`, `.partial` + trap, retención 30 días, `MYSQL_DEFAULTS_FILE`/`MYSQLDUMP_BIN`/`BACKUP_DIR` por entorno). Nuevo `scripts/backup-files.example.sh` (tar.gz de `storage/app/private`, retención 30 días). Sin credenciales en repo.
+- Ejecución local (Git Bash, `mysqldump` de Laragon `C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\`; MySQL 8.4.3 ya estaba escuchando en 3306): dump `clinica_dental` -> 20 KB; adjuntos -> 1.0 KB (solo `.gitignore`). Fuera del repo: `C:\Users\BRAYAN\dentiflow-backups-test\`.
+- Restore en `clinica_dental_restore_test`: 42 tablas = 42; users 3=3; patients 1=1; appointments 1=1; diferencias de conteo en las 42 tablas: 0; 481 columnas con mismo tipo/nulabilidad/collation. Diferencia cosmética solo en el DDL (`CHARACTER SET utf8mb4` explícito en la copia), no semántica.
+- App contra la BD restaurada (`DB_DATABASE` sobrescrito solo en esa ejecución): `artisan tinker` lee datos; `artisan serve` responde 200 en `/login` y `/up`; admin demo existe y su contraseña verifica.
+- Lección operativa: un `$env:APP_ENV='local'` dejado en la sesión de PowerShell hizo fallar 8 tests (Livewire no registra macros fuera de `testing`). Limpiar variables de entorno tras cada prueba.
+- Paso 0.3 (nav): `resources/views/livewire/layout/navigation.blade.php`, `cash.index` -> `cash.session` (ruta real `finanzas/caja`, permiso `cash.open_close`). Placeholders (`recalls`, `sales-documents`, `reports`) siguen como «próximamente» en escritorio y fuera de la barra móvil (5 accesos = `grid-cols-5`). No comprobado con capturas 390/1440 px (sin navegador en esta pasada).
+- Paso 0.4: README.md, sección «Clínica dental: arranque local y seeders de demo» (añadida al final).
+- Tests: `vendor/bin/pint --test` passed; `php artisan test` **183 passed** (base 181, no bajó); `npm run build` OK; `security:production-smoke` OK.
+- **GATE-0: BLOQUEADO** por `vendor/bin/phpstan analyse`: 11 errores en código de otros carriles (no tocados): `app/Auth/ClinicAwareUserProvider.php` (return.type x2), `app/Console/Commands/SecurityProductionSmokeCommand.php` (larastan.noEnvCallsOutsideOfConfig), `app/Models/Concerns/BelongsToClinic.php` (deadCode), `app/Services/AuditLogger.php` (is_numeric x2), `app/Services/PaymentService.php` (nullCoalesce.offset), `app/Services/PinLogin.php` (property.notFound `TrustedDevice::$clinic_id`), `app/Support/OdontogramBudgetPreview.php` (nullsafe.neverNull, identical.alwaysFalse x2; ruta Odontogram*, congelada). Con PHP 128M falla por memoria; con `-d memory_limit=1G` salen estos 11.
+- Pendiente humano: decidir quién corrige PHPStan (auth/seguridad, cashier, odontograma congelado).
+- F1-SEC-03 a `revisión` (no hecho hasta restore en Verpex real + cron + off-site).
+- Odontograma: sin tocar.

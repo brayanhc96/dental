@@ -20,7 +20,7 @@ new class extends Component
             ['appointments.index', 'Agenda', 'ph-calendar-dots', true],
             ['patients.index', 'Pacientes', 'ph-users', true],
             ['recalls.index', 'Seguimiento', 'ph-chat-circle-dots', false],
-            ['cash.index', 'Caja', 'ph-cash-register', true],
+            ['cash.session', 'Caja', 'ph-cash-register', true],
             ['sales-documents.index', 'Comprobantes', 'ph-receipt', false],
             ['reports.index', 'Reportes', 'ph-chart-bar', false],
             ['settings.index', 'Configuración', 'ph-gear-six', true],
