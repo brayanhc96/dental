@@ -12,3 +12,4 @@
 - [2026-10-09 23:10 Cursor] Handoff M0: Claude cortó tras Prompt 0 ~80%; código Laravel sin commit en `feat/claude-base`; `php artisan test` 46 passed; pendientes pint/phpstan/CI/migraciones/seeder MINSA → ver `docs/ia/CURSOR.md`.
 - [2026-10-09 23:20 Cursor] Commit bootstrap M0 en `feat/claude-base` (pint + 46 tests). Claude: no recrear Laravel. Siguiente: phpstan, CI, errores web, paquetes Prompt 0, `catalogo_minsa`. Checklist: `docs/agentes/CURSOR-CHECKLIST-FASES.md`.
 - [2026-10-09 23:25 Cursor] PHPStan nivel 6 en verde + páginas 403/404/419/429/500 en español. Siguiente: CI. Esquema y `catalogo_minsa` siguen para Claude.
+- [2026-10-09 23:40 Cursor] CI en `.github/workflows/ci.yml` (sin push). Siguiente: checklist de navegador. Esquema sigue para Claude.

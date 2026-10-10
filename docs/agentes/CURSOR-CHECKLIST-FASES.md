@@ -55,7 +55,7 @@ Laravel 12 + Breeze Livewire, Pest, tokens Tailwind, `app/Support` (Clock/Money/
 
 ## Qué sigue
 
-- `.github/workflows/ci.yml` (mysql, pint, phpstan, tests).
+- Puerta navegador de este checklist (login, rail, `/_componentes`, foco). El workflow ya está en `.github/workflows/ci.yml`; se confirma verde al primer push.
 - Paquetes del Prompt 0 aún no instalados: `spatie/laravel-permission`, `propaganistas/laravel-phone`, `spatie/laravel-pdf`. Sail no: el entorno local es Laragon (ADR).
 - Migraciones de `MODELO-DATOS.md` y seeder `catalogo_minsa` — Claude el lunes (Cursor no abre esquema).
 - Prompt 1 (roles, PIN, auditoría) después de cerrar F1-01.

@@ -36,3 +36,11 @@
 - Decisiones: no activé `MustVerifyEmail` en `User` (el modelo lo deja comentado; cambiarlo altera el middleware `verified`). Sail no se instala: Laragon es el entorno acordado.
 - Pendientes: CI; paquetes `permission` / `phone` / `pdf` cuando el módulo los use; esquema y `catalogo_minsa` para Claude.
 - Tests: `vendor/bin/phpstan analyse` OK; `ErrorPagesTest` + `EmailVerificationTest` 8 passed.
+
+## 2026-10-09 23:40 (America/Lima) · CI GitHub Actions
+
+- Qué hice: `.github/workflows/ci.yml` — PHP 8.3, MySQL 8.0, `npm ci && npm run build`, pint, phpstan, `php artisan test --parallel`. `npm run build` local OK (artefactos en `public/build`, ignorados).
+- Archivos tocados: workflow, checklist, kanban, esta bitácora.
+- Decisiones: contraseña de MySQL solo en el job de CI (`password`); phpunit local sigue con root sin clave. Sin push: el workflow no está corrido en GitHub.
+- Pendientes: checklist de navegador. Esquema y `catalogo_minsa` para Claude.
+- Tests: build de Vite OK. Suite Pest no se reejecutó (sin cambio PHP).
