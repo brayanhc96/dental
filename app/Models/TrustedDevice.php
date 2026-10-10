@@ -15,8 +15,11 @@ class TrustedDevice extends Model
      * @var list<string>
      */
     protected $fillable = [
+        'clinic_id',
+        'created_by',
         'token_hash',
         'last_used_at',
+        'expires_at',
         'revoked_at',
     ];
 

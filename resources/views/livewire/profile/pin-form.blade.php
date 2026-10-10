@@ -19,10 +19,13 @@ new class extends Component
             'pin.regex' => 'El PIN debe tener de 4 a 6 dígitos.',
         ]);
 
-        Auth::user()->forceFill([
+        $user = Auth::user();
+        $user->forceFill([
             'pin_hash' => Hash::make($validated['pin']),
             'pin_set_at' => now(),
         ])->save();
+
+        app(TrustedDevices::class)->revokeForClinicOnPinChange($user);
 
         $this->reset('pin', 'pin_confirmation');
         $this->dispatch('pin-saved');
