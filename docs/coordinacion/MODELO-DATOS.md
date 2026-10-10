@@ -325,6 +325,7 @@ erDiagram
 > Las demás tablas (`rooms`, `clinic_hours`, `professional_schedules`, `schedule_exceptions`, `service_categories`, `services`, `price_lists`, `service_prices`, `patient_files`, `appointment_plan_items`, `online_booking_requests`, `idempotency_keys`, `finding_service_rules`, `quote_items`, `performed_procedures`, `recalls`, `contact_logs`, `message_templates`, `payment_allocations`, `document_series`, `sales_document_items`, `electronic_submissions`, `integration_settings`, `patient_login_challenges`, `patient_update_requests`, `sequences`, `prescription_items`, `consent_templates`, `icd10_codes`, `ubigeos`) siguen `modelo_datos.md` / §2 **+ `clinic_id`** (salvo catálogos globales).
 > `clinics.ipress_code VARCHAR(8) NULL` es nuevo (COMPARTIDO §6, código RENIPRESS).
 > **Aplicado 2026-10-10:** `clinics` + `clinic_id` en `users`, `audit_logs` y `trusted_devices`. Scope `BelongsToClinic`. Sin `branches`. El resto de tablas de negocio recibe `clinic_id` cuando se creen.
+> **Aplicado 2026-10-10 (F1-09/F1-10):** `icd10_codes`, `clinical_notes`, `clinical_note_diagnoses`, `odontograms`, `odontogram_findings`. `treatment_plan_id` y `resolved_by_procedure_id` quedan sin FK hasta el plan y los procedimientos.
 
 ### 4. Migraciones previstas (orden de ejecución)
 

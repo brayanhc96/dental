@@ -4,6 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property string $code
+ * @property list<string> $abbreviations
+ * @property string $marking_type
+ * @property string $color_rule
+ * @property bool $is_active
+ */
 class MinsaFinding extends Model
 {
     public $incrementing = false;

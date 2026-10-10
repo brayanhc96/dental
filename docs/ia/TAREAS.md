@@ -26,3 +26,4 @@
 - [2026-10-10 11:40 Cursor] F1-07 backend a revisión: citas, solape, horario/feriado, estados. 99 tests. Siguiente: F1-08 UI FullCalendar.
 - [2026-10-10 11:45 Cursor] Handoff chat nuevo: commit `4136cf5`, tree limpio, sin push. INICIO-SESION con sección Handoff + plantilla F1-08. Humano abre otro chat para FullCalendar.
 - [2026-10-10 12:10 Cursor] F1-08 UI a revisión: `/agenda` con FullCalendar, filtros, diálogo crear/editar/estado/cancelar y arrastre validado por el servidor. 110 tests. Siguiente en kanban: F1-09 y F1-10 (Claude); revisión humana F1-01…F1-08.
+- [2026-10-10 12:55 Cursor] F1-09 y F1-10 backend commiteados, a revisión: notas clínicas, CIE-10 importable, odontograma inicial/evolución. 115 tests. Sin push. Siguiente: F1-11 UI.

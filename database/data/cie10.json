@@ -1,0 +1,13 @@
+{
+  "fuente": "Subconjunto dental CIE-10 para desarrollo. El catálogo oficial completo se carga con php artisan cie10:import {archivo}.",
+  "codes": [
+    {"code": "K02.0", "description": "Caries limitada al esmalte", "chapter": "K02"},
+    {"code": "K02.1", "description": "Caries de la dentina", "chapter": "K02"},
+    {"code": "K02.2", "description": "Caries del cemento", "chapter": "K02"},
+    {"code": "K04.0", "description": "Pulpitis", "chapter": "K04"},
+    {"code": "K04.1", "description": "Necrosis de la pulpa", "chapter": "K04"},
+    {"code": "K05.1", "description": "Gingivitis crónica", "chapter": "K05"},
+    {"code": "K08.1", "description": "Pérdida de dientes por accidente, extracción o enfermedad periodontal local", "chapter": "K08"},
+    {"code": "K08.3", "description": "Raíz dental retenida", "chapter": "K08"}
+  ]
+}

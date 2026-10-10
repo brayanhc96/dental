@@ -26,12 +26,12 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 | Campo | Valor |
 |-------|--------|
-| **Actualizado** | 2026-10-10 ~12:20 (America/Lima) — F1-08 UI agenda commiteada, a revisión |
+| **Actualizado** | 2026-10-10 ~12:55 (America/Lima) — F1-09 y F1-10 backend commiteados, a revisión |
 | **Rama de trabajo** | `feat/claude-base` (sin push a remoto en esta máquina) |
-| **Último commit** | ver `git log -1` — `feat(appointments): UI agenda FullCalendar, reprogramación y filtros (F1-08)` (padre `4b4bd1d`) |
+| **Último commit** | ver `git log -1` — `feat(clinical): historia clínica y odontograma MINSA (F1-09, F1-10)` (padre `5dc8fb5`) |
 | **Kanban en curso** | ninguna |
-| **Kanban en revisión** | F1-01…F1-08 |
-| **Working tree** | limpio tras el commit de F1-08 (sin push). Vistas compiladas en `storage/framework/views` siguen sin trackear (preexistentes, fuera de este commit) |
+| **Kanban en revisión** | F1-01…F1-10 |
+| **Working tree** | limpio tras el commit de F1-09 y F1-10 (sin push) |
 
 ### Ya hecho (no rehacer)
 
@@ -48,12 +48,14 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 - F1-06 UI: `/pacientes` listado, alta/edición y ficha. Búsqueda sin tilde y por celular. Anamnesis solo con `clinical.view`.
 - F1-07 backend: `appointments` + `appointment_plan_items` (sin FK de plan), estados, solape servidor, horario/feriado Lima, `public_code`. Sin FullCalendar.
 - F1-08 UI: `/agenda` (Volt `pages/appointments/index`) con FullCalendar MIT en `resources/js/agenda.js` (carga aparte desde `window.agendaCalendar`). Filtros, diálogo crear/editar/estado/cancelar, arrastrar con validación del servidor. `AgendaPageTest` (11). Sin DayBoard ni WhatsApp.
+- F1-09 backend: notas clínicas cifradas, diagnóstico CIE-10, auditoría `clinical_record.viewed`, soft delete solo de nota sin firmar. Catálogo dental en `database/data/cie10.json` + `cie10:import`. Sin pantalla.
+- F1-10 backend: odontograma inicial y evolución (`OdontogramService`) y hallazgos MINSA append-only. Sin lienzo ni reglas automáticas.
 - Zip DentalPin fuera de git; no `laravel new` otra vez
 
 ### Siguiente bloque recomendado
 
-1. **Revisión humana F1-01…F1-08** antes de merge a `main`. Para probar la agenda hacen falta sillones y un odontólogo con horario propio (la BD de desarrollo aún no los tiene: ejecutar `ClinicScheduleSeeder` y crear un usuario con rol dentist).
-2. **Kanban siguiente (Claude):** F1-09 historia clínica backend y F1-10 odontograma MINSA. F1-11 (UI Cursor) depende de ambos.
+1. **Revisión humana F1-01…F1-10** antes de merge a `main`. La BD de desarrollo ya tiene sillones, Dra. Ana Torres, una cita de prueba y el subconjunto CIE-10.
+2. **Kanban siguiente (Cursor):** F1-11 UI historia clínica + odontograma. Depende de F1-09 y F1-10 (backend commiteado).
 3. **Pendientes de agenda (backend, Claude):** método de servicio para editar motivo y notas; guard de estado en `reschedule`; cambio simultáneo de hora y profesional (hoy valida primero con el profesional anterior); `slots()` de huecos; DayBoard del Prompt 5.
 
 ### Handoff — siguiente chat (2026-10-10)
