@@ -1,0 +1,725 @@
+{
+  "fuente": "NTS N° 188-MINSA/DGIESP-2022, Norma Técnica de Salud para el uso del odontograma",
+  "url": "https://cdn.www.gob.pe/uploads/document/file/3456674/NTS%20N%C2%BA%20188-MINSA/DGIESP-2022.pdf?v=1659152556",
+  "nota": "Extracción manual de un PDF escaneado (sin capa de texto). pagina = número impreso, que coincide con la página del PDF.",
+  "colores": {
+    "azul_bueno_rojo_malo": "Azul si está en buen estado; rojo si está en mal estado",
+    "siempre_azul": "Característica no patológica: azul",
+    "siempre_rojo": "Patológico o temporal: rojo"
+  },
+  "tipos_marcado": {
+    "recuadro_sigla": "solo sigla en el recuadro de la pieza",
+    "pieza_grafico": "dibujo sobre la corona/raíz",
+    "cara": "dibujo sobre una o varias caras",
+    "numero_pieza": "se dibuja alrededor del número",
+    "entre_piezas": "entre dos piezas adyacentes",
+    "rango_piezas": "de una pieza inicial a una final",
+    "arcada": "toda la arcada / maxilar",
+    "+recuadro": "además lleva sigla en el recuadro"
+  },
+  "reglas_generales": [
+    {
+      "numeral": "5.4",
+      "regla": "Numeración: sistema Dígito Dos (binario) de la FDI, aceptado por la OMS.",
+      "pagina": 5
+    },
+    {
+      "numeral": "5.6",
+      "regla": "Un odontograma por paciente; todo hallazgo es inalterable, sin enmendaduras ni tachaduras.",
+      "pagina": 5
+    },
+    {
+      "numeral": "5.8",
+      "regla": "Solo se registran hallazgos observados, no los procedimientos por hacer (estos van en la ficha / plan).",
+      "pagina": 5
+    },
+    {
+      "numeral": "5.9",
+      "regla": "Cada registro respeta la ubicación y forma del hallazgo.",
+      "pagina": 5
+    },
+    {
+      "numeral": "5.10–5.11",
+      "regla": "Se hace al iniciar y al culminar el plan, ante nuevos hallazgos o pedido judicial; al reingresar tras culminar, nuevo odontograma.",
+      "pagina": 5
+    },
+    {
+      "numeral": "5.12",
+      "regla": "Siglas en los recuadros superior e inferior: azul = buen estado o característica no patológica; rojo = mal estado, temporal o patológico.",
+      "pagina": 5
+    },
+    {
+      "numeral": "5.13",
+      "regla": "Solo dos colores: azul y rojo.",
+      "pagina": 5
+    },
+    {
+      "numeral": "5.14",
+      "regla": "Especificaciones: hallazgos o características adicionales que no caben en los recuadros.",
+      "pagina": 5
+    },
+    {
+      "numeral": "5.15",
+      "regla": "Observaciones: hallazgos no contemplados en la nomenclatura.",
+      "pagina": 5
+    },
+    {
+      "numeral": "5.16",
+      "regla": "Más de un hallazgo en una pieza: todos sus registros van en los recuadros.",
+      "pagina": 5
+    },
+    {
+      "numeral": "5.17",
+      "regla": "Gráfico único, impreso en negro; corona de 0,5 cm² como mínimo y raíz proporcional.",
+      "pagina": 5
+    },
+    {
+      "numeral": "5.18",
+      "regla": "El odontograma electrónico debe cumplir la norma.",
+      "pagina": 6
+    }
+  ],
+  "numeracion": {
+    "permanente": {
+      "superior": [
+        18,
+        17,
+        16,
+        15,
+        14,
+        13,
+        12,
+        11,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      "inferior": [
+        48,
+        47,
+        46,
+        45,
+        44,
+        43,
+        42,
+        41,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38
+      ]
+    },
+    "decidua": {
+      "superior": [
+        55,
+        54,
+        53,
+        52,
+        51,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "inferior": [
+        85,
+        84,
+        83,
+        82,
+        81,
+        71,
+        72,
+        73,
+        74,
+        75
+      ]
+    },
+    "anexo_p22": "Orden vertical del gráfico: recuadros + 18–28 + piezas superiores permanentes; recuadros + 55–65 + superiores deciduas; inferiores deciduas + 85–75 + recuadros; inferiores permanentes + 48–38 + recuadros; luego Especificaciones, Observaciones y Fecha."
+  },
+  "hallazgos": [
+    {
+      "id": "aparato_ortodontico_fijo",
+      "numeral": "6.1.1",
+      "nombre": "Aparato ortodóntico fijo",
+      "sigla": [],
+      "tipo_marcado": "rango_piezas",
+      "color_regla": "azul_bueno_rojo_malo",
+      "ubicacion": "a nivel de los ápices; piezas extremas del aparato",
+      "dibujo": "Cuadrado con una cruz en su interior sobre cada pieza extrema, unidos por una línea recta.",
+      "notas": "Se crea eligiendo pieza inicial y final (un solo gesto).",
+      "pagina": 6,
+      "imagen": "assets/p06_aparato_fijo.jpg"
+    },
+    {
+      "id": "aparato_ortodontico_removible",
+      "numeral": "6.1.2",
+      "nombre": "Aparato ortodóntico removible",
+      "sigla": [],
+      "tipo_marcado": "arcada",
+      "color_regla": "azul_bueno_rojo_malo",
+      "ubicacion": "a la altura de los ápices de las piezas del maxilar en tratamiento",
+      "dibujo": "Línea en zig-zag.",
+      "notas": "",
+      "pagina": 6,
+      "imagen": "assets/p06_aparato_removible.jpg"
+    },
+    {
+      "id": "corona",
+      "numeral": "6.1.3",
+      "nombre": "Corona",
+      "sigla": [
+        "CM",
+        "CF",
+        "CMC",
+        "CV",
+        "CLM"
+      ],
+      "tipo_marcado": "pieza_grafico+recuadro",
+      "color_regla": "azul_bueno_rojo_malo",
+      "ubicacion": "bordeando la corona clínica; siglas en el recuadro de la pieza",
+      "dibujo": "Cuadrado que bordea la corona clínica; sigla del tipo en mayúsculas.",
+      "notas": "CM metálica, CF fenestrada, CMC metal cerámica, CV veneer, CLM libre de metal. Color del metal (dorada/plateada) en Especificaciones.",
+      "pagina": [
+        6,
+        7
+      ],
+      "imagen": "assets/p07_corona.jpg"
+    },
+    {
+      "id": "corona_temporal",
+      "numeral": "6.1.4",
+      "nombre": "Corona temporal",
+      "sigla": [
+        "CT"
+      ],
+      "tipo_marcado": "pieza_grafico+recuadro",
+      "color_regla": "siempre_rojo",
+      "ubicacion": "encerrando la corona; sigla en el recuadro",
+      "dibujo": "Cuadrado rojo que encierra la corona.",
+      "notas": "Material y características en Especificaciones.",
+      "pagina": 7,
+      "imagen": "assets/p07_corona_temporal.jpg"
+    },
+    {
+      "id": "defectos_desarrollo_esmalte",
+      "numeral": "6.1.5",
+      "nombre": "Defectos de desarrollo del esmalte (DDE)",
+      "sigla": [
+        "O",
+        "PE"
+      ],
+      "tipo_marcado": "recuadro_sigla",
+      "color_regla": "siempre_rojo",
+      "ubicacion": "recuadro de la pieza (superficies afectadas)",
+      "dibujo": "Solo sigla en mayúsculas; la norma no define un dibujo sobre la pieza.",
+      "notas": "O opacidades, PE pigmentación. Fluorosis: se detalla en Especificaciones con la clasificación usada.",
+      "pagina": [
+        7,
+        8
+      ],
+      "imagen": null
+    },
+    {
+      "id": "diastema",
+      "numeral": "6.1.6",
+      "nombre": "Diastema",
+      "sigla": [],
+      "tipo_marcado": "entre_piezas",
+      "color_regla": "siempre_azul",
+      "ubicacion": "entre las dos piezas que presentan el espacio",
+      "dibujo": "Signo de paréntesis invertido «)(».",
+      "notas": "",
+      "pagina": 8,
+      "imagen": "assets/p08_diastema.jpg"
+    },
+    {
+      "id": "edentulo_total",
+      "numeral": "6.1.7",
+      "nombre": "Edéntulo total superior / inferior",
+      "sigla": [],
+      "tipo_marcado": "arcada",
+      "color_regla": "siempre_azul",
+      "ubicacion": "sobre las coronas de las piezas ausentes del maxilar edéntulo",
+      "dibujo": "Línea recta horizontal.",
+      "notas": "Maxilar superior y/o inferior.",
+      "pagina": 8,
+      "imagen": "assets/p08_edentulo.jpg"
+    },
+    {
+      "id": "espigo_munon",
+      "numeral": "6.1.8",
+      "nombre": "Espigo – muñón",
+      "sigla": [],
+      "tipo_marcado": "pieza_grafico",
+      "color_regla": "azul_bueno_rojo_malo",
+      "ubicacion": "raíz + corona de la pieza",
+      "dibujo": "Línea vertical en la raíz unida a un cuadrado en la corona; si está en mal estado la línea es roja.",
+      "notas": "Solo si se observa clínicamente. (En la reunión se mencionó como «perno/espiga».)",
+      "pagina": 9,
+      "imagen": "assets/p09_espigo.jpg"
+    },
+    {
+      "id": "fosas_fisuras_profundas",
+      "numeral": "6.1.9",
+      "nombre": "Fosas y fisuras profundas",
+      "sigla": [
+        "FFP"
+      ],
+      "tipo_marcado": "recuadro_sigla",
+      "color_regla": "siempre_azul",
+      "ubicacion": "recuadro de la pieza",
+      "dibujo": "Solo sigla.",
+      "notas": "",
+      "pagina": 9,
+      "imagen": null
+    },
+    {
+      "id": "fractura",
+      "numeral": "6.1.10",
+      "nombre": "Fractura dental",
+      "sigla": [],
+      "tipo_marcado": "pieza_grafico",
+      "color_regla": "siempre_rojo",
+      "ubicacion": "sobre la corona y/o la raíz, según el caso",
+      "dibujo": "Línea que representa la fractura.",
+      "notas": "",
+      "pagina": 9,
+      "imagen": null
+    },
+    {
+      "id": "fusion",
+      "numeral": "6.1.11",
+      "nombre": "Fusión",
+      "sigla": [],
+      "tipo_marcado": "numero_pieza",
+      "color_regla": "siempre_azul",
+      "ubicacion": "encerrando los números de las piezas",
+      "dibujo": "Dos circunferencias interceptadas que encierran los números de las 2 piezas.",
+      "notas": "Abarca 2 piezas.",
+      "pagina": 10,
+      "imagen": "assets/p10_fusion.jpg"
+    },
+    {
+      "id": "geminacion",
+      "numeral": "6.1.12",
+      "nombre": "Geminación",
+      "sigla": [],
+      "tipo_marcado": "numero_pieza",
+      "color_regla": "siempre_azul",
+      "ubicacion": "encerrando el número de la pieza",
+      "dibujo": "Una circunferencia alrededor del número.",
+      "notas": "",
+      "pagina": 10,
+      "imagen": null
+    },
+    {
+      "id": "giroversion",
+      "numeral": "6.1.13",
+      "nombre": "Giroversión",
+      "sigla": [],
+      "tipo_marcado": "pieza_grafico",
+      "color_regla": "siempre_azul",
+      "ubicacion": "a nivel de la zona oclusal (el ejemplo la dibuja junto a la corona)",
+      "dibujo": "Flecha curva siguiendo el sentido de la giroversión.",
+      "notas": "Necesita sentido (horario/antihorario).",
+      "pagina": 10,
+      "imagen": "assets/p10_giroversion.jpg"
+    },
+    {
+      "id": "impactacion",
+      "numeral": "6.1.14",
+      "nombre": "Impactación",
+      "sigla": [
+        "I"
+      ],
+      "tipo_marcado": "recuadro_sigla",
+      "color_regla": "siempre_azul",
+      "ubicacion": "recuadro de la pieza",
+      "dibujo": "Solo sigla.",
+      "notas": "Solo si se observa la pieza o parte de ella en boca.",
+      "pagina": 11,
+      "imagen": null
+    },
+    {
+      "id": "implante_dental",
+      "numeral": "6.1.15",
+      "nombre": "Implante dental",
+      "sigla": [
+        "IMP"
+      ],
+      "tipo_marcado": "recuadro_sigla",
+      "color_regla": "azul_bueno_rojo_malo",
+      "ubicacion": "recuadro de la pieza o piezas reemplazadas",
+      "dibujo": "Solo sigla.",
+      "notas": "Solo si se observa clínicamente. El PDF lo numera «6.115».",
+      "pagina": 11,
+      "imagen": null
+    },
+    {
+      "id": "lesion_caries",
+      "numeral": "6.1.16",
+      "nombre": "Lesión de caries dental",
+      "sigla": [
+        "MB",
+        "CE",
+        "CD",
+        "CDP"
+      ],
+      "tipo_marcado": "cara+recuadro",
+      "color_regla": "siempre_rojo",
+      "ubicacion": "caras afectadas + recuadro",
+      "dibujo": "Se dibuja la lesión según su forma, pintada de rojo; sigla en el recuadro.",
+      "notas": "MB mancha blanca, CE esmalte, CD dentina, CDP dentina/compromiso pulpar. La norma clasifica por profundidad; la regla «1 cara = CE, 2+ caras = CD» es del odontólogo.",
+      "pagina": 11,
+      "imagen": "assets/p11_caries.jpg"
+    },
+    {
+      "id": "macrodoncia",
+      "numeral": "6.1.17",
+      "nombre": "Macrodoncia",
+      "sigla": [
+        "MAC"
+      ],
+      "tipo_marcado": "recuadro_sigla",
+      "color_regla": "siempre_azul",
+      "ubicacion": "recuadro de la pieza",
+      "dibujo": "Solo sigla.",
+      "notas": "",
+      "pagina": 12,
+      "imagen": null
+    },
+    {
+      "id": "microdoncia",
+      "numeral": "6.1.18",
+      "nombre": "Microdoncia",
+      "sigla": [
+        "MIC"
+      ],
+      "tipo_marcado": "recuadro_sigla",
+      "color_regla": "siempre_azul",
+      "ubicacion": "recuadro de la pieza",
+      "dibujo": "Solo sigla.",
+      "notas": "",
+      "pagina": 12,
+      "imagen": null
+    },
+    {
+      "id": "movilidad_patologica",
+      "numeral": "6.1.19",
+      "nombre": "Movilidad patológica",
+      "sigla": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "tipo_marcado": "recuadro_sigla",
+      "color_regla": "siempre_rojo",
+      "ubicacion": "recuadro de la pieza",
+      "dibujo": "Sigla «M» seguida del grado en número arábigo.",
+      "notas": "El ejemplo muestra M1 y M2; el número de grados no se fija en la norma.",
+      "pagina": 12,
+      "imagen": "assets/p12_movilidad.jpg"
+    },
+    {
+      "id": "pieza_ausente",
+      "numeral": "6.1.20",
+      "nombre": "Pieza dentaria ausente",
+      "sigla": [
+        "DNE",
+        "DEX",
+        "DAO"
+      ],
+      "tipo_marcado": "pieza_grafico+recuadro",
+      "color_regla": "siempre_azul",
+      "ubicacion": "aspa sobre la pieza + sigla en el recuadro",
+      "dibujo": "Aspa (X) sobre la pieza.",
+      "notas": "DNE no erupcionado, DEX ausente por extracción (caries), DAO ausente por otras razones. La norma no define «extracción indicada».",
+      "pagina": 13,
+      "imagen": "assets/p13_ausente.jpg"
+    },
+    {
+      "id": "pieza_en_clavija",
+      "numeral": "6.1.21",
+      "nombre": "Pieza dentaria en clavija",
+      "sigla": [],
+      "tipo_marcado": "pieza_grafico",
+      "color_regla": "siempre_azul",
+      "ubicacion": "por encima o por debajo de las raíces",
+      "dibujo": "Triángulo.",
+      "notas": "",
+      "pagina": 13,
+      "imagen": null
+    },
+    {
+      "id": "pieza_ectopica",
+      "numeral": "6.1.22",
+      "nombre": "Pieza dentaria ectópica",
+      "sigla": [
+        "E"
+      ],
+      "tipo_marcado": "recuadro_sigla",
+      "color_regla": "siempre_azul",
+      "ubicacion": "recuadro de la pieza",
+      "dibujo": "Solo sigla.",
+      "notas": "",
+      "pagina": 13,
+      "imagen": null
+    },
+    {
+      "id": "pieza_en_erupcion",
+      "numeral": "6.1.23",
+      "nombre": "Pieza dentaria en erupción",
+      "sigla": [],
+      "tipo_marcado": "pieza_grafico",
+      "color_regla": "siempre_azul",
+      "ubicacion": "sobre la gráfica de la pieza",
+      "dibujo": "Flecha en zig-zag dirigida hacia el plano oclusal.",
+      "notas": "El PDF lo numera «5.2.23».",
+      "pagina": 14,
+      "imagen": null
+    },
+    {
+      "id": "pieza_extruida",
+      "numeral": "6.1.24",
+      "nombre": "Pieza dentaria extruida",
+      "sigla": [],
+      "tipo_marcado": "pieza_grafico",
+      "color_regla": "siempre_azul",
+      "ubicacion": "fuera del gráfico, por el lado incisal/oclusal",
+      "dibujo": "Flecha recta vertical en sentido externo (se aleja del borde incisal/oclusal).",
+      "notas": "",
+      "pagina": 14,
+      "imagen": "assets/p14_extruida.jpg"
+    },
+    {
+      "id": "pieza_intruida",
+      "numeral": "6.1.25",
+      "nombre": "Pieza dentaria intruida",
+      "sigla": [],
+      "tipo_marcado": "pieza_grafico",
+      "color_regla": "siempre_azul",
+      "ubicacion": "fuera del gráfico, por el lado incisal/oclusal",
+      "dibujo": "Flecha recta vertical dirigida hacia la zona incisal/oclusal.",
+      "notas": "",
+      "pagina": 14,
+      "imagen": "assets/p14_extruida.jpg"
+    },
+    {
+      "id": "pieza_supernumeraria",
+      "numeral": "6.1.26",
+      "nombre": "Pieza dentaria supernumeraria",
+      "sigla": [
+        "S"
+      ],
+      "tipo_marcado": "entre_piezas",
+      "color_regla": "siempre_azul",
+      "ubicacion": "entre los ápices de las piezas adyacentes",
+      "dibujo": "Circunferencia con la letra S encerrada.",
+      "notas": "",
+      "pagina": 15,
+      "imagen": null
+    },
+    {
+      "id": "pulpotomia",
+      "numeral": "6.1.27",
+      "nombre": "Pulpotomía",
+      "sigla": [
+        "PP"
+      ],
+      "tipo_marcado": "pieza_grafico+recuadro",
+      "color_regla": "azul_bueno_rojo_malo",
+      "ubicacion": "pulpa coronal + recuadro",
+      "dibujo": "Representación de la pulpa coronal pintada.",
+      "notas": "Dentición decidua (definición 5.1-29).",
+      "pagina": 15,
+      "imagen": "assets/p15_pulpotomia.jpg"
+    },
+    {
+      "id": "posicion_anormal",
+      "numeral": "6.1.28",
+      "nombre": "Posición anormal dentaria",
+      "sigla": [
+        "M",
+        "D",
+        "V",
+        "P",
+        "L"
+      ],
+      "tipo_marcado": "recuadro_sigla",
+      "color_regla": "siempre_azul",
+      "ubicacion": "recuadro de la pieza",
+      "dibujo": "Solo siglas.",
+      "notas": "M mesializado, D distalizado, V vestibularizado, P palatinizado, L lingualizado. Puede llevar dos (ej. D/L).",
+      "pagina": 15,
+      "imagen": null
+    },
+    {
+      "id": "protesis_parcial_fija",
+      "numeral": "6.1.29",
+      "nombre": "Prótesis dental parcial fija",
+      "sigla": [],
+      "tipo_marcado": "rango_piezas",
+      "color_regla": "azul_bueno_rojo_malo",
+      "ubicacion": "a nivel de los ápices de las piezas comprometidas",
+      "dibujo": "Línea horizontal (extensión del puente) con líneas verticales sobre los pilares.",
+      "notas": "",
+      "pagina": 16,
+      "imagen": "assets/p16_protesis_fija.jpg"
+    },
+    {
+      "id": "protesis_completa",
+      "numeral": "6.1.30",
+      "nombre": "Prótesis dental completa superior / inferior",
+      "sigla": [],
+      "tipo_marcado": "arcada",
+      "color_regla": "azul_bueno_rojo_malo",
+      "ubicacion": "a nivel de los ápices del maxilar tratado",
+      "dibujo": "Dos líneas rectas paralelas horizontales a lo largo de la arcada.",
+      "notas": "",
+      "pagina": 16,
+      "imagen": "assets/p16_protesis_completa.jpg"
+    },
+    {
+      "id": "protesis_parcial_removible",
+      "numeral": "6.1.31",
+      "nombre": "Prótesis dental parcial removible",
+      "sigla": [],
+      "tipo_marcado": "rango_piezas",
+      "color_regla": "azul_bueno_rojo_malo",
+      "ubicacion": "a nivel de los ápices de las piezas reemplazadas",
+      "dibujo": "Dos líneas horizontales paralelas solo sobre las piezas reemplazadas.",
+      "notas": "",
+      "pagina": 16,
+      "imagen": "assets/p16_protesis_removible.jpg"
+    },
+    {
+      "id": "remanente_radicular",
+      "numeral": "6.1.32",
+      "nombre": "Remanente radicular",
+      "sigla": [
+        "RR"
+      ],
+      "tipo_marcado": "recuadro_sigla",
+      "color_regla": "siempre_rojo",
+      "ubicacion": "recuadro de la pieza",
+      "dibujo": "Solo sigla RR (la norma no pide dibujo en la corona).",
+      "notas": "El odontólogo pide además marcar toda la corona: decisión de la clínica, no de la norma.",
+      "pagina": 17,
+      "imagen": "assets/p17_rr.jpg"
+    },
+    {
+      "id": "restauracion_definitiva",
+      "numeral": "6.1.33",
+      "nombre": "Restauración definitiva",
+      "sigla": [
+        "AM",
+        "R",
+        "IV",
+        "IM",
+        "IE",
+        "C"
+      ],
+      "tipo_marcado": "cara+recuadro",
+      "color_regla": "azul_bueno_rojo_malo",
+      "ubicacion": "caras restauradas + recuadro",
+      "dibujo": "Restauración dibujada con su forma y totalmente pintada.",
+      "notas": "AM amalgama, R resina, IV ionómero de vidrio, IM incrustación metálica, IE incrustación estética, C carilla.",
+      "pagina": 17,
+      "imagen": null
+    },
+    {
+      "id": "restauracion_temporal",
+      "numeral": "6.1.34",
+      "nombre": "Restauración temporal",
+      "sigla": [],
+      "tipo_marcado": "cara",
+      "color_regla": "siempre_rojo",
+      "ubicacion": "superficies comprometidas",
+      "dibujo": "Solo el contorno de la restauración siguiendo su forma.",
+      "notas": "La norma no define sigla.",
+      "pagina": 17,
+      "imagen": null
+    },
+    {
+      "id": "sellantes",
+      "numeral": "6.1.35",
+      "nombre": "Sellantes",
+      "sigla": [
+        "S"
+      ],
+      "tipo_marcado": "cara+recuadro",
+      "color_regla": "azul_bueno_rojo_malo",
+      "ubicacion": "fosas y fisuras selladas + recuadro",
+      "dibujo": "Recorrido del sellante siguiendo fosas y fisuras.",
+      "notas": "Si hay caries se añaden las siglas de 6.1.16.",
+      "pagina": 18,
+      "imagen": "assets/p18_sellantes.jpg"
+    },
+    {
+      "id": "superficie_desgastada",
+      "numeral": "6.1.36",
+      "nombre": "Superficie desgastada",
+      "sigla": [
+        "DES"
+      ],
+      "tipo_marcado": "pieza_grafico+recuadro",
+      "color_regla": "siempre_rojo",
+      "ubicacion": "en el lugar del gráfico donde se observa + recuadro",
+      "dibujo": "Dibujo rojo en la zona desgastada.",
+      "notas": "",
+      "pagina": 18,
+      "imagen": null
+    },
+    {
+      "id": "tratamiento_conductos",
+      "numeral": "6.1.37",
+      "nombre": "Tratamiento de conductos / pulpectomía",
+      "sigla": [
+        "TC",
+        "PC"
+      ],
+      "tipo_marcado": "pieza_grafico+recuadro",
+      "color_regla": "azul_bueno_rojo_malo",
+      "ubicacion": "raíz (línea vertical) + recuadro",
+      "dibujo": "Línea recta vertical en la raíz.",
+      "notas": "TC tratamiento de conductos (endodoncia), PC pulpectomía. Solo si se observan conos de gutapercha u obturación.",
+      "pagina": [
+        18,
+        19
+      ],
+      "imagen": "assets/p19_tc.jpg"
+    },
+    {
+      "id": "transposicion",
+      "numeral": "6.1.38",
+      "nombre": "Transposición dentaria",
+      "sigla": [],
+      "tipo_marcado": "entre_piezas",
+      "color_regla": "siempre_azul",
+      "ubicacion": "a la altura de los números de las 2 piezas",
+      "dibujo": "Dos flechas curvas entrecruzadas.",
+      "notas": "Une 2 piezas (ej. 36↔37).",
+      "pagina": 19,
+      "imagen": "assets/p19_transposicion.jpg"
+    }
+  ],
+  "no_interpretado": [
+    "6.1.5 DDE: no define un dibujo sobre la pieza (solo siglas O y PE) ni la clasificación de fluorosis.",
+    "6.1.13 Giroversión: el texto dice «a nivel de la zona oclusal», pero el ejemplo dibuja la flecha bajo la corona; no queda clara la posición exacta.",
+    "6.1.16 Caries: no se ve si la mancha blanca (MB) se pinta sobre la cara o es solo sigla; el escaneo no permite distinguir colores de los ejemplos.",
+    "6.1.19 Movilidad: no fija cuántos grados existen (el ejemplo muestra M1 y M2).",
+    "6.1.34 Restauración temporal: no define sigla.",
+    "Ejemplos gráficos: el escaneo muestra los símbolos en gris o verdoso; los colores se toman del texto, no de las figuras.",
+    "Numeración del PDF con erratas: «6.115» (implante) y «5.2.23» (pieza en erupción)."
+  ]
+}

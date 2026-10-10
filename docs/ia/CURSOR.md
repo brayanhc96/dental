@@ -92,3 +92,11 @@
 - Decisiones tomadas y por qué: no hay tabla `branches` (ADR: sedes fuera de F1). `users.email` sigue único global. `clinic_id` no es fillable. Catálogos Spatie y tablas de sistema sin `clinic_id`.
 - Pendientes / dudas: 2FA sigue opcional. Policies de pacientes y citas futuras esperan esos módulos. Siguiente menor: seeder `catalogo_minsa`.
 - Tests: `vendor/bin/pint` OK. `php artisan test` → 74 passed. PHPStan OK.
+
+## 2026-10-10 10:45 (America/Lima) · F1-01 catálogo MINSA (`catalogo_minsa`)
+
+- Qué hice: copié `docs/normativa/minsa_hallazgos.json` → `database/data/`. Migración `minsa_findings`, modelo `MinsaFinding`, `CatalogoMinsaSeeder` (38 hallazgos NTS + extra `extraccion_indicada`). Test `CatalogoMinsaSeederTest`. Kanban F1-01 y Estado vivo actualizados.
+- Archivos tocados: `database/data/minsa_hallazgos.json`, migración `150000`, `app/Models/MinsaFinding.php`, `database/seeders/CatalogoMinsaSeeder.php`, test, `TAREAS.md`, `INICIO-SESION.md`, esta bitácora. **Sin borrados.**
+- Decisiones: catálogo global sin `clinic_id` (ADR MODELO-DATOS). Seeder no va en `DatabaseSeeder` todavía — se invoca en test y en `php artisan db:seed --class=CatalogoMinsaSeeder` cuando haga falta.
+- Pendientes: F1-04 (Claude, servicios/precios). Revisión humana F1-01…03. WIP docs/rules en working tree sin commitear (Asana, GUIA-CHATS, etc.).
+- Tests: pint OK; `php artisan test` → 75 passed; PHPStan OK.

@@ -16,6 +16,10 @@
 
 Checklist de cierre de fase M0: [`CURSOR-CHECKLIST-FASES.md`](CURSOR-CHECKLIST-FASES.md).
 
+Ritual abrir/cerrar chat (frases copiables, commit vs stash): [`GUIA-CHATS-Y-CIERRE.md`](GUIA-CHATS-Y-CIERRE.md).
+
+Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-USUARIO.md`](CURSOR-NUEVO-USUARIO.md).
+
 ---
 
 ## Estado vivo
@@ -24,9 +28,9 @@ Checklist de cierre de fase M0: [`CURSOR-CHECKLIST-FASES.md`](CURSOR-CHECKLIST-F
 |-------|--------|
 | **Actualizado** | 2026-10-10 (America/Lima) |
 | **Rama de trabajo** | `feat/claude-base` |
-| **Último commit** | ver `git log -1` — feat(saas): clinics y scope clinic_id |
-| **Kanban en curso** | ninguna (F1-02 pasó a revisión) |
-| **Kanban en revisión** | F1-01 — base M0 (falta seeder `catalogo_minsa`, no bloquea M1) |
+| **Último commit** | ver `git log -1` — feat(base): catálogo MINSA minsa_findings |
+| **Kanban en curso** | ninguna |
+| **Kanban en revisión** | F1-01 (base M0), F1-02 (clinics/scope), F1-03 (auth/equipo) |
 
 ### Ya hecho (no rehacer)
 
@@ -37,12 +41,13 @@ Checklist de cierre de fase M0: [`CURSOR-CHECKLIST-FASES.md`](CURSOR-CHECKLIST-F
 - Columnas de `users` (perfil, PIN nullable, soft delete) y `audit_logs` con listeners `auth.login` / `auth.login_failed` / `auth.logout`. Sin `can_view_clinical` ni `clinic_id`. Hora en UTC.
 - M1 usable: Equipo, auditoría (hora Lima), throttle 5/10 min, cambio obligatorio de contraseña, PIN solo en `trusted_devices`. 2FA no se hizo (el prompt lo deja opcional).
 - F1-02: `clinics` (id 1) y `clinic_id` en usuarios, auditoría y PCs habilitadas. Scope por clínica del usuario logueado. Sin sedes.
+- Catálogo odontograma: `minsa_findings` + `CatalogoMinsaSeeder` desde `database/data/minsa_hallazgos.json` (38 NTS + `extraccion_indicada`).
 - Zip DentalPin fuera de git; no `laravel new` otra vez
 
 ### Siguiente bloque recomendado
 
-1. **F1-01 pendiente menor:** seeder `catalogo_minsa` desde `docs/normativa/minsa_hallazgos.json`
-2. **F1-04:** servicios, horarios y precios (Claude)
+1. **F1-04:** servicios, horarios y precios (Claude) — rama `feat/config-clinic`; no abrir sin marcar `en curso` en kanban
+2. Revisión humana de F1-01…03 antes de merge a `main`
 
 ### Entorno local
 
