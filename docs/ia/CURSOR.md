@@ -28,3 +28,11 @@
 - Decisiones: F1-01 sigue `en curso`; el commit no cierra el Prompt 0. Pendiente listado en el checklist («Qué sigue»).
 - Pendientes: phpstan + CI, páginas de error web, paquetes del Prompt 0, migraciones + `catalogo_minsa`. QA manual del checklist de navegador aún no corrido en esta sesión.
 - Tests: `vendor/bin/pint` OK; `php artisan test` → 46 passed.
+
+## 2026-10-09 23:25 (America/Lima) · PHPStan 6 + páginas de error
+
+- Qué hice: `phpstan.neon` nivel 6 (`app`, `bootstrap`, `routes`). Tipos en `MoneyCast`. Verificación de correo usa `EmailVerificationRequest::fulfill()` (mismo evento `Verified`). Vistas `resources/views/errors/{403,404,419,429,500}` en español, sin Vite, para que un 500 no dependa del build.
+- Archivos tocados: `phpstan.neon`, `app/Casts/MoneyCast.php`, `app/Http/Controllers/Auth/VerifyEmailController.php`, `resources/views/errors/*`, `tests/Feature/ErrorPagesTest.php`, checklist y kanban.
+- Decisiones: no activé `MustVerifyEmail` en `User` (el modelo lo deja comentado; cambiarlo altera el middleware `verified`). Sail no se instala: Laragon es el entorno acordado.
+- Pendientes: CI; paquetes `permission` / `phone` / `pdf` cuando el módulo los use; esquema y `catalogo_minsa` para Claude.
+- Tests: `vendor/bin/phpstan analyse` OK; `ErrorPagesTest` + `EmailVerificationTest` 8 passed.

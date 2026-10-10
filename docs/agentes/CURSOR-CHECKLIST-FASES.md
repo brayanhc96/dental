@@ -53,10 +53,9 @@ npm run build                 # si cambiaste resources/js o css
 
 Laravel 12 + Breeze Livewire, Pest, tokens Tailwind, `app/Support` (Clock/Money/AmountInWords), `DomainRuleException`, API JSON en español, componentes de formulario, layout rail, `/_componentes`, `resources/js/app.js` (toast + foco). Zip DentalPin fuera de git.
 
-## Qué sigue (no está en ese commit)
+## Qué sigue
 
-- `phpstan.neon` nivel 6 y `.github/workflows/ci.yml`.
-- Páginas web 403/404/419/429/500.
-- Paquetes del Prompt 0 aún no instalados: `spatie/laravel-permission`, `propaganistas/laravel-phone`, `spatie/laravel-pdf`, Sail/docker+mailpit.
-- Migraciones de `MODELO-DATOS.md` y seeder `catalogo_minsa` (`docs/normativa/minsa_hallazgos.json` → `database/data/`).
-- Prompt 1 (roles, PIN, auditoría) — no empezar hasta cerrar lo de arriba o acuerdo explícito.
+- `.github/workflows/ci.yml` (mysql, pint, phpstan, tests).
+- Paquetes del Prompt 0 aún no instalados: `spatie/laravel-permission`, `propaganistas/laravel-phone`, `spatie/laravel-pdf`. Sail no: el entorno local es Laragon (ADR).
+- Migraciones de `MODELO-DATOS.md` y seeder `catalogo_minsa` — Claude el lunes (Cursor no abre esquema).
+- Prompt 1 (roles, PIN, auditoría) después de cerrar F1-01.
