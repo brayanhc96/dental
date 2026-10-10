@@ -36,6 +36,7 @@ Volt::route('pacientes/{patient}/odontograma', 'pages.patients.odontogram')
     ->name('patients.odontogram');
 
 require __DIR__.'/modules/cashier.php';
+require __DIR__.'/modules/budget.php';
 
 // Catálogo de componentes para desarrollo (referencia de UI para Cursor). Nunca en producción.
 if (app()->isLocal()) {

@@ -26,12 +26,12 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 | Campo | Valor |
 |-------|--------|
-| **Actualizado** | 2026-10-10 ~13:45 (America/Lima) — F1-11 UI HC + odontograma MVP commiteado, a revisión |
-| **Rama de trabajo** | `feat/claude-base` (sin push a remoto en esta máquina) |
-| **Último commit** | ver `git log -1` — `feat(clinical): UI historia clínica y odontograma FDI (F1-11)` |
+| **Actualizado** | 2026-10-10 ~15:40 (America/Lima) — F1-12, 13, 14, 15, 18 y 19 fusionados en `main` |
+| **Rama de trabajo** | `main` (merge de `feat/cashier`, `feat/pdf`, `feat/budget`; sin push) |
+| **Último commit** | merge de presupuesto; ver `git log -1` |
 | **Kanban en curso** | ninguna |
-| **Kanban en revisión** | F1-01…F1-11 |
-| **Working tree** | limpio tras commit F1-11 (sin push) |
+| **Kanban en revisión** | F1-01…F1-15, F1-18, F1-19 |
+| **Working tree** | `main` con el merge. El checkout `feat/cashier` del repo principal sigue con cambios ajenos sin commitear. |
 
 ### Ya hecho (no rehacer)
 

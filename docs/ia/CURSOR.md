@@ -176,3 +176,11 @@
 - Decisiones: MVP sin lienzo SVG NTS 6A, modos 6C, reglas 6D ni presupuesto; la ruta clínica sigue en inglés (`patients/.../clinical`) por tests y stub previo; odontograma en español `pacientes/.../odontograma`.
 - Pendientes: SVG/caras oclusales (prompt 6A), QA-01…14, presupuesto F1-18; navegador no recorrido en este bloque.
 - Tests: pint OK; `php artisan test` 118 passed; PHPStan OK. Commit sin push.
+
+## 2026-10-10 15:40 (America/Lima) · Merge F1-12/13, F1-14/15, F1-18/19 a main
+
+- Qué hice: fusioné `feat/cashier`, `feat/pdf` y `feat/budget` a `main` en ese orden. Conflictos resueltos en ficha paciente (cobro + PDF), `routes/web.php` (tres módulos), `Quote`/`QuoteStatus` (`draft`, `accepted`, `rejected`, `cancelled`) y `DatabaseSeeder` (Cash, Pdf y Budget).
+- Archivos tocados: merge + kanban, Estado vivo, esta bitácora. **Sin borrados.**
+- Decisiones: sede de caja = sillón. Presupuesto aprobado = `accepted`. `QuoteService::billableItems` es el contrato para cobrar. `feat/cashier` también traía el odontograma SVG (commits encima de la caja); entró en el fast-forward.
+- Pendientes: sin push. KPIs de caja, listado de cobros y WhatsApp de saldo siguen fuera. El checkout principal `feat/cashier` tiene cambios ajenos sin commitear (PIN/equipo); no se mezclaron.
+- Tests: `php artisan test` 162 passed (672 assertions) en BD `clinica_dental_merge_test` (la `clinica_dental_test` la estaba migrando otro chat a la vez).

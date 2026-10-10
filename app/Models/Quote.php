@@ -13,6 +13,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
+ * Presupuesto. status: draft | accepted | rejected | cancelled.
+ * El aprobado que cobra caja es `accepted`.
+ *
  * @property QuoteStatus $status
  * @property Money $total
  * @property Money $discount_total
@@ -49,6 +52,22 @@ class Quote extends Model
     }
 
     /**
+     * @return BelongsTo<Odontogram, $this>
+     */
+    public function odontogram(): BelongsTo
+    {
+        return $this->belongsTo(Odontogram::class);
+    }
+
+    /**
+     * @return HasMany<QuoteItem, $this>
+     */
+    public function items(): HasMany
+    {
+        return $this->hasMany(QuoteItem::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /**
      * @return HasMany<PaymentAllocation, $this>
      */
     public function paymentAllocations(): HasMany
@@ -59,6 +78,11 @@ class Quote extends Model
     public function balanceDue(): Money
     {
         return Money::of($this->total)->minus($this->paid_total);
+    }
+
+    public function isDraft(): bool
+    {
+        return $this->status === QuoteStatus::Draft;
     }
 
     public function isAccepted(): bool
