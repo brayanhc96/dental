@@ -26,11 +26,12 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 | Campo | Valor |
 |-------|--------|
-| **Actualizado** | 2026-10-10 (America/Lima) |
-| **Rama de trabajo** | `feat/claude-base` |
-| **Último commit** | ver `git log -1` — feat(appointments): backend citas, solapes y estados |
-| **Kanban en curso** | ninguna |
+| **Actualizado** | 2026-10-10 ~11:45 (America/Lima) — handoff a chat nuevo |
+| **Rama de trabajo** | `feat/claude-base` (sin push a remoto en esta máquina) |
+| **Último commit** | ver `git log -1` — docs handoff F1-08 (código agenda: `4136cf5`) |
+| **Kanban en curso** | ninguna (al abrir F1-08: marcar **en curso** una sola fila) |
 | **Kanban en revisión** | F1-01…F1-07 |
+| **Working tree** | limpio tras último commit en esta rama |
 
 ### Ya hecho (no rehacer)
 
@@ -50,8 +51,44 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 ### Siguiente bloque recomendado
 
-1. **F1-08:** UI agenda FullCalendar + reprogramación y filtros
+1. **F1-08:** UI agenda FullCalendar + reprogramación y filtros (rama kanban sugiere `feat/appointments-ui`; puede seguir en `feat/claude-base` si el humano no pide rama nueva)
 2. Revisión humana F1-01…07 antes de merge a `main`
+
+### Handoff — siguiente chat (2026-10-10)
+
+**Objetivo inmediato:** F1-08 según fila en [`docs/coordinacion/TAREAS.md`](../coordinacion/TAREAS.md). Depende de F1-07 (ya commiteado).
+
+**Modelo sugerido:** Auto / Composer 2.5 para F1-08 (Livewire + FullCalendar, rutas, filtros). F1-09+ historia/odontograma → Claude Opus o Grok, no por defecto Composer.
+
+**Backend agenda ya listo (no rehacer):**
+
+| Pieza | Ruta |
+|-------|------|
+| Migración | `database/migrations/2026_10_10_180000_create_appointments_tables.php` |
+| Modelo + scope `visibleTo` | `app/Models/Appointment.php` |
+| Enums estado/origen | `app/Enums/AppointmentStatus.php`, `AppointmentSource.php` |
+| Policy | `app/Policies/AppointmentPolicy.php` (descubrimiento Laravel; permisos `appointments.view_all` / `view_own` / `manage`) |
+| Servicios | `app/Services/AppointmentBookingService.php`, `AvailabilityService.php` (`slots()` vacío a propósito) |
+| Tests | `tests/Feature/Appointments/AppointmentBookingTest.php` (7 tests, mensajes de solape literales en spec) |
+
+**Commits recientes en la rama (orden):** `9657e2f` pacientes UI → `4136cf5` agenda backend. Antes: `c61276e` pacientes backend, `2cb481c` config, `68f2990` docs.
+
+**Cierre de bloque (igual que chats anteriores):** `vendor/bin/pint` → `php artisan test` → `vendor/bin/phpstan analyse` → actualizar esta sección **Estado vivo** → append `docs/ia/CURSOR.md` + línea `docs/ia/TAREAS.md` → commit sin push. UI nueva: verificar en navegador (`admin@consultorio.test` / `password`).
+
+**Git en esta PC:** `git commit` puede fallar (`unknown option trailer`). Workaround: `git add …` → `$tree = git write-tree` → `$parent = git rev-parse HEAD` → `& "C:\Program Files\Git\mingw64\bin\git.exe" commit-tree $tree -p $parent -m "msg"` → `git update-ref refs/heads/feat/claude-base $commit`. PowerShell: `;` no `&&`. No tocar `git config`.
+
+**Datos locales (no van en git):** BD app puede tener paciente de prueba María Pérez HC-000001 (`php artisan migrate` aplicó hasta `180000`). Tests usan `clinica_dental_test` y factories.
+
+**Riesgos / deuda conocida:** `appointment_plan_items` sin FK a plan de tratamiento; colisión rara de `public_code` en alta concurrente; feriados móviles hardcodeados 2026–27 en `HolidaysSeeder`; sin test de dos PDO a la vez en Windows.
+
+**Plantilla copiable para el chat nuevo:**
+
+```text
+Modo Agent. Lee docs/agentes/INICIO-SESION.md (Estado vivo + Handoff) y kanban en docs/coordinacion/TAREAS.md.
+Rama: feat/claude-base. ESTE CHAT SOLO: F1-08 UI agenda FullCalendar, reprogramación y filtros; usar AppointmentBookingService existente.
+NO: rehacer F1-07, migraciones nuevas de citas, odontograma (F1-09/10), push.
+Marca F1-08 en curso al empezar. Cierre: pint, test, phpstan, Estado vivo, bitácora, commit sin push; navegador si hay UI.
+```
 
 ### Entorno local
 

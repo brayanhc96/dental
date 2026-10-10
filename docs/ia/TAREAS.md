@@ -24,3 +24,4 @@
 - [2026-10-10 11:15 Cursor] F1-05 backend a revisión: patients + SequenceService + policy. 88 tests. Siguiente: F1-06 UI pacientes.
 - [2026-10-10 11:30 Cursor] F1-06 UI a revisión: directorio, alta y ficha. 92 tests. Siguiente: F1-07 agenda backend.
 - [2026-10-10 11:40 Cursor] F1-07 backend a revisión: citas, solape, horario/feriado, estados. 99 tests. Siguiente: F1-08 UI FullCalendar.
+- [2026-10-10 11:45 Cursor] Handoff chat nuevo: commit `4136cf5`, tree limpio, sin push. INICIO-SESION con sección Handoff + plantilla F1-08. Humano abre otro chat para FullCalendar.

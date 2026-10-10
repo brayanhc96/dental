@@ -139,3 +139,16 @@
 - Decisiones: sin UI FullCalendar (F1-08). `slots()` devuelve vacío hasta el prompt de huecos. Sin prueba de dos conexiones a la vez (Windows, un solo proceso; el lock está en el servicio). Mensaje genérico de solape si quien agenda no ve la otra cita.
 - Pendientes: F1-08 UI agenda.
 - Tests: pint OK; `php artisan test` → 99 passed; PHPStan OK. Sin navegador (no hay pantalla nueva).
+
+## 2026-10-10 11:45 (America/Lima) · Handoff a chat nuevo (humano sigue con F1-08)
+
+- Qué hice: cerré F1-07 con commit `4136cf5` en `feat/claude-base`, working tree limpio, sin push. Amplié **Estado vivo** + sección **Handoff — siguiente chat** en `docs/agentes/INICIO-SESION.md` (tabla de archivos F1-07, plantilla copiable, git commit-tree, modelo sugerido, riesgos).
+- Estado kanban: F1-01…F1-07 en **revisión**; **en curso** ninguna hasta que el próximo chat marque F1-08.
+- Siguiente agente: leer INICIO-SESION (Handoff), últimas entradas de esta bitácora, fila F1-08 en `docs/coordinacion/TAREAS.md`. Implementar UI FullCalendar consumiendo `AppointmentBookingService` / policy; no reabrir backend de solapes salvo bug.
+- Tests al cierre del próximo bloque: esperar ≥99 passed + phpstan; F1-08 suele sumar tests de página/API.
+- **Sin borrados** en docs; solo adiciones/ediciones puntuales en Estado vivo y esta entrada.
+
+## 2026-10-10 11:50 (America/Lima) · Commit handoff docs
+
+- Qué hice: commit de `INICIO-SESION.md` (Handoff F1-08), `docs/ia/CURSOR.md` y `docs/ia/TAREAS.md`. Sin push.
+- Pendientes: chat nuevo → F1-08.
