@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\OdontogramService;
 use Database\Seeders\CatalogoMinsaSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Database\Seeders\ServiceCatalogSeeder;
 use Livewire\Volt\Volt;
 
 beforeEach(function () {
@@ -147,12 +148,19 @@ test('anular un hallazgo desde el resumen exige motivo', function () {
     expect($finding->fresh()->voided_at)->not->toBeNull();
 });
 
-test('la pestaña Presupuesto muestra su sección pendiente', function () {
+test('la pestaña Presupuesto lista hallazgos en rojo con total referencial', function () {
+    $this->seed(ServiceCatalogSeeder::class);
+
     $patient = Patient::factory()->create(['birth_date' => '1990-01-01']);
 
     Volt::test('pages.patients.odontogram', ['patient' => $patient])
         ->call('openInitial')
+        ->call('pickTooth', 16)
+        ->call('pickFinding', 'fractura')
         ->call('setTab', 'presupuesto')
         ->assertSet('tab', 'presupuesto')
-        ->assertSee('Disponible próximamente');
+        ->assertSee('Presupuesto sugerido', false)
+        ->assertSee('data-testid="presupuesto-lineas"', false)
+        ->assertSee('data-testid="presupuesto-total"', false)
+        ->assertSee('S/ 160.00', false);
 });

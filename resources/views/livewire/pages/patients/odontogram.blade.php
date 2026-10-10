@@ -12,6 +12,7 @@ use App\Services\PriceResolver;
 use App\Support\Fdi;
 use App\Support\OdontogramBudgetPreview;
 use App\Support\OdontogramCanvas;
+use App\Support\OdontogramSpecialties;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -42,6 +43,12 @@ new #[Layout('layouts.app')] class extends Component
     public bool $notesSaved = false;
 
     public string $catalogSearch = '';
+
+    /** Pestaña de especialidad del selector: todos o una clave de OdontogramSpecialties. */
+    public string $specialty = 'todos';
+
+    /** Pincel: con un hallazgo de pieza completa elegido, cada toque en una pieza lo registra. */
+    public bool $brush = false;
 
     /** Filtro del catálogo: tooth (pieza), surface (caras), multi (varias piezas) o all. */
     public string $group = 'tooth';
@@ -116,6 +123,9 @@ new #[Layout('layouts.app')] class extends Component
                 ? $findings->filter(fn (OdontogramFinding $f) => $f->tooth === $this->tooth || $f->tooth_to === $this->tooth)->values()
                 : collect(),
             'catalog' => $this->catalog(),
+            'specialties' => OdontogramSpecialties::tabs(),
+            'recent' => $this->recent(),
+            'brushable' => $this->brushable(),
             'selectedFinding' => $this->catalogItem($this->findingCode),
             'missing' => $this->missing(),
             'ready' => $this->isReady(),
@@ -180,6 +190,12 @@ new #[Layout('layouts.app')] class extends Component
     public function pickTooth(int $number): void
     {
         if ($this->chart === null || $this->isReadOnly()) {
+            return;
+        }
+
+        if ($this->brush && $this->brushable()) {
+            $this->brushTooth($number);
+
             return;
         }
 
@@ -257,6 +273,7 @@ new #[Layout('layouts.app')] class extends Component
         }
 
         $this->findingCode = $code;
+        $this->rememberRecent($code);
         $this->condition = null;
         $this->arch = null;
         $this->abbreviation = count($item->abbreviations ?? []) === 1 ? $item->abbreviations[0] : null;
@@ -298,6 +315,29 @@ new #[Layout('layouts.app')] class extends Component
             $this->abbreviation = $abbreviation;
             $this->autoSave();
         }
+    }
+
+    public function setSpecialty(string $key): void
+    {
+        if (array_key_exists($key, OdontogramSpecialties::tabs())) {
+            $this->specialty = $key;
+        }
+    }
+
+    public function toggleBrush(): void
+    {
+        if ($this->isReadOnly()) {
+            return;
+        }
+
+        $this->brush = ! $this->brush;
+    }
+
+    /** Esc: sale del pincel y quita el hallazgo en curso. */
+    public function cancelMarking(): void
+    {
+        $this->brush = false;
+        $this->resetMarking();
     }
 
     public function setGroup(string $group): void
@@ -342,32 +382,8 @@ new #[Layout('layouts.app')] class extends Component
             abort(403);
         }
 
-        $payload = ['finding_code' => $this->findingCode];
-
-        if ($this->needsArch()) {
-            $payload['arch'] = $this->arch;
-        } else {
-            $payload['tooth'] = $this->tooth;
-
-            if ($this->needsSecondTooth()) {
-                $payload['tooth_to'] = $this->toothTo;
-            }
-        }
-
-        if ($this->needsSurfaces()) {
-            $payload['surfaces'] = $this->surfaces;
-        }
-
-        if ($this->needsCondition()) {
-            $payload['condition'] = FindingCondition::from($this->condition);
-        }
-
-        if ($this->abbreviation !== null && $this->abbreviation !== '') {
-            $payload['abbreviation'] = $this->abbreviation;
-        }
-
         try {
-            $charts->recordFinding($this->chart, $payload);
+            $charts->recordFinding($this->chart, $this->payload());
         } catch (ValidationException $exception) {
             $this->addError('marking', $exception->validator->errors()->first() ?? 'No se pudo registrar el hallazgo.');
 
@@ -447,6 +463,93 @@ new #[Layout('layouts.app')] class extends Component
         $this->reset('voidFindingId', 'voidReason');
         $this->refreshChart();
         session()->flash('status', 'Hallazgo anulado.');
+    }
+
+    /** @return array<string, mixed> */
+    private function payload(): array
+    {
+        $payload = ['finding_code' => $this->findingCode];
+
+        if ($this->needsArch()) {
+            $payload['arch'] = $this->arch;
+        } else {
+            $payload['tooth'] = $this->tooth;
+
+            if ($this->needsSecondTooth()) {
+                $payload['tooth_to'] = $this->toothTo;
+            }
+        }
+
+        if ($this->needsSurfaces()) {
+            $payload['surfaces'] = $this->surfaces;
+        }
+
+        if ($this->needsCondition()) {
+            $payload['condition'] = FindingCondition::from($this->condition);
+        }
+
+        if ($this->abbreviation !== null && $this->abbreviation !== '') {
+            $payload['abbreviation'] = $this->abbreviation;
+        }
+
+        return $payload;
+    }
+
+    /** El pincel solo aplica a hallazgos de pieza completa, sin caras ni segunda pieza ni arcada. */
+    private function brushable(): bool
+    {
+        $item = $this->catalogItem($this->findingCode);
+
+        if ($item === null || $this->needsArch() || $this->needsSurfaces() || $this->needsSecondTooth()) {
+            return false;
+        }
+
+        if ($this->needsCondition() && $this->condition === null) {
+            return false;
+        }
+
+        return count($item->abbreviations ?? []) <= 1 || $this->abbreviation !== null;
+    }
+
+    /** Registra el hallazgo en la pieza tocada y mantiene el hallazgo elegido para seguir pintando. */
+    private function brushTooth(int $number): void
+    {
+        $this->tooth = $number;
+        $this->toothTo = null;
+        $this->surfaces = [];
+
+        try {
+            app(OdontogramService::class)->recordFinding($this->chart, $this->payload());
+        } catch (ValidationException $exception) {
+            $this->addError('marking', $exception->validator->errors()->first() ?? 'No se pudo registrar el hallazgo.');
+
+            return;
+        }
+
+        $this->resetErrorBag('marking');
+        $this->refreshChart();
+        session()->flash('status', 'Hallazgo registrado en la pieza '.$number.'.');
+    }
+
+    /** @return Collection<int, MinsaFinding> */
+    private function recent(): Collection
+    {
+        $codes = array_values(array_filter((array) session('odontograma.recientes', []), 'is_string'));
+
+        if ($codes === []) {
+            return collect();
+        }
+
+        $items = MinsaFinding::query()->where('is_active', true)->whereIn('code', $codes)->get()->keyBy('code');
+
+        return collect($codes)->map(fn (string $code) => $items->get($code))->filter()->values();
+    }
+
+    private function rememberRecent(string $code): void
+    {
+        $codes = array_values(array_unique([$code, ...(array) session('odontograma.recientes', [])]));
+
+        session()->put('odontograma.recientes', array_slice($codes, 0, 5));
     }
 
     public function needsArch(): bool
@@ -593,16 +696,7 @@ new #[Layout('layouts.app')] class extends Component
 
         return MinsaFinding::query()
             ->where('is_active', true)
-            ->when($this->group === 'tooth', fn ($q) => $q
-                ->where('marking_type', 'not like', '%cara%')
-                ->where('marking_type', 'not like', '%entre_piezas%')
-                ->where('marking_type', 'not like', '%rango_piezas%')
-                ->where('marking_type', 'not like', '%arcada%'))
-            ->when($this->group === 'surface', fn ($q) => $q->where('marking_type', 'like', '%cara%'))
-            ->when($this->group === 'multi', fn ($q) => $q->where(fn ($w) => $w
-                ->where('marking_type', 'like', '%entre_piezas%')
-                ->orWhere('marking_type', 'like', '%rango_piezas%')
-                ->orWhere('marking_type', 'like', '%arcada%')))
+            ->when($this->specialty !== 'todos', fn ($q) => $q->whereIn('code', OdontogramSpecialties::codes($this->specialty)))
             ->when(trim($this->catalogSearch) !== '', fn ($q) => $q->where(fn ($w) => $w
                 ->whereRaw('LOWER(name) like ?', [$term])
                 ->orWhereRaw('LOWER(code) like ?', [$term])))
@@ -657,7 +751,7 @@ new #[Layout('layouts.app')] class extends Component
     /** Guarda sin más pasos cuando el hallazgo ya está completo y no pide caras ni color. */
     private function autoSave(): void
     {
-        if ($this->needsCondition() || $this->needsSurfaces() || ! $this->isReady()) {
+        if ($this->brush || $this->needsCondition() || $this->needsSurfaces() || ! $this->isReady()) {
             return;
         }
 
@@ -688,7 +782,16 @@ new #[Layout('layouts.app')] class extends Component
     }
 }; ?>
 
-<div>
+<div
+    x-data
+    wire:keydown.escape.window="cancelMarking"
+    x-on:keydown.window="
+        if ($event.defaultPrevented || $event.ctrlKey || $event.metaKey || $event.altKey) { return; }
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) { return; }
+        if ($event.key === '/') { $event.preventDefault(); document.getElementById('odo-catalog-search')?.focus(); }
+        else if ($event.key === 'b' || $event.key === 'B') { $wire.toggleBrush(); }
+    "
+>
     <header class="odo-head sticky top-0 z-20 mb-4 rounded-xl border border-line bg-card px-4 py-3 shadow-sm">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
@@ -1206,47 +1309,81 @@ new #[Layout('layouts.app')] class extends Component
                     @endif
 
                     @unless ($readOnly)
-                        <details class="rounded-lg border border-line p-3" @if ($tooth !== null || $surfaces !== [] || $findingCode !== null) open @endif>
+                        <details class="rounded-lg border border-line p-3" open>
                             <summary class="cursor-pointer text-sm font-semibold text-ink">Catálogo de hallazgos MINSA</summary>
 
-                            <div class="mt-3 flex flex-col gap-2">
-                                <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar catálogo">
-                                    @foreach (['tooth' => 'Pieza', 'surface' => 'Caras', 'multi' => 'Varias piezas', 'all' => 'Todos'] as $key => $label)
+                            <div class="mt-3 space-y-3">
+                                <div class="flex items-center gap-2">
+                                    <label for="odo-catalog-search" class="sr-only">Buscar hallazgo en el catálogo MINSA</label>
+                                    <input
+                                        id="odo-catalog-search"
+                                        type="search"
+                                        wire:model.live.debounce.300ms="catalogSearch"
+                                        class="field h-9 min-w-0 flex-1 py-0 text-sm"
+                                        placeholder="Buscar hallazgo"
+                                    />
+                                    <button
+                                        type="button"
+                                        wire:click="toggleBrush"
+                                        aria-pressed="{{ $brush ? 'true' : 'false' }}"
+                                        title="Pincel (tecla B)"
+                                        @class([
+                                            'btn-outline h-9 shrink-0 text-sm',
+                                            'bg-accent-50 ring-2 ring-accent' => $brush,
+                                        ])
+                                    >Pincel</button>
+                                </div>
+
+                                <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Especialidades del catálogo">
+                                    @foreach ($specialties as $key => $label)
                                         <button
                                             type="button"
-                                            wire:click="setGroup('{{ $key }}')"
-                                            aria-pressed="{{ $group === $key ? 'true' : 'false' }}"
+                                            role="tab"
+                                            wire:click="setSpecialty('{{ $key }}')"
+                                            aria-selected="{{ $specialty === $key ? 'true' : 'false' }}"
                                             @class([
-                                                'h-8 rounded-full px-3 text-xs font-semibold',
-                                                'bg-primary text-white' => $group === $key,
-                                                'border border-line text-ink-2 hover:bg-accent-50' => $group !== $key,
+                                                'h-8 shrink-0 whitespace-nowrap rounded-full px-3 text-xs font-semibold',
+                                                'bg-primary text-white' => $specialty === $key,
+                                                'border border-line text-ink-2 hover:bg-accent-50' => $specialty !== $key,
                                             ])
                                         >{{ $label }}</button>
                                     @endforeach
                                 </div>
 
-                                <input type="search" wire:model.live.debounce.300ms="catalogSearch" class="input w-full text-sm" placeholder="Buscar hallazgo…" aria-label="Buscar hallazgo en el catálogo MINSA" />
+                                @if ($brush)
+                                    <p class="rounded-lg bg-accent-50 px-3 py-2 text-xs text-ink-2" role="status">
+                                        @if ($findingCode === null)
+                                            Pincel activo: elige un hallazgo y luego toca las piezas.
+                                        @elseif ($brushable)
+                                            Pincel activo: toca una pieza para registrar «{{ $selectedFinding?->name }}».
+                                        @else
+                                            Este hallazgo necesita caras, arcada, otra pieza o siglas. El pincel no aplica.
+                                        @endif
+                                    </p>
+                                @endif
 
-                                <ul class="max-h-64 space-y-1 overflow-y-auto pr-1" aria-label="Hallazgos del catálogo">
-                                    @forelse ($catalog as $item)
-                                        <li>
-                                            <button type="button" wire:click="pickFinding('{{ $item->code }}')" aria-pressed="{{ $findingCode === $item->code ? 'true' : 'false' }}" @class([
-                                                'w-full rounded-lg px-2.5 py-2 text-left hover:bg-accent-50',
-                                                'bg-accent-50 ring-1 ring-accent' => $findingCode === $item->code,
-                                            ])>
-                                                <span class="block text-sm font-medium text-ink">{{ $item->name }}</span>
-                                                <span class="block text-[11px] text-mute">
-                                                    {{ $item->numeral ? 'NTS 188 · '.$item->numeral : 'Convención de la clínica' }}
-                                                    @if ($item->abbreviations)
-                                                        · {{ implode(' / ', $item->abbreviations) }}
-                                                    @endif
-                                                </span>
-                                            </button>
-                                        </li>
-                                    @empty
-                                        <li class="py-2 text-sm text-mute">Sin resultados. Prueba otro grupo o borra la búsqueda.</li>
-                                    @endforelse
-                                </ul>
+                                @if ($recent->isNotEmpty() && trim($catalogSearch) === '')
+                                    <div>
+                                        <p class="field-label">Recientes</p>
+                                        <div class="mt-1 grid gap-2 sm:grid-cols-2">
+                                            @foreach ($recent as $item)
+                                                <x-odontogram.finding-card :item="$item" :selected="$findingCode === $item->code" wire:key="recent-{{ $item->code }}" />
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+
+                                <div class="max-h-96 overflow-y-auto pr-1">
+                                    <div class="grid gap-2 sm:grid-cols-2" aria-label="Hallazgos del catálogo">
+                                        @forelse ($catalog as $item)
+                                            <x-odontogram.finding-card :item="$item" :selected="$findingCode === $item->code" wire:key="cat-{{ $item->code }}" />
+                                        @empty
+                                            <p class="py-2 text-sm text-mute sm:col-span-2">Sin resultados. Prueba otra especialidad o borra la búsqueda.</p>
+                                        @endforelse
+                                    </div>
+                                </div>
+
+                                <p class="text-[11px] text-mute">Atajos: / buscar · B pincel · Esc cancelar.</p>
                             </div>
                         </details>
                     @endunless
