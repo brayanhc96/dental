@@ -1,0 +1,14 @@
+---
+description: Bitácoras y handoff Claude/Cursor (Grok)
+alwaysApply: true
+---
+Lee `docs/colaboracion/COLABORACION-IA.md` y obedece junto con `reglas-compartidas.mdc`.
+
+**Cursor:**
+- Bitácora: `docs/ia/CURSOR.md` (solo escribes ahí).
+- Al cerrar tarea: entrada con formato COLABORACION-IA + línea al final de `docs/ia/TAREAS.md`.
+- **Nunca** edites `docs/ia/CLAUDE-LOG.md`.
+- Rama: `feat/cursor-<modulo>`.
+- Tablero kanban: `docs/coordinacion/TAREAS.md`.
+
+**Bitácoras solo crecen (append).** No reescribir entradas del otro ni borrar docs de spec sin permiso del usuario.

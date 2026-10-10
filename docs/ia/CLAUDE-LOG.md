@@ -1,0 +1,88 @@
+# Bitácora de Claude
+
+> Solo **Claude Code** escribe aquí. **No editar** `CURSOR.md`.  
+> Formato de cada entrada: `docs/colaboracion/COLABORACION-IA.md`.
+
+---
+
+<!-- Las entradas nuevas van debajo de esta línea -->
+
+## 2026-10-09 21:50 (America/Lima) · Análisis inicial + respuestas del humano (previo a F1-00)
+
+- Qué hice: analicé la carpeta completa; registré las respuestas del humano (dudas 1–7) como ADR; copié la NTS 188 y `minsa_hallazgos.json` a `docs/normativa/`; copié `especificacion.md`, `modelo_datos.md` y `prompts_laravel.md` a `docs/especificacion/`; corregí las citas RM 272-2019 → NTS 188 (se conserva la mención «reemplaza a»); `git init`.
+- Archivos tocados: `docs/agentes/COMPARTIDO.md`, `docs/agentes/REGLAS-COMPARTIDAS.md`, `docs/colaboracion/COLABORACION-IA.md`, `docs/coordinacion/TAREAS.md` (solo texto F1-10), `docs/coordinacion/DECISIONES.md`, `docs/referencia/README.md`, `docs/referencia/analisis-dentalpin.md`, `docs/referencia/matriz-funcionalidades-unificada.md`, `docs/referencia/prompts_laravel.md` (línea 182). Nuevos: `docs/normativa/*`, `docs/especificacion/*`. **Sin borrados.** `AGENTS (1).md` sin tocar.
+- Decisiones: ver ADR del 2026-10-09 en `DECISIONES.md`.
+- Pendientes / dudas: (a) `docs/especificacion/prompts_laravel.md` dice **Laravel 11** y las reglas dicen **Laravel 12** → confirmar en F1-00; (b) hay dos `prompts_laravel.md` (corto en `docs/referencia/`, completo en `docs/especificacion/`) → el completo manda; (c) falta Laragon + `gd`/`intl`/`bcmath` en la PC del humano; (d) Cursor: por favor no tomar tareas hasta cerrar F1-00 (trabajo secuencial).
+- Tests: no aplica (sin código).
+
+## 2026-10-09 22:20 (America/Lima) · F1-00 Planificación (ERD, migraciones, dudas, mapa)
+
+- Qué hice: leí las referencias (README, matriz, informe UX, guía v2, prompts-v2, DentalPin) y la fuente principal `docs/especificacion/` (especificacion.md §1–5, §6 M0–M1, §7–8; modelo_datos.md completo; prompts_laravel.md reglas + Anexo B). Propuse el ERD multi-clínica, las migraciones, los ADR y el mapa de módulos. Sin código ni composer.
+- Archivos tocados: `docs/coordinacion/MODELO-DATOS.md` (sección añadida «Propuesta F1-00»; placeholder original intacto), `docs/coordinacion/DECISIONES.md` (10 filas PROPUESTA), `docs/coordinacion/TAREAS.md` (F1-00 → revisión, nota de entorno en F1-01, filas nuevas F1-18/19/20), este log, `docs/ia/TAREAS.md`. **Sin borrados.**
+- Decisiones tomadas y por qué: todas como PROPUESTA en `DECISIONES.md` (Laravel 12, BIGINT + public_code, clinic_id + global scope, 4 roles + permisos directos, PIN con PC de confianza, 38 hallazgos + variantes, DomPDF, cifrado de textos clínicos, tablas nuevas, prompts completos como fuente).
+
+### Dudas y vacíos (para el humano)
+
+1. **Single-tenant vs SaaS:** `modelo_datos.md` dice «un solo consultorio, sin multi-sede»; COMPARTIDO dice SaaS multi-clínica. Propongo `clinic_id` en todo + global scope, 1 usuario = 1 clínica, sin `branches`. ¿Aprobado?
+2. **4 roles, permisos de `receptionist` vs `assistant`:** el spec solo define 3. Propuesta: `receptionist` = el `assistant` del spec (agenda, caja, comprobantes, recall; clínico solo con `clinical.view`); `assistant` (asistente dental) = ve clínico en solo lectura + agenda, **sin** caja ni comprobantes. ¿Correcto?
+3. **PDF:** el spec pide Chromium (`spatie/laravel-pdf`, exige VPS); COMPARTIDO y Verpex piden DomPDF. Propongo DomPDF. ¿Verpex es hosting compartido o VPS?
+4. **Recetas, consentimientos, CIE-10 y ubigeo:** COMPARTIDO los exige en F1, el spec v1 no los tiene. Propongo tablas mínimas (MODELO-DATOS §2). Necesito **archivos fuente oficiales** de CIE-10 (MINSA) y ubigeo (INEI) en `docs/normativa/`; no los invento.
+5. **Formatos de consentimiento y receta:** ¿la clínica tiene plantillas propias? Si no, redacto textos base marcados «borrador, validar con la clínica».
+6. **Fases de módulos del spec que COMPARTIDO pone más tarde:** propuesta → F2: recall/seguimiento (M11), tablero y reportes (M13), comprobantes SUNAT con driver `fake` (M10). F3: API pública (M12), portal de pacientes (M12B), PWA completa, inventario, importación Excel. ¿De acuerdo, o SUNAT/portal suben de fase?
+7. **Puntos NTS «pendiente de confirmar»:** DDE, giroversión, MB, movilidad (M1–M3 por defecto), restauración temporal sin sigla; más convenciones propias (extracción indicada `EX`, RR con corona roja). Se implementan como el JSON + bandera visible «pendiente de confirmar» hasta que el odontólogo valide.
+8. **Datos tributarios reales** (RUC, régimen, afectación IGV de servicios) y **lista completa de precios**: solo 4 precios conocidos; el resto queda «sin precio» y no presupuestable (regla del spec). No bloquea F1.
+9. **Número de sillones** y odontólogos de la clínica piloto (para seeds de demo realistas).
+10. **Cursor tiene su propia numeración** (`docs/referencia/prompts_laravel.md` M00…M11); propongo que mande la del spec (M0–M14, M12B). ¿Ok?
+11. **Entorno:** falta Laragon (Composer, MySQL) y `gd`/`intl` en PHP → F1-01 bloqueado hasta instalarlo.
+
+### Mapa módulo ↔ Prompt v2 ↔ kanban ↔ spec ↔ fase
+
+| Módulo | Prompt v2 (DentiFlow) | Kanban | Spec | Fase |
+|---|---|---|---|---|
+| Fundamentos, tokens, layout base | 0, 1 | F1-01, F1-16 | M0 | 1 |
+| Clínicas (SaaS) + global scope | 0 | F1-02 | M0/M2 (+Δ1) | 1 |
+| Auth, roles, PIN, auditoría | 2 | F1-03, F1-17 | M1 | 1 |
+| Configuración, horarios, sillones, plantillas | 10 | F1-04 | M2 | 1 |
+| Catálogo de servicios y precios | 10 | F1-04 | M3 | 1 |
+| Pacientes, anamnesis, IHO-S, archivos | 4, 5 | F1-05, F1-06 | M4 | 1 |
+| Agenda y citas (sin solapes), cumpleaños | 7 | F1-07, F1-08 | M5 | 1 |
+| Odontograma NTS 188 | 6A–6D, 6F | F1-10, F1-11 | M6 | 1 |
+| Plan + presupuesto desde odontograma | 6E | F1-18, F1-19 | M7 | 1 (decisión humana) |
+| Historia clínica: evolución, procedimientos, CIE-10 | 5 | F1-09, F1-20 | M8 | 1 |
+| Caja y cobros, cierre | 9 (caja) | F1-12, F1-13 | M9 | 1 |
+| Recetas y consentimientos PDF | — | F1-14, F1-15 | (nuevo) | 1 |
+| Tablero de inicio | 3 | — | M13 | 2 |
+| Seguimiento 0/20/65, reactivación | 8 | — | M11 | 2 |
+| Finanzas: dashboard y reportes | 9 | — | M13 | 2 |
+| Comprobantes SUNAT (driver `fake`) | — | — | M10 | 2 (propuesta) |
+| Móvil / PWA | 11 | — | M14 | responsive en F1; PWA F3 |
+| API pública de reservas | — | — | M12 | 3 |
+| Portal de pacientes | — | — | M12B | 3 |
+| Inventario, importación Excel | — | — | (fuera spec v1) | 3 |
+
+### Resumen ejecutivo — 1.ª pasada (tras «aprobado» + Laragon)
+
+Orden (un commit por módulo, rama `feat/claude-<modulo>`, Pint + Pest en verde):
+1. **M0** proyecto Laravel 12 + Livewire 3 + Tailwind (tokens guía v2 §3), ClinicClock, Money, helpers de formato, `lang/es`, componentes base, layout rail 60 px / barra inferior <900 px.
+2. **M1** clínicas + global scope, login correo/contraseña, PIN en PC de confianza, 4 roles + permisos, auditoría (incluye lectura de HC).
+3. **M2–M3** configuración, horarios, sillones, plantillas; catálogo con los 4 precios y el resto sin precio.
+4. **M4** pacientes (DNI/CE/pasaporte, +51, apoderado, ubigeo), anamnesis cifrada, IHO-S, adjuntos privados.
+5. **M5** agenda mes+día, estados, bloqueo real de solapes, cumpleaños.
+6. **M6A–D** odontograma SVG (FDI, adulto/niño/mixta), catálogo 38 + extra, modos de marcado, reglas automáticas, versiones; tests QA-01…14.
+7. **M7** presupuesto desde hallazgos (agrupar, cantidad × precio, descuento, PDF con/sin odontograma).
+8. **M8** registrar atención, evolución, procedimientos, CIE-10.
+9. **M9** caja, cobros (Yape/Plin), imputación, cierre.
+10. Recetas y consentimientos PDF.
+
+Estimación honesta: M0–M6 son el núcleo de la pasada; M7–M9 y PDFs según avance. Lo que quede se anota en `TAREAS.md`.
+
+- Pendientes / dudas para el otro asistente o el usuario: las 11 dudas de arriba. Cursor: no tomar F1-xx hasta «aprobado».
+- Tests: no aplica (solo docs).
+
+## 2026-10-09 22:45 (America/Lima) · Entorno Laragon + respuestas definitivas F1-00
+
+- Qué hice: instalé Laragon 8.7.0 con winget (paquete oficial `LeNgocKhoa.Laragon`, hash verificado); creé `C:\laragon\bin\php\php-8.3.33-Win32-vs16-x64\php.ini` desde `php.ini-development` con `gd`, `intl`, `zip`, `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `curl`, `sodium` (bcmath ya integrado), `extension_dir` absoluto y `date.timezone = UTC`; puse PHP, Composer y MySQL de Laragon **al inicio** del PATH de usuario (no quité la entrada del PHP de WinGet); Laragon inicializó MySQL 8.4.3 (root sin contraseña, solo local) y responde en 3306. Pasé las PROPUESTAS de `DECISIONES.md` a aceptadas y agregué 7 filas (permisos del assistant, hosting compartido, plantillas genéricas, fuentes CIE-10/ubigeo, fases, seeds demo, entorno). Añadí «Cambio v2» en `MODELO-DATOS.md`.
+- Archivos tocados: `docs/coordinacion/DECISIONES.md`, `docs/coordinacion/MODELO-DATOS.md` (solo añadido), `docs/coordinacion/TAREAS.md` (nota F1-01), este log, `docs/ia/TAREAS.md`. Fuera del repo: instalación de Laragon, `php.ini` nuevo y PATH de usuario. **Sin borrados.**
+- Decisiones tomadas y por qué: las del humano (respuestas F1-00 §1–§11). F1-00 queda en **revisión** hasta su «aprobado» explícito del ERD.
+- Pendientes / dudas: abrir una terminal nueva para que tome el PATH; Laragon no arranca solo con Windows (abrir `C:\laragon\laragon.exe` y «Iniciar todo» antes de trabajar); fuentes oficiales CIE-10 (MINSA) e INEI se buscan y documentan al llegar a M4/M8.
+- Tests: `php -m` (en terminal nueva) lista gd, intl, zip, bcmath, pdo_mysql; `composer --version` → 2.10.2; `mysql -uroot -e "SELECT VERSION()"` → 8.4.3.

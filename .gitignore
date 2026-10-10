@@ -1,0 +1,16 @@
+# Extracción local del zip DentalPin (regenerable)
+referencia/clinicareferencia_extracted/
+
+# Laravel (cuando exista el proyecto)
+/vendor/
+/node_modules/
+.env
+.env.backup
+.phpunit.result.cache
+/storage/*.key
+/public/hot
+/public/storage
+/bootstrap/cache/*.php
+
+# Código de terceros (DentalPin, BSL 1.1): no versionar (sala limpia, spec §1.4)
+referencia/clinicareferencia.zip

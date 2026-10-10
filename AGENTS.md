@@ -1,0 +1,54 @@
+# AGENTS.md — Índice del proyecto (Clínica dental, Perú)
+
+Punto de entrada para humanos y herramientas. El contenido **completo** del producto y la coordinación está en `docs/agentes/` (no resumir ni eliminar secciones allí).
+
+## Lectura rápida
+
+| Orden | Archivo | Quién |
+|-------|---------|--------|
+| 1 | [`docs/agentes/REGLAS-COMPARTIDAS.md`](docs/agentes/REGLAS-COMPARTIDAS.md) | **Cursor + Claude** — mismo estilo (`.cursor/rules` + `CLAUDE.md`) |
+| 2 | [`docs/agentes/SEGURIDAD-EDICION.md`](docs/agentes/SEGURIDAD-EDICION.md) | **Todos** — no borrar sin permiso |
+| 3 | [`docs/agentes/COMPARTIDO.md`](docs/agentes/COMPARTIDO.md) | Todos — contexto, stack, MINSA, fases |
+| 4 | [`docs/agentes/CURSOR.md`](docs/agentes/CURSOR.md) | Cursor (Grok/Composer) — día a día |
+| 4 | [`docs/agentes/CLAUDE.md`](docs/agentes/CLAUDE.md) | Claude Opus — odontograma, presupuesto, portal, datos |
+| 5 | [`docs/coordinacion/TAREAS.md`](docs/coordinacion/TAREAS.md) | Tablero kanban |
+| 6 | [`docs/colaboracion/COLABORACION-IA.md`](docs/colaboracion/COLABORACION-IA.md) | Bitácoras `docs/ia/` + handoff |
+
+## Herramientas
+
+- **Claude Code:** lee `CLAUDE.md` en la raíz (incluye `@` a los MD de `docs/agentes/`).
+- **Cursor / Orca:** reglas en [`.cursor/rules/`](.cursor/rules/) + guías anteriores.
+
+## Flujo humano habitual
+
+**Cursor** (Grok/Composer) rutina UI + terminal; **Claude Opus** lo difícil. Secuencial; una tarea `en curso`. Ver `REGLAS-COMPARTIDAS.md` §2.
+
+## Coordinación viva
+
+- [`docs/coordinacion/DECISIONES.md`](docs/coordinacion/DECISIONES.md) — ADR
+- [`docs/coordinacion/MODELO-DATOS.md`](docs/coordinacion/MODELO-DATOS.md) — ERD Mermaid
+
+## Especificación de producto (cuando la subas)
+
+`docs/especificacion-funcional.md`, `mejoras.md`, `roles-permisos.md`, `reportes.md`, `docs/normativa/*.pdf`
+
+## Hosting producción
+
+Verpex (2 GB), MySQL, Redis, Cloudflare — [`docs/hosting-verpex.md`](docs/hosting-verpex.md)
+
+## Referencias de producto (réplica + mejoras)
+
+Índice completo: [`docs/referencia/README.md`](docs/referencia/README.md)
+
+| Prioridad | Fuente |
+|-----------|--------|
+| 1 | `docs/agentes/COMPARTIDO.md` + `matriz-funcionalidades-unificada.md` |
+| 2 | UX demo: `informe-funcionalidades-saas-demo.md` + `referencia/informe_funcionalidades.pptx` |
+| 3 | Datos/prompts: `guia-construccion-dentiflow-v2.md` + `prompts-v2.md` + pptx v2 |
+| 4 | Dominio profundo: `analisis-dentalpin.md` + `referencia/clinicareferencia.zip` |
+
+Primera pasada: **Claude Opus (alto)** — reglas en [`CLAUDE.md`](CLAUDE.md), un módulo de [`prompts_laravel.md`](docs/referencia/prompts_laravel.md) por sesión (tests + commit). Luego **Cursor**.
+
+---
+
+*El texto íntegro que antes vivía solo en este archivo está preservado en `docs/agentes/COMPARTIDO.md`.*

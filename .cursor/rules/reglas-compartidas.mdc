@@ -1,0 +1,32 @@
+---
+description: Reglas compartidas Cursor + Claude (paridad con CLAUDE.md)
+alwaysApply: true
+---
+Fuente íntegra: `docs/agentes/REGLAS-COMPARTIDAS.md` (mantener en sync con CLAUDE.md).
+
+## Producto y stack
+Réplica con mejoras (DentalPin + informe UX + prompts v2/laravel), Perú MINSA.
+Laravel 12, Livewire 3, MySQL, Spatie, Pest, Pint, DomPDF. No copiar código BSL/Next.
+Prioridad: `matriz-funcionalidades-unificada.md`; norma: `COMPARTIDO.md`.
+
+## Cursor (Grok / Composer) — día a día
+Layout, Livewire/Tailwind, pantallas rutinarias, pulir UI, bugs de presentación,
+ejecutar composer/artisan/tests en terminal, integrar contratos ya definidos.
+Sin migraciones: pedir en TAREAS.md para Claude.
+
+## Claude (Opus alto) — lo difícil
+Odontograma MINSA (M06A–F), reglas presupuesto, portal paciente, migraciones,
+services/policies, errores obstinados. Un módulo de `prompts_laravel.md` por sesión.
+
+## Ambos
+- `SEGURIDAD-EDICION.md`: no borrar sin permiso explícito.
+- Una tarea `en curso`; no tocar archivos del otro agente en curso.
+- `TAREAS.md` + `DECISIONES.md` + `MODELO-DATOS.md` antes de codear.
+- Cierre: `vendor/bin/pint` + `php artisan test`.
+- UI: español Perú; tokens `guia-construccion-dentiflow-v2.md` §3; código en inglés.
+- Commit: Claude por módulo prompts_laravel; Cursor cuando el humano lo pida.
+- Sin terminal (Claude): listar comandos y esperar; Cursor puede ejecutarlos.
+
+Colaboración: `docs/colaboracion/COLABORACION-IA.md` + `colaboracion.mdc`; bitácora `docs/ia/CURSOR.md` (Cursor) o `CLAUDE-LOG.md` (Claude).
+
+Lecturas: `docs/referencia/README.md`, matriz, informe UX, guía v2, `docs/agentes/CURSOR.md` o `CLAUDE.md` raíz.

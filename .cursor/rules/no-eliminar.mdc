@@ -1,0 +1,16 @@
+---
+description: Prohibido borrar o recortar contenido importante sin permiso explícito
+alwaysApply: true
+---
+Reglas estrictas (detalle en `docs/agentes/SEGURIDAD-EDICION.md`):
+
+- No elimines archivos, carpetas, PDFs, filas de historial en docs, tests, policies,
+  ni secciones largas de markdown “para simplificar”, salvo que el usuario lo pida
+  literalmente en el mensaje actual.
+- No sustituyas un documento por una versión más corta que omita requisitos o reglas.
+- En docs y `.cursor/rules`: preferir AÑADIR secciones; si algo sobra, proponer en
+  TAREAS.md o preguntar al humano.
+- Rutas especialmente protegidas: `docs/**`, `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/**`.
+- Sin git destructivo (`reset --hard`, `clean -fd`, force push) sin petición explícita.
+- Al finalizar, menciona si solo hubo adiciones/ediciones puntuales o si el usuario
+  autorizó algún borrado.

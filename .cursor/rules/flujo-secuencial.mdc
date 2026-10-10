@@ -1,0 +1,9 @@
+---
+description: Un agente a la vez; handoff vía TAREAS.md
+alwaysApply: true
+---
+Ver `reglas-compartidas.mdc` y `REGLAS-COMPARTIDAS.md` §2 (Cursor día a día / Claude Opus lo difícil).
+
+- Secuencial en el mismo cambio; `git pull`; una tarea `en curso`; no tocar la del otro agente.
+- Cursor: UI rutina; migraciones/odontograma/presupuesto/portal → tarea Claude.
+- Cierre: pint + test; notas en TAREAS.md.
