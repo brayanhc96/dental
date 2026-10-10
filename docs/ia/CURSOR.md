@@ -268,8 +268,16 @@
 ## 2026-10-10 19:15 (America/Lima) — Commit docs + cierre parte (c) NTS
 
 - Commit **`8827fb1`** `docs: reglas y bitacoras`: `.cursor/rules/{caveman-full,skills-global,caveman-ultra}.mdc`, `docs/ia/CURSOR.md`, `docs/ia/TAREAS.md` (incluye inventario ramas, renombre `archivo/cashier`, entradas partes b/c).
-- Parte (c) — remate en la misma rama (pendiente commit código):
+- Parte (c) — remate commit **`f7e04c5`** (sobre `8827fb1`):
   - Giroversión 6.1.13: catálogo `sigla` H/A + `requiere_variante` sentido; UI «Sentido del giro»; flecha espejada si A.
   - Leyenda: nota extracción indicada (EX, sin figura NTS).
   - Seeder `extraccion_indicada`: texto de dibujo aclaratorio.
 - Rama activa: `feat/cursor-odontograma`.
+
+## 2026-10-10 17:10 (America/Lima) — RTK + Graphify (tokens)
+
+- Qué hice: `winget install rtk-ai.rtk` (v0.50.0); `rtk init --global --agent cursor --auto-patch` (hook `preToolUse` + matcher `Shell` en `%USERPROFILE%\.cursor\hooks.json`, convive con Ponytail y hooks Orca).
+- Graphify: `graphify install --platform cursor`; `graphify update . --no-cluster` → `graphify-out/graph.json` (1579 nodos, 2894 aristas, AST sin LLM). Regla `.cursor/rules/graphify.mdc` actualizada por CLI (`alwaysApply: true`, query antes de Grep).
+- Política repo: nuevo `.cursor/rules/rtk.mdc`; `stack-liviano.mdc` y `skills-global.mdc` con RTK+Graphify; `docs/agentes/CURSOR-NUEVO-USUARIO.md` §2b/2c.
+- Verificación: `rtk gain` sin datos aún (normal); `graphify god-nodes` OK. Commit en rama `feat/cursor-odontograma` (mensaje `docs(cursor): politica RTK y Graphify…`).
+- Referencia: [RTK README_es](https://github.com/rtk-ai/rtk/blob/develop/README_es.md).
