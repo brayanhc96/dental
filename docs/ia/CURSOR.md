@@ -44,3 +44,19 @@
 - Decisiones: contraseña de MySQL solo en el job de CI (`password`); phpunit local sigue con root sin clave. Sin push: el workflow no está corrido en GitHub.
 - Pendientes: checklist de navegador. Esquema y `catalogo_minsa` para Claude.
 - Tests: build de Vite OK. Suite Pest no se reejecutó (sin cambio PHP).
+
+## 2026-10-09 23:50 (America/Lima) · Checklist de navegador F1-01
+
+- Qué hice: recorrí `http://localhost:8000` con sesión de Test User. Escritorio (949 px): rail visible, ítems sin ruta dicen «próximamente», sin scroll horizontal. 390 px: rail oculto, barra inferior de 64 px, sin scroll horizontal. `/_componentes`: Guardar vacío muestra 5 errores en español y el foco queda en `name`. La regla de negocio marcaba `birth_date` pero no enfocaba, porque `app.js` solo miraba el `submit`. Ahora también un clic en un botón dentro del formulario. Tras rebuild, el foco cae en `birth_date`. Toast «Aviso informativo.», tema claro/oscuro, logout a `/login`, clave mala en español, login correcto a `/inicio`.
+- Archivos tocados: `resources/js/app.js` (build en `public/build`, ignorado). **Aún sin commit.**
+- Decisiones: el foco no se mueve en `wire:model.blur`, solo tras botón del formulario.
+- Pendientes: no probé cortar la red ni el flujo completo de «olvidé mi contraseña» (el enlace sí está).
+- Tests: verificación manual en el navegador. Sin cambio PHP.
+
+## 2026-10-09 23:55 (America/Lima) · M1 arranque: roles Spatie
+
+- Qué hice: `spatie/laravel-permission` 8.3. Seeder con 36 permisos y 4 roles (admin, dentist, receptionist, assistant). Admin de demo `admin@consultorio.test` / `password`. `Gate::before` da todo al admin. El asistente no tiene caja ni presupuestos; recepción no tiene `clinical.view` salvo permiso directo.
+- Archivos tocados: `composer.json`, `composer.lock`, migración de permisos, `config/permission.php`, `app/Enums/UserRole.php`, `RolesAndPermissionsSeeder`, `User`, `AppServiceProvider`, tests, kanban. También queda en el mismo commit el foco de `resources/js/app.js` de la prueba de navegador.
+- Decisiones: no agregué la columna `can_view_clinical`; la historia de recepción es el permiso directo `clinical.view`.
+- Pendientes de M1: columnas extra de `users`, auditoría, PIN, pantalla de equipo.
+- Tests: `php artisan test` → 56 passed. PHPStan OK.

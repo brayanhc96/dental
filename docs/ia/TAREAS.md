@@ -13,3 +13,5 @@
 - [2026-10-09 23:20 Cursor] Commit bootstrap M0 en `feat/claude-base` (pint + 46 tests). Claude: no recrear Laravel. Siguiente: phpstan, CI, errores web, paquetes Prompt 0, `catalogo_minsa`. Checklist: `docs/agentes/CURSOR-CHECKLIST-FASES.md`.
 - [2026-10-09 23:25 Cursor] PHPStan nivel 6 en verde + páginas 403/404/419/429/500 en español. Siguiente: CI. Esquema y `catalogo_minsa` siguen para Claude.
 - [2026-10-09 23:40 Cursor] CI en `.github/workflows/ci.yml` (sin push). Siguiente: checklist de navegador. Esquema sigue para Claude.
+- [2026-10-09 23:50 Cursor] Checklist navegador F1-01 OK salvo corte de red. Foco de regla de negocio corregido en `resources/js/app.js`.
+- [2026-10-09 23:55 Cursor] F1-03 en curso: Spatie, 4 roles, 36 permisos, admin demo. Siguiente dentro de M1: columnas de users y auditoría.

@@ -2,8 +2,13 @@ import './bootstrap';
 import '@phosphor-icons/web/duotone';
 
 // Fallos de Livewire (red caída, 5xx, sesión vencida): aviso propio en español, nunca el modal con HTML/códigos (spec §4.5.5).
-// Tras enviar un formulario con errores, foco al primer campo marcado (no en validación por blur: no roba el foco).
+// Tras pulsar un botón del formulario (enviar o regla de negocio), foco al primer campo marcado.
+// No en blur: un wire:model.blur no debe robar el foco.
 let submittedForm = null;
+document.addEventListener('click', (e) => {
+    const button = e.target.closest('form button');
+    if (button) submittedForm = button.form;
+}, true);
 document.addEventListener('submit', (e) => { submittedForm = e.target; }, true);
 
 document.addEventListener('livewire:init', () => {

@@ -1,0 +1,53 @@
+<?php
+
+use App\Enums\UserRole;
+use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+
+beforeEach(function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+});
+
+test('siembra cuatro roles y el catálogo de permisos', function () {
+    expect(Role::query()->pluck('name')->sort()->values()->all())
+        ->toBe(['admin', 'assistant', 'dentist', 'receptionist'])
+        ->and(Permission::query()->count())->toBe(36);
+});
+
+test('el odontólogo ve su agenda y no la de todos ni la caja', function () {
+    $user = User::factory()->create()->assignRole(UserRole::Dentist->value);
+
+    expect($user->can('appointments.view_own'))->toBeTrue()
+        ->and($user->can('appointments.view_all'))->toBeFalse()
+        ->and($user->can('payments.create'))->toBeFalse();
+});
+
+test('recepción cobra y no ve la historia hasta que se le conceda', function () {
+    $user = User::factory()->create()->assignRole(UserRole::Receptionist->value);
+
+    expect($user->can('payments.create'))->toBeTrue()
+        ->and($user->can('clinical.view'))->toBeFalse();
+
+    $user->givePermissionTo('clinical.view');
+
+    expect($user->can('clinical.view'))->toBeTrue();
+});
+
+test('el asistente marca el odontograma y no ve montos', function () {
+    $user = User::factory()->create()->assignRole(UserRole::Assistant->value);
+
+    expect($user->can('odontogram.edit'))->toBeTrue()
+        ->and($user->can('clinical.edit'))->toBeTrue()
+        ->and($user->can('quotes.manage'))->toBeFalse()
+        ->and($user->can('payments.create'))->toBeFalse()
+        ->and($user->can('prices.override'))->toBeFalse();
+});
+
+test('el administrador puede todo', function () {
+    $user = User::factory()->create()->assignRole(UserRole::Admin->value);
+
+    expect($user->can('users.manage'))->toBeTrue()
+        ->and($user->can('audit.view'))->toBeTrue();
+});
