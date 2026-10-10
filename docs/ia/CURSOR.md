@@ -6,3 +6,25 @@
 ---
 
 <!-- Las entradas nuevas van debajo de esta línea -->
+
+## 2026-10-09 23:10 (America/Lima) · Handoff F1-01 / Prompt 0 (M0) — inventario sin tocar código
+
+- Qué hice: revisé estado tras corte de Claude (tokens). Confirmé rama `feat/claude-base`, commit único `617fcc2` (solo docs en `main`); **todo el proyecto Laravel sigue sin commitear** (untracked + `.gitignore` modificado). Corrí `php artisan test`: **46 passed**. `vendor/bin/pint --test`: **falla** (8 archivos, sobre todo `AmountInWords.php` y `lang/es/*`). `phpstan`: sin `phpstan.neon` (Larastan instalado pero no configurado).
+- Archivos tocados (solo docs): `docs/coordinacion/TAREAS.md`, `docs/ia/TAREAS.md`, este archivo. **Sin cambios en código app.**
+- Decisiones / hallazgos:
+  - **Sala limpia:** `.gitignore` ignora `referencia/clinicareferencia.zip` y `referencia/clinicareferencia_extracted/`; zip intacto en disco.
+  - **Prompt 0 (spec completo):** gran parte hecha en working tree (Support, casts, bootstrap API, traducciones `es`, tokens Tailwind/CSS, layout rail, componentes, Volt ui-kit, Livewire fail→toast).
+  - **Foco primer error:** `form-error-summary` ya no usa `x-init`; comentario apunta a `resources/js/app.js` — hook `livewire:commit` + `submittedForm.querySelector('[aria-invalid=true]')`. Es el fix que Claude describía; **falta QA manual** en `/_componentes` (enviar vacío vs regla de negocio en `birth_date`) y `npm run build` si se prueba assets compilados.
+  - **Pendiente vs `docs/especificacion/prompts_laravel.md` Prompt 0:** `spatie/laravel-permission`, `propaganistas/laravel-phone`, `spatie/laravel-pdf`, Sail/docker+mailpit, `.github/workflows/ci.yml`, páginas 403/404/419/429/500 web, `pest-plugin-livewire` (opcional en lock).
+  - **Pendiente vs `docs/referencia/prompts_laravel.md` M00:** migraciones acordadas F1-00 (solo migraciones default users/cache/jobs), global scope clínica, `database/data/minsa_hallazgos.json` + seeder `catalogo_minsa` (JSON hoy en `docs/normativa/minsa_hallazgos.json`).
+  - **Residual:** carpeta `_app/` (solo `.gitignore`); probable resto del `create-project` temporal.
+- Pendientes para continuar (orden sugerido): 1) `pint` + config `phpstan.neon` + CI; 2) cerrar gap deps si el humano quiere paridad literal al spec; 3) migraciones base + seeder MINSA; 4) QA foco + commit `feat(base): …` en `feat/claude-base`; 5) pedir a Claude bitácora en `CLAUDE-LOG.md` (no la escribí yo).
+- Tests: `php artisan test` → 46 passed (5.45s).
+
+## 2026-10-09 23:20 (America/Lima) · Commit bootstrap M0 en feat/claude-base
+
+- Qué hice: `vendor/bin/pint` (8 archivos de estilo). Tests otra vez en verde. Añadí `docs/agentes/CURSOR-CHECKLIST-FASES.md` y fila en `AGENTS.md`. Ignoré `_app/` (residuo de create-project) y `.claude/` (ruta PHP local). Commit del skeleton para que Claude no vuelva a crear el proyecto.
+- Archivos tocados: app Laravel (antes untracked), `.gitignore`, checklist, kanban F1-01, bitácoras. **Sin borrados de código.**
+- Decisiones: F1-01 sigue `en curso`; el commit no cierra el Prompt 0. Pendiente listado en el checklist («Qué sigue»).
+- Pendientes: phpstan + CI, páginas de error web, paquetes del Prompt 0, migraciones + `catalogo_minsa`. QA manual del checklist de navegador aún no corrido en esta sesión.
+- Tests: `vendor/bin/pint` OK; `php artisan test` → 46 passed.

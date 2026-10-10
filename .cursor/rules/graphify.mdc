@@ -1,0 +1,23 @@
+---
+description: Graphify antes de explorar cuando hay grafo o el usuario pide arquitectura
+alwaysApply: false
+globs:
+  - "**/graphify-out/**"
+  - "**/*.ts"
+  - "**/*.tsx"
+  - "**/*.js"
+  - "**/*.jsx"
+  - "**/*.php"
+  - "**/*.blade.php"
+  - "**/*.py"
+  - "**/*.go"
+  - "**/*.rs"
+  - "**/*.vue"
+---
+
+Cuando exista `graphify-out/` o el usuario pida arquitectura / impacto / `/graphify`:
+
+- Preferir `graphify query`, `graphify path` y `graphify explain` antes de barridos amplios Grep/Glob.
+- Si no hay grafo y el repo no es trivial, ejecutar `graphify .` (o indicarlo al usuario) antes de exploración profunda.
+- Tras cambios de código sustanciales: `graphify update .` (AST).
+- No forzar Graphify en tareas de un solo archivo.

@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --bg: #EEF1F6; --card: #FFFFFF; --ink: #0E1320; --ink-2: #3C4658; --mute: #616A79;
+        --line: #E7EBF1; --line-field: #C2CCDA; --rail: #0E1217; --rail-hover: #161D25; --rail-accent: #4CC5DE;
+        --accent: #0E7490; --accent-2: #0B5E74; --accent-50: #E4F1F5; --primary: #1E293B;
+        --danger: #C0271F; --danger-50: #FBE7E5; --warn: #B45309; --warn-50: #FBEFD9;
+        --info: #2F4C7E; --info-50: #E9EEF8; --ok: #16694E; --ok-50: #E3F2EC;
+        /* Odontograma NTS 188: solo dos colores, iguales en ambos temas. */
+        --odonto-blue: #1C4FD1; --odonto-red: #C0271F;
+        color-scheme: light;
+    }
+    .dark {
+        --bg: #0B0E12; --card: #161C23; --ink: #EAF0F2; --ink-2: #AAB4C2; --mute: #8E97A6;
+        --line: #222A34; --line-field: #3A4553; --rail: #080B0E; --rail-hover: #141A21; --rail-accent: #4CC5DE;
+        --accent: #4CC5DE; --accent-2: #0B5E74; --accent-50: #0C2A33; --primary: #0E7490;
+        --danger: #F06A60; --danger-50: #3A1614; --warn: #E8A04A; --warn-50: #33240F;
+        --info: #8FB0E8; --info-50: #18233A; --ok: #4CC79A; --ok-50: #0F2A20;
+        color-scheme: dark;
+    }
+    body { @apply bg-bg text-ink font-sans antialiased; }
+    h1, h2, h3 { @apply font-display; }
+    :focus-visible { outline: 2px solid #1AA6C0; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+    }
+}
+
+@layer components {
+    .card { @apply bg-card border border-line rounded-xl shadow-card; }
+    .field-label { @apply block text-sm font-medium text-ink-2 mb-1.5; }
+    .field { @apply block w-full h-11 rounded-md border border-line-field bg-card text-ink px-3 text-[15px]
+        placeholder:text-mute focus:border-accent focus:bg-accent-50 focus:ring-0 transition-colors; }
+    textarea.field { @apply h-auto py-2.5; }
+    .field[aria-invalid='true'] { @apply border-danger bg-danger-50; }
+    .field-hint { @apply mt-1.5 text-xs text-mute; }
+    .field-error { @apply mt-1.5 text-sm text-danger; }
+    .btn { @apply inline-flex items-center justify-center gap-2 h-11 px-4 rounded-md text-sm font-semibold
+        transition-transform duration-150 ease-out active:scale-[.97] disabled:opacity-50 disabled:pointer-events-none; }
+    .btn-primary { @apply btn bg-primary text-white; }
+    .btn-accent { @apply btn bg-accent text-white dark:text-rail; }
+    .btn-outline { @apply btn border border-line-field bg-card text-ink; }
+    .btn-ghost { @apply btn text-ink-2 hover:bg-accent-50; }
+    .btn-danger { @apply btn bg-danger text-white; }
+    .num { @apply font-num tabular-nums; }
+}

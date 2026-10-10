@@ -1,0 +1,85 @@
+<?php
+
+use App\Livewire\Actions\Logout;
+use Livewire\Volt\Component;
+
+new class extends Component
+{
+    public function logout(Logout $logout): void
+    {
+        $logout();
+
+        $this->redirect('/', navigate: true);
+    }
+
+    /** [ruta, etiqueta, ícono Phosphor, en barra móvil]. Las rutas que aún no existen se muestran como «Próximamente». */
+    public function with(): array
+    {
+        return ['items' => [
+            ['dashboard', 'Inicio', 'ph-house', true],
+            ['appointments.index', 'Agenda', 'ph-calendar-dots', true],
+            ['patients.index', 'Pacientes', 'ph-users', true],
+            ['recalls.index', 'Seguimiento', 'ph-chat-circle-dots', false],
+            ['cash.index', 'Caja', 'ph-cash-register', true],
+            ['sales-documents.index', 'Comprobantes', 'ph-receipt', false],
+            ['reports.index', 'Reportes', 'ph-chart-bar', false],
+            ['settings.index', 'Configuración', 'ph-gear-six', true],
+        ]];
+    }
+}; ?>
+
+@php
+    $active = fn (string $route) => request()->routeIs($route === 'dashboard' ? $route : Str::beforeLast($route, '.').'.*');
+    $user = auth()->user();
+@endphp
+
+<div>
+    {{-- Escritorio (≥ 900 px): barra lateral de 60 px --}}
+    <nav aria-label="Principal" class="hidden nav:flex fixed inset-y-0 left-0 z-30 w-[60px] flex-col items-center gap-1 bg-rail py-3">
+        <a href="{{ route('dashboard') }}" wire:navigate class="mb-3" aria-label="Inicio">
+            <x-application-logo class="size-9" />
+        </a>
+
+        @foreach ($items as [$route, $label, $icon])
+            <div class="group relative">
+                @if (Route::has($route))
+                    <a href="{{ route($route) }}" wire:navigate aria-label="{{ $label }}" @if ($active($route)) aria-current="page" @endif
+                       @class(['grid size-11 place-items-center rounded-lg text-xl transition-colors',
+                               'bg-[rgba(14,116,144,.18)] text-white' => $active($route),
+                               'text-white/60 hover:bg-rail-hover hover:text-white' => ! $active($route)])>
+                        <i class="ph-duotone {{ $icon }}" aria-hidden="true"></i>
+                    </a>
+                @else
+                    <span aria-label="{{ $label }} (próximamente)" aria-disabled="true" class="grid size-11 place-items-center rounded-lg text-xl text-white/25">
+                        <i class="ph-duotone {{ $icon }}" aria-hidden="true"></i>
+                    </span>
+                @endif
+                <span role="tooltip" class="pointer-events-none absolute left-full top-1/2 ml-2 -translate-y-1/2 whitespace-nowrap rounded-sm bg-rail px-2 py-1 text-xs font-medium text-white opacity-0 transition-opacity duration-150 [@media(hover:hover)]:group-hover:opacity-100 group-focus-within:opacity-100">
+                    {{ $label }}{{ Route::has($route) ? '' : ' · próximamente' }}
+                </span>
+            </div>
+        @endforeach
+
+        <div class="mt-auto flex flex-col items-center gap-1">
+            <x-theme-toggle class="grid size-11 place-items-center rounded-lg text-xl text-white/60 hover:bg-rail-hover hover:text-white" />
+            <button type="button" wire:click="logout" title="{{ $user->name }} · toca para salir" aria-label="Cerrar sesión de {{ $user->name }}"
+                    class="mt-1 grid size-9 place-items-center rounded-full bg-accent text-sm font-bold text-white transition-transform active:scale-[.97]">
+                {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
+            </button>
+        </div>
+    </nav>
+
+    {{-- Móvil (< 900 px): barra inferior de 5 accesos --}}
+    <nav aria-label="Principal" class="nav:hidden fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 bg-rail pb-[env(safe-area-inset-bottom)]">
+        @foreach (array_filter($items, fn ($i) => $i[3]) as [$route, $label, $icon])
+            @php $on = Route::has($route) && $active($route); @endphp
+            <a @if (Route::has($route)) href="{{ route($route) }}" wire:navigate @else aria-disabled="true" @endif
+               @if ($on) aria-current="page" @endif
+               @class(['flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium',
+                       'text-white' => $on, 'text-white/60' => ! $on && Route::has($route), 'text-white/25' => ! Route::has($route)])>
+                <i @class(['ph-duotone text-[22px]', $icon, 'text-rail-accent' => $on]) aria-hidden="true"></i>
+                {{ $label === 'Configuración' ? 'Ajustes' : $label }}
+            </a>
+        @endforeach
+    </nav>
+</div>

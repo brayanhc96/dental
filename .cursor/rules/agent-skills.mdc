@@ -1,0 +1,8 @@
+---
+description: Agent Skills workflows para trabajo de software
+alwaysApply: true
+---
+
+Para tareas de software, usar workflows Agent Skills: /spec, /plan, /build, /test, /review, /ship.
+
+Skills en `%USERPROFILE%\.cursor\tools\agent-skills\skills\`, Agent Store (`graphify`, `frontend-ui-engineering`, …) y `%USERPROFILE%\.agents\skills\`. Cargar on demand; no pegar SKILL.md completos en el chat.

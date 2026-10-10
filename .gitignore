@@ -14,3 +14,30 @@ referencia/clinicareferencia_extracted/
 
 # Código de terceros (DentalPin, BSL 1.1): no versionar (sala limpia, spec §1.4)
 referencia/clinicareferencia.zip
+
+# Laravel (skeleton 12)
+*.log
+.DS_Store
+.env.production
+.phpactor.json
+/.fleet
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/storage/pail
+/vendor
+Homestead.json
+Homestead.yaml
+Thumbs.db
+graphify-out/
+
+# Residuo de `laravel new` en carpeta temporal (la app vive en la raíz)
+/_app/
+
+# Claude Code local (ruta absoluta de PHP en esta PC)
+/.claude/

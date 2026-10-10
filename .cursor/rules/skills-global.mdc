@@ -1,0 +1,31 @@
+---
+description: Toolkit global — Graphify, Ponytail, Agent Skills, UX/UI, Caveman (todos los proyectos)
+alwaysApply: true
+---
+
+# Skills globales (esta máquina)
+
+Cargar el `SKILL.md` bajo demanda; no pegar skills enteras en el chat.
+
+## Rutas (Windows)
+
+| Área | Ubicación |
+|------|-----------|
+| Ponytail | `%USERPROFILE%\.cursor\tools\ponytail\skills\` |
+| Agent Skills (workflow) | `%USERPROFILE%\.cursor\tools\agent-skills\skills\` y Agent Store en `%LOCALAPPDATA%\Cursor\AgentStores\...\files\skills\` |
+| UX/UI, Caveman, Graphify (skill) | `%USERPROFILE%\.agents\skills\` |
+| shadcn, Mobbin, Context7 | Plugins MCP de Cursor (cuenta) |
+
+Los hooks de `~/.cursor/hooks.json` ya activan **Ponytail lite** al iniciar sesión.
+
+## Cuándo usar qué
+
+- **Código / refactors:** Ponytail lite + YAGNI (skill `ponytail`).
+- **Repo no trivial:** sin `graphify-out/` → sugerir `/graphify .`; con grafo → `graphify query` / `path` / `explain` antes de barridos Grep masivos.
+- **Tareas de software:** etapas `/spec` `/plan` `/build` `/test` `/review` `/ship` (Agent Skills).
+- **UI nueva o cambio visual:** leer `ui-design-brain` + `frontend-ui-engineering`; plugin **shadcn** si hay `components.json`; **Mobbin** (MCP o `mobbin-ux`) para flujos; `last-20-percent` antes de marcar hecho; `brand` si hay guía de marca en el repo.
+- **Caveman:** solo si el usuario invoca `/caveman` o pide menos tokens en prosa — no activar por defecto.
+
+## Cloud Agents
+
+Si usas agentes en la nube, commitea `.cursor/rules/` y `AGENTS.md` en el repo y mantén **Sync Skills for Cloud Agents** activado; copia skills críticas a `%USERPROFILE%\.cursor\skills\` si hace falta (`.agents` no sincroniza a cloud).

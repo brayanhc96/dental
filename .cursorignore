@@ -1,0 +1,49 @@
+# Dependencies & locks
+node_modules/
+.pnpm-store/
+.yarn/
+.yarn/cache/
+bower_components/
+vendor/
+__pycache__/
+.venv/
+venv/
+.env/
+.env.*
+!.env.example
+
+# Builds & caches
+dist/
+build/
+out/
+.next/
+.nuxt/
+.svelte-kit/
+.turbo/
+.cache/
+.parcel-cache/
+coverage/
+.nyc_output/
+*.tsbuildinfo
+.eslintcache
+
+# Mobile / native
+android/app/build/
+ios/Pods/
+ios/build/
+
+# Graphify & local agent noise
+graphify-out/
+.graphify/
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Large media / dumps (keep source assets if you need them — remove these lines)
+*.mp4
+*.mov
+*.zip
+*.7z

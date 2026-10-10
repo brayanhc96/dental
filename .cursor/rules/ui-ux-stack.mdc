@@ -1,0 +1,22 @@
+---
+description: Diseño UI/UX — skills y MCP en pantallas, componentes y flujos
+alwaysApply: false
+globs:
+  - "**/*.blade.php"
+  - "**/*.php"
+  - "**/*.html"
+  - "**/*.css"
+  - "**/*.tsx"
+  - "**/*.jsx"
+  - "**/*.vue"
+  - "**/resources/views/**"
+  - "**/components/**"
+---
+
+Al tocar UI o UX en estos archivos:
+
+1. Leer skills `ui-design-brain` y `frontend-ui-engineering` (`%USERPROFILE%\.agents\skills\` y Agent Store).
+2. Evitar estética plantilla IA (gradientes violeta genéricos, Inter por defecto, hero + 3 cards).
+3. Preferir shadcn (plugin) cuando el proyecto tenga `components.json`; si no, Tailwind/Blade con jerarquía clara y estados vacío/carga/error.
+4. Flujos complejos (booking, checkout, onboarding): MCP **Mobbin** o skill `mobbin-ux` antes de inventar layout.
+5. Antes de cerrar: skill `last-20-percent` — móvil, primer uso, copy de UI (`deslopify` si el texto suena a IA).

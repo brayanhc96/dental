@@ -13,6 +13,7 @@ Punto de entrada para humanos y herramientas. El contenido **completo** del prod
 | 4 | [`docs/agentes/CLAUDE.md`](docs/agentes/CLAUDE.md) | Claude Opus — odontograma, presupuesto, portal, datos |
 | 5 | [`docs/coordinacion/TAREAS.md`](docs/coordinacion/TAREAS.md) | Tablero kanban |
 | 6 | [`docs/colaboracion/COLABORACION-IA.md`](docs/colaboracion/COLABORACION-IA.md) | Bitácoras `docs/ia/` + handoff |
+| 7 | [`docs/agentes/CURSOR-CHECKLIST-FASES.md`](docs/agentes/CURSOR-CHECKLIST-FASES.md) | Cierre de fase: tests + navegador; qué ya está en M0 y qué no rehacer |
 
 ## Herramientas
 
