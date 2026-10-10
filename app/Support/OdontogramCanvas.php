@@ -100,6 +100,13 @@ final class OdontogramCanvas
         'O' => 'Oclusal',
     ];
 
+    /** Vistas del selector de dentición: etiqueta y rango FDI que muestra cada una. */
+    public const VIEWS = [
+        'adult' => ['label' => 'Permanente', 'range' => '11–48'],
+        'child' => ['label' => 'Temporal', 'range' => '51–85'],
+        'mixed' => ['label' => 'Mixta', 'range' => 'Permanente y temporal'],
+    ];
+
     public static function isUpper(int $tooth): bool
     {
         return in_array(intdiv($tooth, 10), [1, 2, 5, 6], true);
@@ -261,8 +268,8 @@ final class OdontogramCanvas
 
         foreach ($findings as $finding) {
             $code = (string) $finding->finding_code;
-            $condition = $finding->condition->value;
-            $origin = $finding->origin->value;
+            $condition = self::value($finding->condition);
+            $origin = self::value($finding->origin);
             $tooth = $finding->tooth;
 
             if (in_array($origin, ['between', 'range', 'arch'], true)) {
@@ -360,7 +367,10 @@ final class OdontogramCanvas
         return $rows;
     }
 
-    /** @param array<int, array<string, mixed>> $rows */
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array{kind: string, group: string, condition: string, from: ?int, to: ?int, arch: ?string}  $span
+     */
     private static function placeSpan(array &$rows, array $span): void
     {
         $level = self::SPAN_LEVEL[$span['kind']] ?? 'apex';
@@ -381,7 +391,7 @@ final class OdontogramCanvas
                     $y,
                 );
 
-                return;
+                continue;
             }
 
             $byNumber = [];
@@ -405,7 +415,10 @@ final class OdontogramCanvas
         }
     }
 
-    /** @return array{kind: string, condition: string, x: float, x1: float, x2: float, y: int} */
+    /**
+     * @param  array{kind: string, group: string, condition: string, from: ?int, to: ?int, arch: ?string}  $span
+     * @return array{kind: string, condition: string, x: float, x1: float, x2: float, y: int}
+     */
     private static function overlay(array $span, float $x1, float $x2, int $y): array
     {
         return [
@@ -416,6 +429,12 @@ final class OdontogramCanvas
             'x2' => $x2,
             'y' => $y,
         ];
+    }
+
+    /** Enum de un cast (condition, origin) o texto plano; PHPStan ve los casts como string. */
+    private static function value(mixed $attribute): string
+    {
+        return $attribute instanceof \BackedEnum ? (string) $attribute->value : (string) $attribute;
     }
 
     /** @return array{count: int, faces: array<string, array{condition: string, style: string}>, symbols: list<array{kind: string, condition: string}>, siglas: list<array{text: string, condition: string}>, ring: ?string} */

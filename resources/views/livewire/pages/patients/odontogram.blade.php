@@ -20,6 +20,9 @@ new #[Layout('layouts.app')] class extends Component
 
     public ?Odontogram $chart = null;
 
+    /** Vista del selector de dentición; null usa la del odontograma. Solo cambia las filas que se dibujan. */
+    public ?string $view = null;
+
     public string $catalogSearch = '';
 
     /** Filtro del catálogo: tooth (pieza), surface (caras), multi (varias piezas) o all. */
@@ -73,6 +76,8 @@ new #[Layout('layouts.app')] class extends Component
 
         return [
             'rows' => OdontogramCanvas::rows($this->dentition(), $paint['spans']),
+            'views' => $this->views(),
+            'activeView' => $this->dentition()->value,
             'paint' => $paint['teeth'],
             'findings' => $findings,
             'toothFindings' => $this->tooth !== null
@@ -242,6 +247,13 @@ new #[Layout('layouts.app')] class extends Component
         }
     }
 
+    public function setView(string $view): void
+    {
+        if (in_array($view, $this->views(), true)) {
+            $this->view = $view;
+        }
+    }
+
     public function toggleSurface(string $surface): void
     {
         $surface = strtoupper($surface);
@@ -365,9 +377,24 @@ new #[Layout('layouts.app')] class extends Component
         return $item !== null && str_contains($item->marking_type, $fragment);
     }
 
+    /** Dentición que se dibuja: la vista elegida si el odontograma la admite; si no, la suya. */
     private function dentition(): Dentition
     {
+        if ($this->view !== null && in_array($this->view, $this->views(), true)) {
+            return Dentition::from($this->view);
+        }
+
         return $this->chart?->dentition ?? Fdi::defaultForAge($this->patient->age);
+    }
+
+    /** Vistas admitidas: un odontograma permanente o temporal solo muestra la suya; el mixto, las tres. */
+    private function views(): array
+    {
+        return match ($this->chart?->dentition) {
+            Dentition::Adult => ['adult'],
+            Dentition::Child => ['child'],
+            default => ['mixed', 'adult', 'child'],
+        };
     }
 
     private function catalogItem(?string $code): ?MinsaFinding
@@ -523,7 +550,28 @@ new #[Layout('layouts.app')] class extends Component
 
         <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start">
             <section class="odo-board rounded-xl border border-line p-4 md:p-5" aria-label="Odontograma">
-                <p class="odo-caption text-center">Derecha del paciente &larr; &middot; &rarr; Izquierda del paciente</p>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="inline-flex gap-1 rounded-xl border border-line bg-card p-1" role="group" aria-label="Dentición mostrada">
+                        @foreach (OdontogramCanvas::VIEWS as $key => $option)
+                            <button
+                                type="button"
+                                wire:click="setView('{{ $key }}')"
+                                aria-pressed="{{ $activeView === $key ? 'true' : 'false' }}"
+                                @disabled(! in_array($key, $views, true))
+                                @class([
+                                    'rounded-lg px-3 py-1.5 text-left leading-tight transition disabled:cursor-not-allowed disabled:opacity-40',
+                                    'bg-primary text-white' => $activeView === $key,
+                                    'text-ink-2 hover:bg-accent-50' => $activeView !== $key,
+                                ])
+                            >
+                                <span class="block text-xs font-semibold">{{ $option['label'] }}</span>
+                                <span class="block text-[10px] opacity-80">{{ $option['range'] }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <p class="odo-caption mt-3 text-center">Derecha del paciente &larr; &middot; &rarr; Izquierda del paciente</p>
 
                 <div class="odo-scroll mt-3 overflow-x-auto pb-2">
                     <div class="mx-auto w-max">
@@ -609,6 +657,8 @@ new #[Layout('layouts.app')] class extends Component
                         @endforeach
                     </div>
                 </div>
+
+                <x-odontogram.legend />
             </section>
 
             <aside class="card flex flex-col gap-4 p-4 xl:sticky xl:top-4" aria-labelledby="odo-panel-title">

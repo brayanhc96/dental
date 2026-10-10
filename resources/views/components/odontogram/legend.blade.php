@@ -1,0 +1,45 @@
+{{-- Leyenda bajo el gráfico: colores oficiales NTS 188 y figuras de pieza y de tramo. Las muestras van en tinta neutra. --}}
+@php
+    $toothSamples = [
+        ['kind' => 'cross', 'label' => 'Pieza ausente o extracción indicada'],
+        ['kind' => 'frame', 'label' => 'Corona'],
+        ['kind' => 'root', 'label' => 'Tratamiento de conductos'],
+        ['kind' => 'fracture', 'label' => 'Fractura'],
+    ];
+    $spanSamples = [
+        ['kind' => 'diastema', 'label' => 'Diastema'],
+        ['kind' => 'bridge', 'label' => 'Prótesis fija (puente)'],
+        ['kind' => 'removable', 'label' => 'Prótesis removible'],
+        ['kind' => 'edentulous', 'label' => 'Edéntulo total'],
+    ];
+@endphp
+
+<div class="mt-5 border-t border-line pt-4" role="group" aria-label="Leyenda del odontograma">
+    <ul class="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-ink-2" role="list">
+        <li class="inline-flex items-center gap-2"><span class="size-3 rounded-sm bg-odonto-blue" aria-hidden="true"></span>Azul: bueno o realizado</li>
+        <li class="inline-flex items-center gap-2"><span class="size-3 rounded-sm bg-odonto-red" aria-hidden="true"></span>Rojo: malo o pendiente</li>
+        <li class="inline-flex items-center gap-2"><span class="size-3 rounded-sm border-2 border-ink-2" aria-hidden="true"></span>Contorno: restauración temporal o sellante</li>
+    </ul>
+
+    <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-xs text-ink-2 sm:grid-cols-4" role="list">
+        @foreach ($toothSamples as $sample)
+            <li class="flex items-center gap-2">
+                <span class="shrink-0" aria-hidden="true">
+                    <x-odontogram.tooth :number="16" :symbols="[['kind' => $sample['kind'], 'condition' => 'neutral']]" :size="22" :uid="'leyenda-'.$sample['kind']" />
+                </span>
+                {{ $sample['label'] }}
+            </li>
+        @endforeach
+
+        @foreach ($spanSamples as $sample)
+            <li class="flex items-center gap-2">
+                <svg viewBox="0 0 48 22" width="48" height="22" class="shrink-0 overflow-visible" aria-hidden="true">
+                    <x-odontogram.span :kind="$sample['kind']" condition="neutral" :x="24" :x1="4" :x2="44" :y="11" />
+                </svg>
+                {{ $sample['label'] }}
+            </li>
+        @endforeach
+    </ul>
+
+    <p class="mt-3 text-[11px] text-mute">Las figuras de esta leyenda van en negro; en el gráfico toman azul o rojo según el estado registrado.</p>
+</div>

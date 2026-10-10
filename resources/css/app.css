@@ -125,3 +125,5 @@
 .odo-fill-bad { fill: var(--odonto-red); stroke: none; }
 .odo-text-good { color: var(--odonto-blue); }
 .odo-text-bad { color: var(--odonto-red); }
+.odo-ink-neutral { stroke: var(--odo-ink); color: var(--odo-ink); }
+.odo-fill-neutral { fill: var(--odo-ink); stroke: none; }

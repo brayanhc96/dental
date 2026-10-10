@@ -72,6 +72,17 @@ test('un hallazgo de arcada ocupa la fila de su arcada, en la altura de la coron
         ->and($rows[1]['overlays'][0]['y'])->toBe(30);
 });
 
+test('en la mixta una arcada se dibuja en la permanente y en la temporal de esa arcada', function () {
+    $rows = OdontogramCanvas::rows(Dentition::Mixed, [[
+        'kind' => 'edentulous', 'group' => 'arch', 'condition' => 'good', 'from' => null, 'to' => null, 'arch' => 'lower',
+    ]]);
+
+    expect($rows[0]['overlays'])->toBe([])
+        ->and($rows[1]['overlays'])->toBe([])
+        ->and($rows[2]['overlays'])->toHaveCount(1)
+        ->and($rows[3]['overlays'])->toHaveCount(1);
+});
+
 test('la pintura colorea caras, figuras, siglas y anillo según la condición', function () {
     $caries = (new OdontogramFinding)->forceFill([
         'finding_code' => 'lesion_caries', 'origin' => 'surface', 'condition' => 'bad',

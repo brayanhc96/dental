@@ -129,3 +129,39 @@ test('la dentición mixta muestra cuatro arcadas con piezas temporales', functio
         ->assertSee('data-testid="pieza-55"', false)
         ->assertSee('data-testid="pieza-36"', false);
 });
+
+test('el selector ignora las vistas que el odontograma no admite', function () {
+    $patient = Patient::factory()->create(['birth_date' => '1990-01-01']);
+
+    Volt::test('pages.patients.odontogram', ['patient' => $patient])
+        ->call('openInitial')
+        ->call('setView', 'child')
+        ->assertSet('view', null)
+        ->assertSee('data-testid="pieza-16"', false)
+        ->assertDontSee('data-testid="pieza-55"', false);
+});
+
+test('la vista permanente de un odontograma mixto oculta las piezas temporales', function () {
+    $patient = Patient::factory()->create(['birth_date' => '2018-01-01']);
+
+    app(OdontogramService::class)->openInitial($patient, Dentition::Mixed);
+
+    Volt::test('pages.patients.odontogram', ['patient' => $patient])
+        ->call('setView', 'adult')
+        ->assertSet('view', 'adult')
+        ->assertSee('Arcada superior')
+        ->assertDontSee(Fdi::sections(Dentition::Mixed)[1]['label'])
+        ->assertDontSee('data-testid="pieza-55"', false)
+        ->assertSee('data-testid="pieza-16"', false);
+});
+
+test('la leyenda explica colores y símbolos bajo el gráfico', function () {
+    $patient = Patient::factory()->create(['birth_date' => '1990-01-01']);
+
+    Volt::test('pages.patients.odontogram', ['patient' => $patient])
+        ->call('openInitial')
+        ->assertSee('aria-label="Leyenda del odontograma"', false)
+        ->assertSee('Azul: bueno o realizado')
+        ->assertSee('Rojo: malo o pendiente')
+        ->assertSee('Prótesis fija (puente)');
+});
