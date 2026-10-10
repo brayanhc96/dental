@@ -1,0 +1,69 @@
+# Inicio de sesión (handoff vivo)
+
+> **Cartel en la puerta** para cada chat nuevo (Cursor y Claude).  
+> Mantén corto: solo estado actual. El detalle va en `docs/ia/CURSOR.md` / `docs/ia/CLAUDE-LOG.md`.
+
+**Quién actualiza:** quien cierre un commit o un bloque commiteable debe refrescar la sección **Estado vivo** (y la fecha). No borres secciones fijas de este archivo.
+
+---
+
+## Lectura obligatoria al arrancar (tarea no trivial)
+
+1. Esta sección **Estado vivo**
+2. Fila `en curso` en [`docs/coordinacion/TAREAS.md`](../coordinacion/TAREAS.md)
+3. Últimas **2–3** entradas de [`docs/ia/CURSOR.md`](../ia/CURSOR.md) (Cursor) o, si eres Claude, también esas entradas + tu [`docs/ia/CLAUDE-LOG.md`](../ia/CLAUDE-LOG.md)
+4. Si tocas permisos o datos: [`docs/coordinacion/DECISIONES.md`](../coordinacion/DECISIONES.md)
+
+Checklist de cierre de fase M0: [`CURSOR-CHECKLIST-FASES.md`](CURSOR-CHECKLIST-FASES.md).
+
+---
+
+## Estado vivo
+
+| Campo | Valor |
+|-------|--------|
+| **Actualizado** | 2026-10-10 (America/Lima) |
+| **Rama de trabajo** | `feat/claude-base` |
+| **Último commit** | `52eb17f` — feat(auth): roles Spatie y arreglo de foco en reglas de negocio |
+| **Kanban en curso** | **F1-03** — Auth / M1 (Cursor) |
+| **Kanban en revisión** | F1-01 — base M0 (falta seeder `catalogo_minsa`, no bloquea M1) |
+
+### Ya hecho (no rehacer)
+
+- Laravel 12 + Breeze Livewire, login español, tokens UI, rail 60px, `/_componentes` (local)
+- PHPStan 6, páginas error 403–500, CI en `.github/workflows/ci.yml` (sin push a remoto)
+- `spatie/laravel-permission`: 4 roles, 36 permisos, `RolesAndPermissionsSeeder`, `Gate::before` admin
+- Admin demo: `admin@consultorio.test` / `password`
+- Zip DentalPin fuera de git; no `laravel new` otra vez
+
+### Siguiente bloque recomendado
+
+1. **F1-03:** migración columnas `users` (M1) + `audit_logs` + `AuditLogger` + listeners login (sin `clinic_id`, sin `can_view_clinical`)
+2. Luego: throttle login, `must_change_password`, pantalla Equipo Livewire, PIN / `trusted_devices`
+3. **F1-02:** tabla `clinics` + `clinic_id` + global scope (migración aparte)
+4. **F1-01 pendiente menor:** seeder `catalogo_minsa` desde `docs/normativa/minsa_hallazgos.json`
+
+### Entorno local
+
+- MySQL Laragon; tests: BD `clinica_dental_test` (`phpunit.xml`)
+- Composer: `C:\laragon\bin\composer\composer.bat` si `composer` no está en PATH
+- Cierre PHP: `vendor/bin/pint`, `php artisan test`, `vendor/bin/phpstan analyse`
+- Git 2.31 en esta PC: si `git commit` falla por `--trailer`, usar `commit-tree` + `update-ref` (ver bitácora Cursor)
+
+### Plantilla para un chat nuevo (copiar y ajustar)
+
+```text
+Modo Agent. Lee docs/agentes/INICIO-SESION.md (Estado vivo) y obedece kanban.
+Rama: feat/claude-base. ESTE CHAT SOLO: [una frase]. NO: [fuera de alcance].
+Cierre: pint, test, phpstan, actualizar Estado vivo en INICIO-SESION.md, bitácora, commit (sin push).
+```
+
+---
+
+## Reglas fijas (resumen)
+
+- Una tarea `en curso` en kanban; no tocar la del otro agente sin acuerdo en `TAREAS.md`
+- UI español Perú; código e identificadores en inglés
+- No copiar código de `referencia/clinicareferencia.zip` (BSL)
+- Historia clínica en recepción: permiso directo `clinical.view` (no columna `can_view_clinical`)
+- Bitácoras: Cursor → `docs/ia/CURSOR.md`; Claude → `docs/ia/CLAUDE-LOG.md`; log corto → `docs/ia/TAREAS.md`

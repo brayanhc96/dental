@@ -1,0 +1,14 @@
+---
+description: Al arrancar tarea no trivial, leer handoff vivo INICIO-SESION.md
+alwaysApply: true
+---
+
+Antes de implementar una tarea **no trivial** (código, migraciones, módulos):
+
+1. Lee **`docs/agentes/INICIO-SESION.md`** — sección **Estado vivo** (rama, último commit, qué no rehacer, siguiente bloque).
+2. Confirma la fila **`en curso`** en `docs/coordinacion/TAREAS.md`.
+3. Lee las **últimas 2–3 entradas** de `docs/ia/CURSOR.md` (y `docs/ia/CLAUDE-LOG.md` si hubo trabajo de Claude).
+
+Al **cerrar** un bloque con commit: actualiza solo la sección **Estado vivo** de `INICIO-SESION.md` (fecha, commit, kanban, siguiente bloque). No acortes ni borres el resto del archivo.
+
+El usuario puede abrir chat nuevo con una línea de alcance (`ESTE CHAT SOLO: …`); las reglas del repo + INICIO-SESION cubren el contexto común.

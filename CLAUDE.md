@@ -1,5 +1,6 @@
 # Claude Code — Clínica dental (Perú)
 
+@docs/agentes/INICIO-SESION.md
 @docs/agentes/REGLAS-COMPARTIDAS.md
 @docs/agentes/SEGURIDAD-EDICION.md
 @docs/agentes/COMPARTIDO.md
@@ -15,7 +16,7 @@ Lee `docs/colaboracion/COLABORACION-IA.md`.
 - **Tu bitácora:** `docs/ia/CLAUDE-LOG.md` — solo escribes ahí (append al final).
 - **Nunca** edites `docs/ia/CURSOR.md` ni `.cursor/rules/` (salvo que el humano lo pida).
 - Al cerrar cada tarea: entrada en bitácora + línea al final de `docs/ia/TAREAS.md`.
-- Lee las **últimas entradas** de `docs/ia/CURSOR.md` antes de empezar.
+- Lee **`docs/agentes/INICIO-SESION.md`** (Estado vivo) y las **últimas entradas** de `docs/ia/CURSOR.md` antes de empezar.
 - Rama: `feat/claude-<modulo>`.
 
 ---

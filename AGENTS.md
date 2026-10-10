@@ -14,6 +14,7 @@ Punto de entrada para humanos y herramientas. El contenido **completo** del prod
 | 5 | [`docs/coordinacion/TAREAS.md`](docs/coordinacion/TAREAS.md) | Tablero kanban |
 | 6 | [`docs/colaboracion/COLABORACION-IA.md`](docs/colaboracion/COLABORACION-IA.md) | Bitácoras `docs/ia/` + handoff |
 | 7 | [`docs/agentes/CURSOR-CHECKLIST-FASES.md`](docs/agentes/CURSOR-CHECKLIST-FASES.md) | Cierre de fase: tests + navegador; qué ya está en M0 y qué no rehacer |
+| 0 | [`docs/agentes/INICIO-SESION.md`](docs/agentes/INICIO-SESION.md) | **Cada chat nuevo:** estado vivo (rama, commit, en curso, siguiente bloque) — Cursor + Claude |
 
 ## Herramientas
 

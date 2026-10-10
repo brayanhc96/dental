@@ -60,3 +60,11 @@
 - Decisiones: no agregué la columna `can_view_clinical`; la historia de recepción es el permiso directo `clinical.view`.
 - Pendientes de M1: columnas extra de `users`, auditoría, PIN, pantalla de equipo.
 - Tests: `php artisan test` → 56 passed. PHPStan OK.
+
+## 2026-10-10 00:05 (America/Lima) · Handoff INICIO-SESION.md
+
+- Qué hice: `docs/agentes/INICIO-SESION.md` (estado vivo + plantilla chat nuevo). Regla `.cursor/rules/inicio-sesion.mdc` (alwaysApply). Enlaces en `AGENTS.md`, `CLAUDE.md` (@), `proyecto.mdc`, `docs/agentes/CURSOR.md`.
+- Archivos tocados: los anteriores. **Sin borrados** en docs largos.
+- Decisiones: el MD se actualiza al cerrar cada commit; las bitácoras siguen siendo el detalle.
+- Pendientes: siguiente bloque F1-03 (users + audit_logs) — ver Estado vivo en INICIO-SESION.
+- Tests: no aplica (solo docs/reglas).

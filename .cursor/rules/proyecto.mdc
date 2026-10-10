@@ -5,7 +5,7 @@ alwaysApply: true
 Aplica `reglas-compartidas.mdc` y `docs/agentes/REGLAS-COMPARTIDAS.md` (misma política que CLAUDE.md).
 
 **Cursor:** construcción diaria — Livewire/Blade/Tailwind, FullCalendar, pulido UX, bugs ligeros,
-terminal (composer, artisan, pest, pint). Lee `docs/agentes/CURSOR.md` + `TAREAS.md` + matriz + informe UX.
+terminal (composer, artisan, pest, pint). Lee `docs/agentes/INICIO-SESION.md` + `CURSOR.md` + `TAREAS.md` + matriz + informe UX.
 
 **No migraciones** → tarea para Claude (Opus): odontograma, presupuesto, portal, esquema.
 

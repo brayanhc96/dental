@@ -16,6 +16,7 @@ Orca abre este IDE: mismas reglas que aquí + `.cursor/rules/`.
 
 ## Lectura al inicio
 
+0. **`INICIO-SESION.md`** — Estado vivo (cada chat / cada bloque)
 1. `REGLAS-COMPARTIDAS.md` + `SEGURIDAD-EDICION.md`
 2. `COMPARTIDO.md`
 3. `TAREAS.md`, `DECISIONES.md`, `MODELO-DATOS.md`
