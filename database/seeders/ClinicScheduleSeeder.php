@@ -13,14 +13,15 @@ class ClinicScheduleSeeder extends Seeder
         $clinicId = 1;
 
         $rooms = [
-            ['name' => 'Sillón 1', 'color' => '#0F766E', 'sort_order' => 1],
-            ['name' => 'Sillón 2', 'color' => '#1D4ED8', 'sort_order' => 2],
+            ['name' => 'Sillón 1', 'short_code' => 'C-1', 'color' => '#0F766E', 'sort_order' => 1],
+            ['name' => 'Sillón 2', 'short_code' => 'C-2', 'color' => '#1D4ED8', 'sort_order' => 2],
         ];
 
         foreach ($rooms as $room) {
             Room::query()->updateOrCreate(
                 ['clinic_id' => $clinicId, 'name' => $room['name']],
                 [
+                    'short_code' => $room['short_code'],
                     'color' => $room['color'],
                     'is_active' => true,
                     'sort_order' => $room['sort_order'],

@@ -48,6 +48,7 @@ Route::get('pacientes/{patient}/odontograma/{odontogram}/pdf-minsa', OdontogramM
     ->name('patients.odontogram.minsa-pdf');
 
 require __DIR__.'/modules/cashier.php';
+require __DIR__.'/modules/waiting-room.php';
 
 // Catálogo de componentes para desarrollo (referencia de UI para Cursor). Nunca en producción.
 if (app()->isLocal()) {

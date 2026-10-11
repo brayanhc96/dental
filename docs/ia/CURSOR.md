@@ -410,3 +410,11 @@
 - Archivos: `TreatmentOdontogramSync`, `ToothFdi`, `TreatmentPlanService`, ampliación `OdontogramBudgetPreview`.
 - Tests: `TreatmentItemOdontogramEvolutionTest`; suites Odontogram + `TreatmentBudgetFlowTest` verdes.
 - Pendiente: `performed_procedures`, atención por cita, propuesta editable de hallazgo; panel tablet.
+
+## 2026-10-12 (America/Lima) — F1-TV-01 pantalla sala de espera (TV)
+
+- Rama: `feat/cursor-waiting-room-tv` (sugerida).
+- Qué hice: módulo TV en 6 fases del plan humano — esquema y `queue_calls`, panel `/sala-espera` (llamar siguiente, rellamada, estados cita), vista `/tv/{code}?token=`, admin `/configuracion/pantallas-tv`, poll/sonido/voz Web Speech, carrusel multimedia. `rooms.short_code` en horarios al crear sillón.
+- Archivos clave: migración `2026_10_12_200000_create_waiting_room_tables.php`, `WaitingRoomService`, `ValidateDisplayScreenToken`, vistas `waiting-room/panel`, `display/screen`, `settings/display-screens/*`, `docs/modulos/pantalla-sala-espera.md`.
+- Tests: `WaitingRoomSchemaTest`, `WaitingRoomPanelTest`, `DisplayScreenPageTest`, `TvDisplayNameTest` (+ ajuste conteo permisos 41).
+- Pendiente humano: MP3 timbre en `public/sounds/queue-bell.mp3`; probar TV 1920×1080 en navegador; `php artisan db:seed --class=WaitingRoomDemoSeeder` en local.

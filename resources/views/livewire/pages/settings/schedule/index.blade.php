@@ -125,9 +125,12 @@ new #[Layout('layouts.app')] class extends Component
             'room_name.unique' => 'Ya existe un sillón con ese nombre.',
         ]);
 
+        $shortCode = $this->nextRoomShortCode($clinicId);
+
         $room = Room::query()->create([
             'clinic_id' => $clinicId,
             'name' => $validated['room_name'],
+            'short_code' => $shortCode,
             'color' => $validated['room_color'],
             'is_active' => true,
             'sort_order' => (int) Room::query()->max('sort_order') + 1,
@@ -276,6 +279,17 @@ new #[Layout('layouts.app')] class extends Component
     private function audit(string $action, \Illuminate\Database\Eloquent\Model $model, array $old, array $new): void
     {
         app(\App\Services\AuditLogger::class)->log($action, $model, $old, $new);
+    }
+
+    private function nextRoomShortCode(int $clinicId): string
+    {
+        $n = (int) Room::query()->where('clinic_id', $clinicId)->count() + 1;
+        do {
+            $code = 'C-'.$n;
+            $n++;
+        } while (Room::query()->where('clinic_id', $clinicId)->where('short_code', $code)->exists());
+
+        return $code;
     }
 
     private function authorizeManage(): void

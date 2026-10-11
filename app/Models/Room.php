@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToClinic;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Room extends Model
@@ -29,5 +30,13 @@ class Room extends Model
     public function professionalSchedules(): HasMany
     {
         return $this->hasMany(ProfessionalSchedule::class);
+    }
+
+    /**
+     * @return BelongsToMany<DisplayScreen, $this>
+     */
+    public function displayScreens(): BelongsToMany
+    {
+        return $this->belongsToMany(DisplayScreen::class, 'display_screen_rooms');
     }
 }
