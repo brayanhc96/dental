@@ -131,6 +131,8 @@ new #[Layout('layouts.app')] class extends Component
             @can('viewClinical', $patient)
                 <a href="{{ route('patients.clinical', $patient) }}" wire:navigate class="btn-outline">Historia clínica</a>
                 <a href="{{ route('patients.odontogram', $patient) }}" wire:navigate class="btn-outline">Odontograma</a>
+                <a href="{{ route('patients.prescription.pdf', $patient) }}" class="btn-outline">Receta PDF</a>
+                <a href="{{ route('patients.consent.pdf', $patient) }}" class="btn-outline">Consentimiento PDF</a>
             @endcan
         </x-slot:actions>
     </x-page-header>

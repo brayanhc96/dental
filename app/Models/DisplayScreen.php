@@ -60,6 +60,7 @@ class DisplayScreen extends Model
     }
 
     /**
+     * @param  array<string, mixed>  $attributes
      * @return array{screen: self, plain_token: string}
      */
     public static function createWithToken(array $attributes): array

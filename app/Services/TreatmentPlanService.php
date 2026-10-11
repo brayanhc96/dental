@@ -26,7 +26,7 @@ final class TreatmentPlanService
     public function __construct(
         private readonly PriceResolver $prices,
         private readonly AuditLogger $audit,
-        private readonly QuoteService $quotes,
+        private readonly PlanQuoteService $quotes,
     ) {}
 
     public function create(Patient $patient, string $title, User $actor): TreatmentPlan
@@ -233,13 +233,12 @@ final class TreatmentPlanService
 
     private function quantity(string $value): string
     {
-        $qty = $this->money($value, 'cantidad', min: '0.01');
-
-        if ($qty->compareTo('99') > 0) {
-            throw new DomainRuleException('La cantidad no puede pasar de 99.');
+        // Cantidad entera (1–99): el presupuesto de F1-18 guarda cantidades enteras.
+        if (! ctype_digit(trim($value)) || (int) trim($value) < 1 || (int) trim($value) > 99) {
+            throw new DomainRuleException('La cantidad debe ser un número entero entre 1 y 99.');
         }
 
-        return (string) $qty;
+        return (string) (int) trim($value).'.00';
     }
 
     private function money(string $value, string $label, string $min = '0.00'): Money

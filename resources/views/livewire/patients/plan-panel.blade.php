@@ -9,7 +9,7 @@ use App\Models\Quote;
 use App\Models\Service;
 use App\Models\TreatmentPlan;
 use App\Models\TreatmentPlanItem;
-use App\Services\QuoteService;
+use App\Services\PlanQuoteService;
 use App\Services\TreatmentPlanService;
 use App\Support\ClinicClock;
 use App\Support\Money;
@@ -97,15 +97,15 @@ new class extends Component
         });
     }
 
-    public function sendQuote(int $id, QuoteService $quotes): void
+    public function sendQuote(int $id, PlanQuoteService $quotes): void
     {
         $this->run(function () use ($id, $quotes) {
             $quotes->send($this->quoteOf($id), auth()->user());
-            session()->flash('status', 'Presupuesto enviado. Vence en '.QuoteService::VALIDITY_DAYS.' días.');
+            session()->flash('status', 'Presupuesto enviado. Vence en '.PlanQuoteService::VALIDITY_DAYS.' días.');
         });
     }
 
-    public function acceptQuote(int $id, QuoteService $quotes): void
+    public function acceptQuote(int $id, PlanQuoteService $quotes): void
     {
         $this->run(function () use ($id, $quotes) {
             $quote = $quotes->accept($this->quoteOf($id), auth()->user());
@@ -115,7 +115,7 @@ new class extends Component
         });
     }
 
-    public function rejectQuote(int $id, QuoteService $quotes): void
+    public function rejectQuote(int $id, PlanQuoteService $quotes): void
     {
         $this->run(function () use ($quotes) {
             $quotes->reject($this->quoteOf($id), $this->decisionReason, auth()->user());
@@ -125,7 +125,7 @@ new class extends Component
         });
     }
 
-    public function cancelQuote(int $id, QuoteService $quotes): void
+    public function cancelQuote(int $id, PlanQuoteService $quotes): void
     {
         $this->run(function () use ($quotes) {
             $quotes->cancel($this->quoteOf($id), $this->decisionReason, auth()->user());

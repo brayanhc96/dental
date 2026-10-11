@@ -7,6 +7,9 @@ use App\Models\Concerns\BelongsToClinic;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property DisplayMediaKind $kind
+ */
 class DisplayMediaItem extends Model
 {
     use BelongsToClinic;

@@ -88,14 +88,6 @@ class Quote extends Model
         return $this->belongsTo(TreatmentPlan::class, 'plan_id');
     }
 
-    /**
-     * @return HasMany<QuoteItem, $this>
-     */
-    public function items(): HasMany
-    {
-        return $this->hasMany(QuoteItem::class)->orderBy('sort_order')->orderBy('id');
-    }
-
     public function balanceDue(): Money
     {
         return Money::of($this->total)->minus($this->paid_total);

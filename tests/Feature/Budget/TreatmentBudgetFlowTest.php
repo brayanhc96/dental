@@ -15,7 +15,7 @@ use App\Models\TreatmentPlanItem;
 use App\Models\User;
 use App\Services\PatientBalance;
 use App\Services\PaymentService;
-use App\Services\QuoteService;
+use App\Services\PlanQuoteService;
 use App\Services\TreatmentPlanService;
 use App\Support\ClinicClock;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -30,7 +30,7 @@ beforeEach(function () {
     $this->assistant = User::factory()->create()->assignRole(UserRole::Assistant->value);
     $this->patient = Patient::factory()->create();
     $this->plans = app(TreatmentPlanService::class);
-    $this->quotes = app(QuoteService::class);
+    $this->quotes = app(PlanQuoteService::class);
 });
 
 function serviceByCode(string $code): Service
@@ -67,7 +67,7 @@ test('flujo feliz: plan, confirmar, enviar, aceptar y plan activo', function () 
 
     expect($sent->status)->toBe(QuoteStatus::Sent)
         ->and($sent->sent_at)->not->toBeNull()
-        ->and((int) round($sent->sent_at->diffInDays($sent->expires_at)))->toBe(QuoteService::VALIDITY_DAYS);
+        ->and((int) round($sent->sent_at->diffInDays($sent->expires_at)))->toBe(PlanQuoteService::VALIDITY_DAYS);
 
     $this->actingAs($this->dentist);
     $accepted = $this->quotes->accept($sent, $this->dentist);
@@ -145,16 +145,16 @@ test('cantidad × precio con descuento y redondeo a 2 decimales', function () {
     $this->actingAs($this->dentist);
     $plan = $this->plans->create($this->patient, 'Prueba de montos', $this->dentist);
 
-    // 2.5 × 120.00 = 300.00; descuento 0.50 → 299.50
-    $item = $this->plans->addItem($plan, serviceByCode('OPE-RS'), '2.5', '0.50', null, $this->dentist);
+    // 3 × 120.00 = 360.00; descuento 0.50 → 359.50 (cantidad entera, esquema de quote_items)
+    $item = $this->plans->addItem($plan, serviceByCode('OPE-RS'), '3', '0.50', null, $this->dentist);
 
     expect((string) $item->unit_price)->toBe('120.00');
-    expect($this->quotes->gross($item->refresh())->__toString())->toBe('300.00');
+    expect($this->quotes->gross($item->refresh())->__toString())->toBe('360.00');
 
     $quote = $this->plans->confirm($plan, $this->dentist);
 
-    expect((string) $quote->items()->first()->subtotal)->toBe('299.50')
-        ->and((string) $quote->total)->toBe('299.50');
+    expect((string) $quote->items()->first()->line_total)->toBe('359.50')
+        ->and((string) $quote->total)->toBe('359.50');
 });
 
 test('el descuento no puede superar el importe del ítem', function () {

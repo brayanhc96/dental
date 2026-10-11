@@ -140,7 +140,7 @@ TEXT;
     private function clinicLine(Patient $patient): string
     {
         $clinic = $patient->clinic;
-        $name = $clinic?->trade_name ?? 'Clínica';
+        $name = $clinic->trade_name ?: 'Clínica';
         $extra = [];
 
         if (filled($clinic?->ruc)) {
