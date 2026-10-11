@@ -85,6 +85,8 @@
 }
 .odo-caption { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--odo-mute); text-align: center; }
 .odo-scroll { scrollbar-width: thin; scrollbar-color: var(--odo-line) transparent; -webkit-overflow-scrolling: touch; }
+.odo-compare-scale { transform: scale(0.46); transform-origin: top center; }
+.odo-compare-board .odo-scroll { max-height: 220px; }
 .odo-sheet-handle { padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px)); }
 @media (max-width: 1279px) {
   .odo-mobile-sheet-padding { padding-bottom: env(safe-area-inset-bottom, 0px); }

@@ -35,6 +35,8 @@ test('el historial lista versiones y compara inicial con la vigente', function (
     Volt::test('pages.patients.odontogram', ['patient' => $patient])
         ->call('setTab', 'historial')
         ->assertSee('data-testid="odo-historial-comparacion"', false)
+        ->assertSee('data-testid="odo-historial-comparacion-visual"', false)
+        ->assertSee('data-testid="odo-compare-canvas"', false)
         ->assertSee('data-testid="odo-historial-timeline"', false)
         ->assertSee('Evolución 1 ·', false)
         ->call('openVersionFromHistory', (string) $patient->odontograms()->where('version', 1)->value('id'))

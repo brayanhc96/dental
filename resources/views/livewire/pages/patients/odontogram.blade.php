@@ -711,16 +711,26 @@ new #[Layout('layouts.app')] class extends Component
         $currentFindings = $current->findings()->whereNull('voided_at')->get();
 
         return [
-            'initial' => [
-                'label' => $this->versionLabel($initial),
-                'summary' => $this->summary($initialFindings),
-                'findings_count' => $initialFindings->count(),
-            ],
-            'current' => [
-                'label' => $this->versionLabel($current),
-                'summary' => $this->summary($currentFindings),
-                'findings_count' => $currentFindings->count(),
-            ],
+            'initial' => $this->historyCompareSide($initial, $initialFindings),
+            'current' => $this->historyCompareSide($current, $currentFindings),
+        ];
+    }
+
+    /**
+     * @param  iterable<\App\Models\OdontogramFinding>  $findings
+     * @return array{label: string, summary: array{caries: int, ausentes: int, restauraciones: int, rojos: int}, findings_count: int, rows: list<mixed>, paint: array<int, mixed>}
+     */
+    private function historyCompareSide(Odontogram $chart, iterable $findings): array
+    {
+        $collection = $findings instanceof \Illuminate\Support\Collection ? $findings : collect($findings);
+        $painted = OdontogramCanvas::paint($collection);
+
+        return [
+            'label' => $this->versionLabel($chart),
+            'summary' => $this->summary($collection),
+            'findings_count' => $collection->count(),
+            'rows' => OdontogramCanvas::rows($chart->dentition, $painted['spans']),
+            'paint' => $painted['teeth'],
         ];
     }
 
@@ -1071,19 +1081,32 @@ new #[Layout('layouts.app')] class extends Component
                 </header>
 
                 @if ($historyCompare !== null)
-                    <div class="mt-6 grid gap-4 md:grid-cols-2" data-testid="odo-historial-comparacion">
-                        @foreach (['initial' => 'Inicial', 'current' => 'Vigente'] as $key => $heading)
-                            <div class="rounded-lg border border-line bg-accent-50/40 p-4">
-                                <p class="text-xs font-semibold uppercase tracking-wide text-mute">{{ $heading }}</p>
-                                <p class="mt-1 text-sm font-semibold text-ink">{{ $historyCompare[$key]['label'] }}</p>
-                                <ul class="mt-3 grid grid-cols-2 gap-2 text-xs text-ink-2" role="list">
+                    <div class="mt-6 space-y-4" data-testid="odo-historial-comparacion">
+                        <div class="grid gap-4 md:grid-cols-2" data-testid="odo-historial-comparacion-visual">
+                            @foreach (['initial' => 'Inicial', 'current' => 'Vigente'] as $key => $heading)
+                                <div class="rounded-lg border border-line bg-accent-50/40 p-3">
+                                    <p class="text-xs font-semibold uppercase tracking-wide text-mute">{{ $heading }}</p>
+                                    <p class="mt-1 text-sm font-semibold text-ink">{{ $historyCompare[$key]['label'] }}</p>
+                                    <x-odontogram.mini-board
+                                        class="mt-2"
+                                        :rows="$historyCompare[$key]['rows']"
+                                        :paint="$historyCompare[$key]['paint']"
+                                        :uid="'hist-'.$key"
+                                    />
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="grid gap-4 md:grid-cols-2">
+                            @foreach (['initial' => 'Inicial', 'current' => 'Vigente'] as $key => $heading)
+                                <ul class="grid grid-cols-2 gap-2 rounded-lg border border-line bg-card p-3 text-xs text-ink-2" role="list">
+                                    <li class="col-span-2 text-xs font-semibold uppercase tracking-wide text-mute">{{ $heading }} · resumen</li>
                                     <li>Hallazgos: <span class="font-semibold text-ink">{{ $historyCompare[$key]['findings_count'] }}</span></li>
                                     <li>En rojo: <span class="font-semibold text-ink">{{ $historyCompare[$key]['summary']['rojos'] }}</span></li>
                                     <li>Caries: <span class="font-semibold text-ink">{{ $historyCompare[$key]['summary']['caries'] }}</span></li>
                                     <li>Ausentes: <span class="font-semibold text-ink">{{ $historyCompare[$key]['summary']['ausentes'] }}</span></li>
                                 </ul>
-                            </div>
-                        @endforeach
+                            @endforeach
+                        </div>
                     </div>
                 @endif
 
