@@ -10,9 +10,11 @@ use App\Models\MinsaFinding;
 use App\Models\Odontogram;
 use App\Models\OdontogramFinding;
 use App\Models\Patient;
+use App\Models\TreatmentPlan;
 use App\Services\OdontogramService;
 use App\Services\PriceResolver;
 use App\Support\Fdi;
+use App\Support\MoneyFormatter;
 use App\Support\OdontogramBudgetPreview;
 use App\Support\OdontogramCanvas;
 use App\Support\OdontogramSpecialties;
@@ -147,6 +149,7 @@ new #[Layout('layouts.app')] class extends Component
             'historyCompare' => $this->historyCompare($shown),
             'evolutionNotes' => $this->evolutionNotes(),
             'shownLabel' => $shown ? $this->versionLabel($shown) : null,
+            'formalBudget' => $this->formalBudget(),
         ];
     }
 
@@ -715,6 +718,35 @@ new #[Layout('layouts.app')] class extends Component
         ];
     }
 
+    /**
+     * Plan de tratamiento formal (ficha paciente) si existe, para enlazar desde el borrador del odontograma.
+     *
+     * @return array{plan_status: string, quote_number: ?string, quote_version: ?int, quote_status: ?string, quote_total: ?string, plan_url: string}|null
+     */
+    private function formalBudget(): ?array
+    {
+        $plan = TreatmentPlan::query()
+            ->where('patient_id', $this->patient->id)
+            ->orderByDesc('id')
+            ->with(['quotes' => fn ($q) => $q->orderByDesc('version')->orderByDesc('id')->limit(1)])
+            ->first();
+
+        if ($plan === null) {
+            return null;
+        }
+
+        $quote = $plan->quotes->first();
+
+        return [
+            'plan_status' => $plan->status->label(),
+            'quote_number' => $quote?->number,
+            'quote_version' => $quote?->version,
+            'quote_status' => $quote?->status?->label(),
+            'quote_total' => $quote !== null ? MoneyFormatter::format($quote->total) : null,
+            'plan_url' => route('patients.show', ['patient' => $this->patient, 'tab' => 'plan']),
+        ];
+    }
+
     /** @return \Illuminate\Support\Collection<int, ClinicalNote> */
     private function evolutionNotes(): Collection
     {
@@ -966,6 +998,31 @@ new #[Layout('layouts.app')] class extends Component
                         </p>
                     @endif
                 </header>
+
+                @if ($formalBudget !== null)
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-accent-50/50 px-4 py-3" data-testid="presupuesto-plan-formal">
+                        <div class="min-w-0 text-sm text-ink-2">
+                            <p class="font-semibold text-ink">Plan de tratamiento · {{ $formalBudget['plan_status'] }}</p>
+                            @if ($formalBudget['quote_number'])
+                                <p class="mt-0.5 text-xs text-mute">
+                                    {{ $formalBudget['quote_number'] }}
+                                    @if ($formalBudget['quote_version'])
+                                        · versión {{ $formalBudget['quote_version'] }}
+                                    @endif
+                                    @if ($formalBudget['quote_status'])
+                                        · {{ $formalBudget['quote_status'] }}
+                                    @endif
+                                    @if ($formalBudget['quote_total'])
+                                        · {{ $formalBudget['quote_total'] }}
+                                    @endif
+                                </p>
+                            @else
+                                <p class="mt-0.5 text-xs text-mute">Sin presupuesto generado aún; confirma el plan en la ficha del paciente.</p>
+                            @endif
+                        </div>
+                        <a href="{{ $formalBudget['plan_url'] }}" wire:navigate class="btn-primary text-sm shrink-0">Abrir plan y presupuesto</a>
+                    </div>
+                @endif
 
                 @if ($chart === null)
                     <p class="mt-6 text-sm text-mute">Abre un odontograma para ver sugerencias de tratamiento.</p>

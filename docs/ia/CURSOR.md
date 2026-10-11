@@ -386,3 +386,11 @@
 - Archivos: `odontogram.blade.php`, `OdontogramHistoryEvolutionTest.php` (nuevo), ajuste `OdontogramHeaderTabsTest.php`.
 - Tests: Pest `tests/Feature/Odontogram` 36 passed.
 - Pendiente (partes siguientes del rediseño): presupuesto formal F1-18/19 (plan ya en ficha paciente), PDF MINSA, responsive, comparación visual lado a lado de dos lienzos SVG.
+
+## 2026-10-10 21:45 (America/Lima) — F1-11 odontograma parte (d) MVP: enlace plan formal en presupuesto
+
+- Rama: `feat/integration`.
+- Qué hice: en pestaña **Presupuesto**, tarjeta `presupuesto-plan-formal` si el paciente tiene plan (`formalBudget()`): estado del plan, último presupuesto (número, versión, estado, total) y botón «Abrir plan y presupuesto» → ficha paciente `tab=plan`. Borrador desde hallazgos (`OdontogramBudgetPreview`) sin cambios.
+- Archivos: `odontogram.blade.php`, `OdontogramHistoryEvolutionTest.php` (+ test presupuesto).
+- Tests: Pest filtro presupuesto 1 passed; suite `OdontogramHistoryEvolutionTest` 3 passed.
+- Pendiente: flujo «Crear presupuesto» sincronizado con plan; F1-18 PDF; fases/descuentos/aceptación completos.
