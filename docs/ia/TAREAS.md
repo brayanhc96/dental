@@ -50,3 +50,4 @@
 - [2026-10-14 Cursor] Oleada 9 (feat/integration): F1-NOTIF plantillas de mensaje (/configuracion/mensajes, variables, activar/desactivar), badge de Seguimiento en el rail, seguimiento usa plantillas. Suite 339 OK, PHPStan OK, build OK. Odontograma sin tocar.
 - [2026-10-11 Cursor] Modelo réplica: Composer 2.5 (no Haiku). Oleada 10 M12B portal MVP en feat/integration (guard patient, OTP asistido, PortalTest). Ver docs/ia/CURSOR.md.
 - [2026-10-11 Cursor] **PAUSA** (humano duerme): Oleada 10 cerrada `3a706cc` + gate 349 tests. Sin oleada 11 ni merge. Retomar: INICIO-SESION Estado vivo + resumen réplica.
+- [2026-10-14 Cursor] Oleada 10 (feat/integration): F1-PORTAL portal de pacientes v1 (guard patient, OTP asistido por WhatsApp, citas con cancelación 12 h, presupuestos y pagos en resumen, contacto editable). Suite 349 OK, PHPStan OK, build OK. Sin odontograma. Pendiente M12B: agendar/reprogramar, enlace mágico, email, recibos PDF, solicitudes de identidad.

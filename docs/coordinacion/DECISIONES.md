@@ -70,3 +70,14 @@ Registro breve. Actualizar cuando se tome una decisión relevante.
 - **Navegación**: recalls.index y reports.index ya estaban activos desde la oleada 8; no quedaba placeholder.
 - **Huérfano sin tocar**: resources/views/dashboard.blade.php (plantilla por defecto de Breeze, sin referencias en la aplicación). No se eliminó: no hay autorización explícita para borrar.
 - **Riesgo conocido**: DashboardTest depende de la fecha de hoy en Lima; si la suite cruza medianoche, puede fallar. Pasa al correrlo aislado.
+
+## 2026-10-14 - ADR Portal de pacientes v1 (M12B, MVP)
+
+- **Alcance v1**: guard `patient` (session, provider `patients` sobre el modelo Patient, que ahora implementa Authenticatable); rutas `/portal/*` con middleware `portal` (clinic portal_enabled + contexto de clínica) y `portal.auth` (sesión del paciente, portal activo del paciente, idle timeout de 30 min). Acceso con documento + fecha de nacimiento + código de 6 dígitos.
+- **Canal**: solo WhatsApp en modo **asistido**: el código se entrega por recepción desde `/configuracion/portal-codigos` (permiso `portal_codes.deliver`, ya sembrado). El código se guarda como SHA-256 y, mientras está pendiente, cifrado (Crypt) para mostrar el enlace wa.me. Se borra al verificar y al vencer.
+- **Límites**: 10 min de vigencia, 5 intentos por desafío (luego `locked`), 3 desafíos bloqueados en 1 h bloquean la cuenta 30 min (`portal_locked_until`). Identificación: 5 intentos por IP en 15 min. Todos los fallos muestran el mismo mensaje genérico.
+- **Funciones**: mis citas (próximas y anteriores), cancelar con 12 h de anticipación (reutiliza AppointmentBookingService::transition), mis presupuestos y pagos (solo resumen, sin ítems de odontograma), contacto editable (celular y correo) con auditoría `actor_type = patient`.
+- **Excluido (sin datos clínicos)**: odontograma, notas, diagnósticos, anamnesis, recibos PDF.
+- **Pendiente de la spec completa M12B**: agendar y reprogramar desde el portal (requiere extraer OnlineBookingService::bookForPatient), enlace mágico, canal email (sin configuración de correo), recibos PDF por ruta autenticada, solicitudes de cambio de identidad (patient_update_requests), desbloqueo desde la ficha, interruptor de acceso por paciente, driver whatsapp_cloud, cookie propia del portal (hoy comparte sesión con el resto de la app), PWA.
+- **Riesgos**: el personal ve el código mientras esté pendiente (diseño asistido); el enlace wa.me solo protege si el número es correcto; sin Turnstile ni límite por celular; la verificación depende de la hora de servidor.
+- **Migración**: patient_login_challenges (2026_10_14_120000). Sin cambios en columnas de clinics/patients (ya existían).

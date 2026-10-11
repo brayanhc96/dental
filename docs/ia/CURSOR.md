@@ -480,3 +480,11 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - **Gate revalidado (subagente cierre):** pint OK; suite **349** passed (tras `migrate:fresh --env=testing` si MySQL test quedó inconsistente); PHPStan OK; `npm run build` OK. Rama `feat/integration`, sin push.
 - **Handoff docs:** `INICIO-SESION.md` Estado vivo = PAUSA; kanban M12B en revisión (MVP hecho).
 - **Copiar para retomar mañana:** `ESTE CHAT SOLO: feat/integration — leer INICIO-SESION Estado vivo + CURSOR.md; resumen réplica DentalPin vs entregado (oleadas 0–10); gaps M12B y F1-SEC-07; sin código salvo que pida merge/smoke o M12B completo.`
+## 2026-10-14 (Lima) - Oleada 10 en feat/integration: portal de pacientes v1 (M12B, MVP) (F1-PORTAL)
+
+- **Implementado**: guard patient, middlewares portal y portal.auth, login por documento + fecha de nacimiento, OTP asistido por WhatsApp (entrega desde /configuracion/portal-codigos), bloqueos por intentos y por desafíos, sesión regenerada, idle timeout, home con citas (cancelar con 12 h), presupuestos y pagos (resumen), contacto editable con auditoría.
+- **Excluido a propósito**: odontograma, notas, diagnósticos, anamnesis.
+- **Migración**: patient_login_challenges. ADR en DECISIONES.md (2026-10-14).
+- **Tests**: tests/Feature/Portal/PortalTest.php (10): guard separado, portal apagado (503), mensaje genérico, flujo OTP, bloqueo por intentos y por desafíos, citas propias y 404 ajeno (IDOR), 12 h, idle, sin datos clínicos, bandeja de códigos con permiso.
+- **Suite**: 349 passed. PHPStan OK. Build OK. Pint OK. Odontograma y OdontogramBudgetPreview sin tocar.
+- **Entorno**: el suite se corrió en la base aislada clinica_dental_test_o10 (la base de tests compartida tenía otras corridas concurrentes que causaban bloqueos). Una corrida previa de migrate sin override apuntó a la base de desarrollo y se detuvo en el conflicto conocido de quote_items.
