@@ -83,6 +83,48 @@ final class OdontogramBudgetPreview
         return $has ? $sum : null;
     }
 
+    /**
+     * @return list<string>
+     */
+    public static function findingCodesForService(Service $service): array
+    {
+        $codes = [];
+
+        foreach (self::SERVICE_FOR_FINDING as $findingCode => $serviceCode) {
+            if ($serviceCode === $service->code) {
+                $codes[] = $findingCode;
+            }
+        }
+
+        return $codes;
+    }
+
+    /**
+     * @return array{finding_code: string, abbreviation: ?string}|null
+     */
+    public static function resultFindingForService(?Service $service): ?array
+    {
+        if ($service === null) {
+            return null;
+        }
+
+        if (filled($service->result_finding_code)) {
+            return [
+                'finding_code' => (string) $service->result_finding_code,
+                'abbreviation' => $service->result_abbreviation,
+            ];
+        }
+
+        return match ($service->code) {
+            'OPE-RS', 'OPE-RC', 'OPE-CAMB' => ['finding_code' => 'restauracion_definitiva', 'abbreviation' => 'R'],
+            'END-GEN', 'END-PUL', 'END-PEC', 'END-RET' => ['finding_code' => 'tratamiento_conductos', 'abbreviation' => 'TC'],
+            'CIR-EXO', 'CIR-EXO-RR', 'CIR-TER' => ['finding_code' => 'pieza_ausente', 'abbreviation' => 'DEX'],
+            'PRE-SEL' => ['finding_code' => 'sellantes', 'abbreviation' => 'S'],
+            'PRO-COR' => ['finding_code' => 'corona', 'abbreviation' => 'CT'],
+            default => null,
+        };
+    }
+
     private static function countsForBudget(OdontogramFinding $finding): bool
     {
         if ($finding->condition === FindingCondition::Good) {

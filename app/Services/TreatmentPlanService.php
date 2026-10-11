@@ -27,6 +27,7 @@ final class TreatmentPlanService
         private readonly PriceResolver $prices,
         private readonly AuditLogger $audit,
         private readonly QuoteService $quotes,
+        private readonly TreatmentOdontogramSync $odontogramSync,
     ) {}
 
     public function create(Patient $patient, string $title, User $actor): TreatmentPlan
@@ -143,7 +144,7 @@ final class TreatmentPlanService
     {
         $this->authorize($actor, 'plans.manage');
 
-        DB::transaction(function () use ($item, $status): void {
+        DB::transaction(function () use ($item, $status, $actor): void {
             $plan = $this->lock(TreatmentPlan::query()->whereKey($item->plan_id)->firstOrFail());
 
             if ($plan->status !== TreatmentPlanStatus::Active && $plan->status !== TreatmentPlanStatus::Completed) {
@@ -153,6 +154,10 @@ final class TreatmentPlanService
             $item = TreatmentPlanItem::query()->whereKey($item->id)->lockForUpdate()->firstOrFail();
             $before = $item->status->value;
             $item->update(['status' => $status]);
+
+            if ($status === TreatmentItemStatus::Done) {
+                $this->odontogramSync->afterItemMarkedDone($item->fresh(['service', 'plan.patient']), $actor);
+            }
 
             $allDone = TreatmentPlanItem::query()->where('plan_id', $plan->id)
                 ->where('status', '!=', TreatmentItemStatus::Done->value)->doesntExist();

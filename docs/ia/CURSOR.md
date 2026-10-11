@@ -402,3 +402,11 @@
 - Qué hice: ruta `patients.odontogram.minsa-pdf`, `OdontogramMinsaPdfService` + plantilla A4 (`pdf/odontogram-minsa`): cabecera clínica/paciente, gráfico FDI simplificado (siglas + número), tabla de hallazgos, especificaciones/observaciones, firmas COP; botón **Imprimir MINSA** activo (versión mostrada).
 - Tests: `OdontogramMinsaPdfTest` (descarga PDF, enlace UI, 404 cruce paciente, 403 sin `clinical.view`).
 - Nota: exportación simplificada (DECISIONES F1-1); símbolos SVG completos siguen en pantalla.
+
+## 2026-10-10 22:50 (America/Lima) — F1-20 evolución: ítem del plan hecho → odontograma azul
+
+- Rama: `feat/integration`.
+- Qué hice: al `setItemStatus(Done)` en plan activo, `TreatmentOdontogramSync` empareja hallazgos rojos (servicio ↔ MINSA vía `OdontogramBudgetPreview`), marca `resolved_at`, evoluciona odontograma (v+1) copiando el resto y crea hallazgo azul resultante (p. ej. caries → restauración **R**); nota `ClinicalNoteKind::Evolution` con procedimiento, pieza y autor.
+- Archivos: `TreatmentOdontogramSync`, `ToothFdi`, `TreatmentPlanService`, ampliación `OdontogramBudgetPreview`.
+- Tests: `TreatmentItemOdontogramEvolutionTest`; suites Odontogram + `TreatmentBudgetFlowTest` verdes.
+- Pendiente: `performed_procedures`, atención por cita, propuesta editable de hallazgo; panel tablet.
