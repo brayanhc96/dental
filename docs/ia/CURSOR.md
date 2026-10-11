@@ -472,4 +472,4 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - **Humano:** oleadas réplica (9–10) deben usar **Composer 2.5**, no Haiku/Kaiku. Única referencia Haiku en repo: fila F1-18 en `TAREAS.md` (histórico Oleada 3a) — aclarada en kanban.
 - **Oleada 10 (M12B MVP):** guard `patient`, `PatientPortal`, migración `patient_login_challenges`, rutas `/portal` (identificar + OTP asistido WhatsApp), inicio con citas/presupuestos enviados/pagos/contacto; bandeja `/configuracion/portal-codigos` (`portal_codes.deliver` solo admin). Middleware `EnsureStaffWebGuard` (paciente no entra al panel). Sin odontograma ni datos clínicos.
 - **Pendiente M12B completo (spec):** email/magic link, agendar/reprogramar desde portal, comprobantes PDF, `patient_update_requests`, config portal en M2, rate limits documento, HMAC código según spec, F1-SEC-07.
-- **Gate 10:** pint OK; `php artisan test` una corrida **349 passed** (10 `Portal/PortalTest`); PHPStan exit 0; `npm run build` OK.
+- **Gate 10:** pint OK; `php artisan test` una corrida **349 passed** (10 `Portal/PortalTest`); PHPStan exit 0; `npm run build` OK. Commit `3a706cc`.
