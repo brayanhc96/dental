@@ -13,7 +13,7 @@ beforeEach(function () {
 test('siembra cuatro roles y el catálogo de permisos', function () {
     expect(Role::query()->pluck('name')->sort()->values()->all())
         ->toBe(['admin', 'assistant', 'dentist', 'receptionist'])
-        ->and(Permission::query()->count())->toBe(36);
+        ->and(Permission::query()->count())->toBe(39); // 36 + plans.view, quotes.view, quotes.send (Oleada 3a)
 });
 
 test('el odontólogo ve su agenda y puede anular hallazgos del odontograma', function () {

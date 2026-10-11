@@ -16,7 +16,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'patients.view', 'patients.create', 'patients.update', 'patients.archive', 'patients.merge',
         'clinical.view', 'clinical.edit',
         'odontogram.edit', 'odontogram.void_finding', 'odontogram.close',
-        'plans.manage', 'quotes.manage', 'quotes.accept', 'prices.override',
+        'plans.view', 'plans.manage', 'quotes.view', 'quotes.manage', 'quotes.send', 'quotes.accept', 'prices.override',
         'appointments.view_own', 'appointments.view_all', 'appointments.manage', 'online_bookings.decide',
         'payments.create', 'payments.void', 'cash.open_close',
         'sales_documents.issue', 'sales_documents.credit_note',
@@ -40,7 +40,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'patients.view', 'patients.update',
             'clinical.view', 'clinical.edit',
             'odontogram.edit', 'odontogram.void_finding', 'odontogram.close',
-            'plans.manage', 'quotes.manage', 'quotes.accept',
+            'plans.view', 'plans.manage', 'quotes.view', 'quotes.manage', 'quotes.send', 'quotes.accept',
             'appointments.view_own', 'appointments.manage',
             'reports.view_own',
         ]);
@@ -48,11 +48,12 @@ class RolesAndPermissionsSeeder extends Seeder
             'patients.view', 'patients.create', 'patients.update',
             'appointments.view_own', 'appointments.view_all', 'appointments.manage', 'online_bookings.decide',
             'payments.create', 'cash.open_close',
+            'plans.view', 'quotes.view', 'quotes.send', 'quotes.accept',
             'sales_documents.issue',
             'recalls.manage', 'messages.send_link',
         ]);
         $this->role(UserRole::Assistant, [
-            'patients.view',
+            'patients.view', 'plans.view', 'quotes.view',
             'clinical.view', 'clinical.edit',
             'odontogram.edit',
             'appointments.view_own', 'appointments.view_all', 'appointments.manage',

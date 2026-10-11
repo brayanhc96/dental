@@ -26,6 +26,7 @@ new #[Layout('layouts.app')] class extends Component
     public const TABS = [
         'resumen' => 'Resumen',
         'datos' => 'Datos',
+        'plan' => 'Plan y presupuesto',
         'administracion' => 'Administración',
         'galeria' => 'Galería',
         'timeline' => 'Timeline',
@@ -262,6 +263,17 @@ new #[Layout('layouts.app')] class extends Component
                 <div class="mt-5">
                     <a href="{{ route('patients.edit', $patient) }}" wire:navigate class="btn-outline">Editar datos</a>
                 </div>
+            @endcan
+        </div>
+    @endif
+
+    {{-- Plan y presupuesto (Oleada 3b): panel propio; el odontograma no participa. --}}
+    @if ($tab === 'plan')
+        <div role="tabpanel" id="panel-plan" aria-labelledby="tab-plan" tabindex="0">
+            @can('plans.view')
+                <livewire:patients.plan-panel :patient-id="$patient->id" :key="'plan-'.$patient->id" />
+            @else
+                <p class="card p-5 text-sm text-mute">No tienes permiso para ver planes ni presupuestos.</p>
             @endcan
         </div>
     @endif

@@ -355,3 +355,26 @@
   - Navegador en `127.0.0.1:8032`, admin con BD de desarrollo: Resumen, Datos y Administración en escritorio (1440 aprox.); en móvil (390), barra inferior de 5 accesos, franja con tema y pestaña Administración con paginación. La captura de móvil no quedó bien encuadrada, así que no confirmo visualmente el scroll de pestañas a 390.
   - No se probó navegador como recepción. La cobertura de permisos está en `PatientHubTest`.
 - **Pendientes / no hecho**: chips de antecedentes/alergias en el formulario; selector de ubigeo (falta catálogo); `Agendar` lleva a la agenda sin preseleccionar paciente (la agenda no lee query); timeline real; subida de archivos a la galería; contraste y foco revisados por código, no con herramienta de accesibilidad.
+
+## 2026-10-11 00:20 (America/Lima) - Oleada 3: plan de tratamiento y presupuesto en feat/integration
+
+- Sin tocar odontograma ni sugerencias desde hallazgos (ODO / Prompt 6E). Ítems manuales desde catálogo; pieza o zona en texto libre (`tooth_fdi`).
+- **3a backend** (migraciones nuevas; ninguna migración antigua editada)
+  - `2026_10_12_100000_create_treatment_plan_tables`: `treatment_plans` (status draft/pending/active/completed/closed, closure_reason) y `treatment_plan_items` (status pending/accepted/done, quantity, unit_price y discount en DECIMAL(12,2)).
+  - `2026_10_12_100001_extend_quotes_for_budgets`: amplía `quotes` (plan_id, sent_at, expires_at, decision_reason) y crea `quote_items`. El stub de F1-12 y `payment_allocations` no cambian.
+  - `2026_10_12_100002_add_plan_item_foreign_key`: FK `appointment_plan_items.treatment_plan_item_id`, la que F1-07 dejó pendiente. La tabla estaba vacía; si hubiera huérfanos, la migración fallaría.
+  - Estados de presupuesto: los valores del stub se conservan (draft, accepted, cancelled) y se añaden sent, rejected, expired. `QuoteStatus::label()` en español.
+  - Servicios: `TreatmentPlanService` (crear, añadir/quitar ítem, confirmar, marcar ítem, cerrar) y `QuoteService` (crear desde plan, sincronizar borrador, enviar, aceptar, rechazar, cancelar, caducar). Transiciones con `lockForUpdate`. Importes con `Money` (cantidad × precio, descuento, redondeo HALF_UP a 2 decimales). Precio desde `PriceResolver`; sin precio en lista Normal el servicio se rechaza.
+  - Caducidad a 30 días desde el envío. Al caducar, el plan vuelve a borrador y puede generar nueva versión. Versiones: mismo número, `version + 1`.
+  - Auditoría con `AuditLogger`: plan.created, plan.item_added/removed, plan.confirmed, plan.activated, plan.completed, plan.closed, plan.returned_to_draft, quote.sent/accepted/rejected/cancelled/expired, plan.item_status.
+  - Permisos: se añadieron `plans.view`, `quotes.view` y `quotes.send` (la BD ya tenía `plans.manage`, `quotes.manage` y `quotes.accept`). Admin: todos. Odontólogo: ver, gestionar planes y presupuestos, enviar, aceptar. Recepción: ver, enviar y aceptar presupuestos (no gestiona planes). Asistente: solo ver. `RolesAndPermissionsTest` pasa de 36 a 39 permisos.
+  - Policies nuevas: `TreatmentPlanPolicy`, `QuotePolicy`.
+- **3b UI**: pestaña «Plan y presupuesto» en la ficha. Componente `livewire/patients/plan-panel` con planes, ítems, confirmación con resumen, presupuestos con Enviar / Aceptar / Rechazar / Cancelar y cierre de plan. Errores de negocio en `form`. Verificado en navegador a 1440 (estructura y render); 390 sin captura.
+- **3c finanzas**: el cobro ya imputa solo a presupuestos aceptados (`PaymentService`). Los presupuestos que nacen de un plan aparecen en `suggestAllocations` sin cambios. El saldo sigue en Resumen (`PatientBalance`).
+- **Tests**: `TreatmentBudgetFlowTest` (12) cubre flujo feliz, edición bloqueada tras envío, rechazo con nueva versión, caducidad, cancelación con motivo, cálculo de montos y descuento, permisos por rol, aislamiento por clínica y el flujo plan → presupuesto → abono. `PlanPanelTest` (4).
+- **Bugs corregidos**
+  - `PaymentServiceTest` y el flujo de cobro usaban `now()` en UTC; a partir de ~19:00 Lima la fecha caía en mañana y fallaba «fecha futura». Ahora usan `ClinicClock::today()`.
+  - Un plan creado con `create()` perdía `clinic_id` por estar en `$guarded`; en tests se usa `forceFill`.
+  - La caducidad se revertía al lanzar excepción dentro de la transacción; ahora se devuelve el presupuesto con estado Caducado.
+- **Verificación**: `pint` limpio. `php artisan test`: **225 passed** (antes 209). `phpstan analyse --memory-limit=1G`: exit 0. `npm run build`: OK.
+- **Pendientes / riesgos**: PDF del presupuesto (F1-18); ítems de plan sin tratamiento de catálogo (solo catálogo); el plan no se completa por cobro total, solo por ítems hechos; el cierre del plan cancela presupuestos abiertos sin confirmación extra; la lista de servicios del panel no muestra precio; no se probó la vista a 390 px ni como recepción en navegador.
