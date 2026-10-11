@@ -431,3 +431,27 @@
 - Archivos clave: migración `2026_10_12_200000_create_waiting_room_tables.php`, `WaitingRoomService`, `ValidateDisplayScreenToken`, vistas `waiting-room/panel`, `display/screen`, `settings/display-screens/*`, `docs/modulos/pantalla-sala-espera.md`.
 - Tests: `WaitingRoomSchemaTest`, `WaitingRoomPanelTest`, `DisplayScreenPageTest`, `TvDisplayNameTest` (+ ajuste conteo permisos 41).
 - Pendiente humano: MP3 timbre en `public/sounds/queue-bell.mp3`; probar TV 1920×1080 en navegador; `php artisan db:seed --class=WaitingRoomDemoSeeder` en local.
+
+## 2026-10-12 (America/Lima) — TV sala de espera: rediseño layout Stella (1920×1080)
+
+- Rama: `feat/integration` (cambios sin commit dedicado aún; mezclados con oleada odontograma/pacientes).
+- Qué hice: vista `/tv/{code}` sin scroll — cabecera logo + «CONSULTORIO» / nombre pantalla | reloj + fecha + pantalla completa; cuerpo **65% multimedia 16:9** (video MP4 mute loop, carrusel, YouTube, embed/TV, imagen; placeholder logo si vacío) + **35% último llamado + historial 5**; bajo multimedia **consultorios y pacientes** con chips En atención / En espera / Citado y conteos; pie `footer_text` o `www.consultorio.test`. Poll Livewire 5 s; overlay llamado 8 s, duck volumen video, ding (`queue-bell.mp3` o tono Web Audio si falta MP3), voz opcional. Admin renombrado **Sala de espera (TV)**; tipo `embed` en `DisplayMediaKind`. Multimedia en TV con `withoutGlobalScope('clinic')` + `clinic_id`. Privacidad: `TvDisplayName` abrevia apellidos (sin apellido completo ni DNI).
+- Archivos: `display/screen.blade.php`, `DisplayMediaItem`, `WaitingRoomService::statusCountsForScreen`, `settings/display-screens/*`, `DisplayMediaConfigTest.php`, ajustes `DisplayScreenPageTest` / `TvDisplayNameTest`.
+- Tests: `php artisan test tests/Feature/WaitingRoom/` → 10 passed; `DisplayMediaConfigTest` (YouTube + embed en form admin).
+- No toqué odontograma en este bloque de rediseño (solo archivos TV/admin multimedia).
+- Pendiente humano: verificar en navegador 1920×1080 con demo `sala-principal?token=demo-tv-token-seed-only-local`; opcional subir `public/sounds/queue-bell.mp3`; commit aislado del rediseño TV si se desea separar de `feat/integration`.
+
+## 2026-10-10 23:55 (America/Lima) — Cierre documental F1-11 odontograma (pendiente QA :8000)
+
+- Rama: `feat/integration` (commits odontograma `70f321a`…`a5dccea`; sin push ni merge a `main` hasta prueba humana en `:8000`).
+- Kanban: F1-11 → **revisión**; nueva fila **F1-11-LEGEND** (leyenda bajo mini-lienzos historial) **pendiente**, tarea aparte.
+- Fix mínimo suite: `ClinicalNotePolicy::create` permite al **asistente** redactar notas sin `clinical.edit` (alineado con `ClinicalNoteAuthorizationTest` y `RolesAndPermissionsTest`).
+- Verificación: `vendor/bin/pint` OK; `php artisan test` **255 passed** (958 assertions; reintento tras error MySQL 1412 por DDL concurrente en 1.er run); `npm run build` OK.
+- **Fuera de este commit:** WIP TV rediseño Stella, hub paciente/alertas, cambios en `appointments/index`, etc. (working tree sucio).
+- Siguiente humano: odontograma + flujo plan en `:8000`; luego leyenda F1-11-LEGEND; F1-20 completo (`performed_procedures`, UI atención).
+
+## 2026-10-12 (America/Lima) — Login local: users vacío tras migrate
+
+- Qué hice: causa — `migrate` inserta clínica 1 pero no usuarios; `RolesAndPermissionsSeeder` fallaba al crear admin porque `clinic_id` no es `fillable` (insert sin `clinic_id`). `EnsureDemoAdmin` + listener `MigrationsEnded` en `local` si `users` vacío; comando `clinic:ensure-demo-admin`; `composer setup` lo invoca; doc `docs/operaciones/BASE-DATOS-LOCAL.md`; test `EnsureDemoAdminTest`.
+- Recuperación: `php artisan clinic:ensure-demo-admin` → `admin@consultorio.test` / `password`.
+- Tests: `php artisan test --filter=EnsureDemoAdmin` OK; pint OK.

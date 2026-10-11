@@ -26,20 +26,20 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 | Campo | Valor |
 |-------|--------|
-| **Actualizado** | 2026-10-12 (America/Lima) — módulo **pantalla TV** (`F1-TV-01`): `/sala-espera`, `/tv/{code}?token=`, admin pantallas; ver `docs/modulos/pantalla-sala-espera.md` |
-| **Oleada 0 (2026-10-10, worker)** | rama `feat/integration` desde `329ade9`: backup verificado en local (F1-SEC-03 en revisión), nav `cash.session`, README seeders. **GATE-0 BLOQUEADO** por PHPStan (11 errores fuera del carril; ver `docs/ia/CURSOR.md`). ODO congelado hasta GATE-O |
-| **Rama de trabajo** | `feat/cursor-seguridad` (Oleada 0 en `feat/integration`) |
-| **Último commit** | `7293b62` (docs); bloque seguridad 10 commits hasta `f8ed1f2`; odontograma previo `e0a8430` |
-| **Kanban en curso** | F1-11 rediseño odontograma (partes b–f pendientes; esperar «sigue») |
-| **Kanban en revisión** | F1-01…F1-13 + parche seguridad |
-| **Working tree** | fuera de seguridad: `.cursor/rules/*`, `AGENTS.md`, WIP presupuesto odontograma (sin commit) |
+| **Actualizado** | 2026-10-10 23:55 (America/Lima) — cierre doc **F1-11** odontograma en `feat/integration`; **sin push** hasta QA en `:8000` |
+| **Oleada 0 (2026-10-10, worker)** | rama `feat/integration`: backup F1-SEC-03 en revisión; PHPStan gate0 resuelto en `4284b61`. Odontograma entregado en integration (ver commits `70f321a`…`a5dccea`); leyenda historial → **F1-11-LEGEND** pendiente |
+| **Rama de trabajo** | `feat/integration` |
+| **Último commit** | Tras cierre doc: ver `git log -1`; código odontograma hasta `a5dccea`; TV base `6930b4a` |
+| **Kanban en curso** | — (F1-11 en revisión humana `:8000`) |
+| **Kanban en revisión** | F1-01…F1-13, F1-11 odontograma, F1-16…F1-19, F1-TV-01 (rama TV paralela / WIP Stella sin commit) |
+| **Working tree** | WIP sin commit: rediseño TV Stella, hub paciente/alertas, agenda (ver `git status`) |
 
 ### Ya hecho (no rehacer)
 
 - Laravel 12 + Breeze Livewire, login español, tokens UI, rail 60px, `/_componentes` (local)
 - PHPStan 6, páginas error 403–500, CI en `.github/workflows/ci.yml` (sin push a remoto)
 - `spatie/laravel-permission`: 4 roles, 36 permisos, `RolesAndPermissionsSeeder`, `Gate::before` admin
-- Admin demo: `admin@consultorio.test` / `password`
+- Admin demo: `admin@consultorio.test` / `password` — si no entra, ver [`docs/operaciones/BASE-DATOS-LOCAL.md`](../operaciones/BASE-DATOS-LOCAL.md) (`users` vacío tras `migrate` sin seed; `php artisan clinic:ensure-demo-admin`)
 - Columnas de `users` (perfil, PIN nullable, soft delete) y `audit_logs` con listeners `auth.login` / `auth.login_failed` / `auth.logout`. Sin `can_view_clinical` ni `clinic_id`. Hora en UTC.
 - M1 usable: Equipo, auditoría (hora Lima), throttle 5/10 min, cambio obligatorio de contraseña, PIN solo en `trusted_devices`. 2FA no se hizo (el prompt lo deja opcional).
 - F1-02: `clinics` (id 1) y `clinic_id` en usuarios, auditoría y PCs habilitadas. Scope por clínica del usuario logueado. Sin sedes.
