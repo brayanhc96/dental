@@ -18,6 +18,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
@@ -55,6 +56,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 500 => 'Ocurrió un error inesperado. Inténtalo nuevamente.',
                 default => __(Response::$statusTexts[$status] ?? 'Error'),
             };
+
+            if ($status === 429) {
+                return response()->json(['code' => 'too_many_requests', 'message' => $message], 429, $e instanceof HttpExceptionInterface ? $e->getHeaders() : []);
+            }
 
             return response()->json(['message' => $message], $status, $e instanceof HttpExceptionInterface ? $e->getHeaders() : []);
         });
