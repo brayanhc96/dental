@@ -466,3 +466,10 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - **Huérfano**: resources/views/dashboard.blade.php no se elimina (sin autorización).
 - **Tests**: tests/Feature/Notif/MessageTemplatesTest.php (renderer, defaults, permisos, guardado con variables válidas e inválidas, aislamiento por clínica, plantilla desactivada, texto de plantilla en seguimiento, badge). Ajuste de RecallsTest: logContact recibe la clave de plantilla.
 - **Suite**: 339 passed (antes 330). PHPStan OK. Build OK. Odontograma y OdontogramBudgetPreview sin tocar.
+
+## 2026-10-11 (Lima) — Routing de modelo + Oleada 10 portal M12B (Composer 2.5)
+
+- **Humano:** oleadas réplica (9–10) deben usar **Composer 2.5**, no Haiku/Kaiku. Única referencia Haiku en repo: fila F1-18 en `TAREAS.md` (histórico Oleada 3a) — aclarada en kanban.
+- **Oleada 10 (M12B MVP):** guard `patient`, `PatientPortal`, migración `patient_login_challenges`, rutas `/portal` (identificar + OTP asistido WhatsApp), inicio con citas/presupuestos enviados/pagos/contacto; bandeja `/configuracion/portal-codigos` (`portal_codes.deliver` solo admin). Middleware `EnsureStaffWebGuard` (paciente no entra al panel). Sin odontograma ni datos clínicos.
+- **Pendiente M12B completo (spec):** email/magic link, agendar/reprogramar desde portal, comprobantes PDF, `patient_update_requests`, config portal en M2, rate limits documento, HMAC código según spec, F1-SEC-07.
+- **Gate 10:** pint OK; `php artisan test` una corrida **349 passed** (10 `Portal/PortalTest`); PHPStan exit 0; `npm run build` OK.

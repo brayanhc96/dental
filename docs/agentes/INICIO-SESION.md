@@ -26,7 +26,8 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 | Campo | Valor |
 |-------|--------|
-| **Actualizado** | 2026-10-10 ~16:20 (America/Lima) — hardening seguridad en `feat/cursor-seguridad` (`49cad4f`…`7293b62`); tests 165 OK; sin merge a `main` |
+| **Actualizado** | 2026-10-11 (America/Lima) — Oleada 10 portal M12B en `feat/integration` (Composer 2.5; no Haiku en oleadas réplica). Ver commit en bitácora `docs/ia/CURSOR.md`. |
+| **Modelo réplica (oleadas 9–10)** | **Composer 2.5** (pedido humano 2026-10-11). La fila F1-18 citaba «Haiku» por error de routing; corregido en kanban. |
 | **Oleada 0 (2026-10-10, worker)** | rama `feat/integration` desde `329ade9`: backup verificado en local (F1-SEC-03 en revisión), nav `cash.session`, README seeders. **GATE-0 BLOQUEADO** por PHPStan (11 errores fuera del carril; ver `docs/ia/CURSOR.md`). ODO congelado hasta GATE-O |
 | **Rama de trabajo** | `feat/cursor-seguridad` (Oleada 0 en `feat/integration`) |
 | **Último commit** | `7293b62` (docs); bloque seguridad 10 commits hasta `f8ed1f2`; odontograma previo `e0a8430` |

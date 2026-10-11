@@ -2,6 +2,9 @@
 
 use App\Exceptions\DomainRuleException;
 use App\Http\Middleware\EnsurePasswordChanged;
+use App\Http\Middleware\EnsureStaffWebGuard;
+use App\Http\Middleware\PortalAccess;
+use App\Http\Middleware\PortalSession;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\ValidateDisplayScreenToken;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -25,11 +28,14 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
             SecurityHeaders::class,
+            EnsureStaffWebGuard::class,
             EnsurePasswordChanged::class,
         ]);
 
         $middleware->alias([
             'display.token' => ValidateDisplayScreenToken::class,
+            'portal' => PortalAccess::class,
+            'portal.auth' => PortalSession::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

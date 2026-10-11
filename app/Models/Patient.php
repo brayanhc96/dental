@@ -8,6 +8,8 @@ use App\Enums\Sex;
 use App\Models\Concerns\BelongsToClinic;
 use App\Support\ClinicClock;
 use Database\Factories\PatientFactory;
+use Illuminate\Auth\Authenticatable;
+use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,11 +24,12 @@ use Illuminate\Support\Carbon;
  * @property Sex|null $sex
  * @property PatientStatus $status
  * @property Carbon|null $birth_date
+ * @property Carbon|null $portal_locked_until
  */
-class Patient extends Model
+class Patient extends Model implements AuthenticatableContract
 {
     /** @use HasFactory<PatientFactory> */
-    use BelongsToClinic, HasFactory, SoftDeletes;
+    use Authenticatable, BelongsToClinic, HasFactory, SoftDeletes;
 
     protected $guarded = ['id', 'clinic_id'];
 
