@@ -77,6 +77,15 @@ new #[Layout('layouts.app')] class extends Component
         ];
 
         if ($this->tab === 'resumen') {
+            // PASO C: cita en atención más reciente (solo quien tiene historia clínica).
+            $data['inChair'] = $canClinical
+                ? Appointment::query()
+                    ->visibleTo($user)
+                    ->where('patient_id', $this->patient->id)
+                    ->where('status', AppointmentStatus::InChair->value)
+                    ->orderByDesc('starts_at')
+                    ->first()
+                : null;
             // Con clinical.view: alertas completas. Solo clinical.alerts.view: banner de riesgo sin detalle clínico.
             $data['alerts'] = $canClinical
                 ? $this->patient->medicalAlerts($user)
@@ -248,6 +257,12 @@ new #[Layout('layouts.app')] class extends Component
             <section class="card p-5" aria-labelledby="clinical-title">
                 <h2 id="clinical-title" class="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Clínico</h2>
                 @if ($canClinical)
+                    @if ($inChair)
+                        <p class="mb-3 text-sm text-ink-2">Cita en atención: {{ \App\Support\ClinicClock::toLocal($inChair->starts_at)->format('d/m H:i') }}</p>
+                        <a href="{{ route('appointments.attend', $inChair) }}" wire:navigate class="btn-primary mb-3">Registrar atención</a>
+                    @else
+                        <p class="mb-3 text-sm text-mute">No hay cita en atención en este momento.</p>
+                    @endif
                     <div class="flex flex-wrap gap-2">
                         <a href="{{ route('patients.clinical', $patient) }}" wire:navigate class="btn-outline">Historia clínica</a>
                         <a href="{{ route('patients.odontogram', $patient) }}" wire:navigate class="btn-outline">Odontograma</a>

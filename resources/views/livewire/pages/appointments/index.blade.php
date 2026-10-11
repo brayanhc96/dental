@@ -674,6 +674,13 @@ new #[Layout('layouts.app')] class extends Component
                     </div>
                 @endif
 
+                {{-- PASO C: registrar atención solo con cita en atención y permiso clínico (odontólogo/admin). --}}
+                @if ($this->appointment && $this->appointment->status === \App\Enums\AppointmentStatus::InChair && auth()->user()?->can('clinical.view'))
+                    <div class="mt-4">
+                        <a href="{{ route('appointments.attend', $this->appointment) }}" wire:navigate class="btn-primary w-full justify-center">Registrar atención</a>
+                    </div>
+                @endif
+
                 @unless ($this->editable)
                     <p class="mt-4 text-sm text-mute">Solo lectura.</p>
                 @endunless
