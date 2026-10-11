@@ -20,8 +20,8 @@ class RolesAndPermissionsSeeder extends Seeder
         'appointments.view_own', 'appointments.view_all', 'appointments.manage', 'online_bookings.decide',
         'payments.create', 'payments.void', 'cash.open_close',
         'sales_documents.issue', 'sales_documents.credit_note',
-        'recalls.manage', 'messages.send_link',
-        'reports.view_own', 'reports.view_all',
+        'recalls.view', 'recalls.manage', 'messages.send_link',
+        'reports.view', 'reports.view_own', 'reports.view_all', 'payments.view',
         'settings.manage', 'tax_settings.manage', 'integrations.manage', 'services.manage',
         'portal.manage', 'patient_update_requests.review', 'portal_codes.deliver',
         'users.manage', 'audit.view',
@@ -52,7 +52,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'payments.create', 'cash.open_close',
             'plans.view', 'quotes.view', 'quotes.send', 'quotes.accept',
             'sales_documents.issue',
-            'recalls.manage', 'messages.send_link',
+            'recalls.view', 'recalls.manage', 'messages.send_link',
         ]);
         $this->role(UserRole::Assistant, [
             'patients.view', 'plans.view', 'quotes.view',

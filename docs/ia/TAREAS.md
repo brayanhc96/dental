@@ -46,3 +46,4 @@
 - [2026-10-10 23:00 Cursor] PASO C (acceso a Registrar atención desde agenda y ficha) y Oleada 5: F1-14/F1-15 PDF verificado con descargas 200/403; M03 inicio con tarjetas reales. Suite 286 OK, PHPStan OK, build OK. Odontograma sin tocar.
 - [2026-10-10 23:50 Cursor] Oleada 6 (feat/integration): 6A API pública de reserva, 6B página /reservar, 6C bandeja de solicitudes. Suite 308 OK, PHPStan OK, build OK. Turnstile y CORS sin claves reales; odontograma sin tocar.
 - [2026-10-10 Cursor] Oleada 7 (feat/integration): F1-MED galería clínica (subida/descarga privada con permisos) y MED-T línea de tiempo del paciente (solo metadatos). Suite 318 OK, PHPStan OK, build OK. Odontograma sin tocar.
+- [2026-10-14 Cursor] Oleada 8 (feat/integration): F1-CRM seguimiento (0/20/65 dias desde ultima visita, WhatsApp wa.me con contact_logs) y F1-REP reportes (ingresos, citas, presupuestos, CSV). Permisos recalls.view/reports.view/payments.view. Odontograma sin tocar.

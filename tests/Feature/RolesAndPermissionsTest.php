@@ -13,7 +13,7 @@ beforeEach(function () {
 test('siembra cuatro roles y el catálogo de permisos', function () {
     expect(Role::query()->pluck('name')->sort()->values()->all())
         ->toBe(['admin', 'assistant', 'dentist', 'receptionist'])
-        ->and(Permission::query()->count())->toBe(42); // + display_screens.manage (pantalla TV) + odontogram.view (asistente solo lectura)
+        ->and(Permission::query()->count())->toBe(45); // + recalls.view, reports.view, payments.view (F1-CRM/REP 2026-10-14) + display_screens.manage (pantalla TV) + odontogram.view (asistente solo lectura)
 });
 
 test('el odontólogo ve su agenda y puede anular hallazgos del odontograma', function () {

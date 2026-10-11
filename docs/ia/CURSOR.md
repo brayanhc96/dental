@@ -451,3 +451,10 @@
 - **Gate 7**: pint OK; php artisan test una corrida completa: **318 passed** (antes 308); PHPStan --memory-limit=1G OK; 
 pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - **Pendiente / riesgos**: la galería no tiene vista previa de imagen (solo nombre y descarga); no hay borrado de archivos (no pedido); los archivos no tienen cifrado en reposo adicional; revisión visual a 390 y 1440 px no hecha.
+## 2026-10-14 (Lima) - Oleada 8 en feat/integration: CRM seguimiento y reportes básicos (F1-CRM, F1-REP)
+
+- **Seguimiento** (/seguimiento, ruta recalls.index, permiso recalls.view; registrar contacto con recalls.manage): pestañas Por contactar, Reactivar (6+ meses), Presupuestos no aceptados y Post-atención (stub). Avisos 0/20/65 días desde el vencimiento de last_visit_on + meses del consultorio (RecallSequence). Clic en WhatsApp (WhatsAppLink, wa.me) registra contact_logs (migración 2026_10_14_100000). Métricas del mes: contactados y agendaron.
+- **Reportes** (/reportes, reports.index, permiso reports.view): ingresos (payments.view), citas por estado, presupuestos enviados/aceptados, rango de fechas Lima, CSV reports.export. Clase App\Reports\MonthlySummary.
+- **Permisos**: catálogo 42 → 45 (recalls.view, reports.view, payments.view); RolesAndPermissionsTest actualizado al nuevo conteo.
+- **Tests**: tests/Feature/Crm/RecallsTest.php (secuencia, WhatsApp, permisos, clinic_id) y ReportsTest.php (permisos, ingresos, CSV, rango invertido).
+- **Supuestos**: sin proximo_control ni tabla recalls (ver DECISIONES 2026-10-14). Odontograma y OdontogramBudgetPreview sin tocar.

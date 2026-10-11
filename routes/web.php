@@ -64,4 +64,5 @@ if (app()->isLocal()) {
 }
 
 require __DIR__.'/modules/pdf.php';
+require __DIR__.'/modules/crm.php';
 require __DIR__.'/auth.php';

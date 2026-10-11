@@ -1,0 +1,17 @@
+<?php
+
+use App\Http\Controllers\ReportExportController;
+use Illuminate\Support\Facades\Route;
+use Livewire\Volt\Volt;
+
+Volt::route('seguimiento', 'pages.recalls.index')
+    ->middleware(['auth', 'can:recalls.view'])
+    ->name('recalls.index');
+
+Volt::route('reportes', 'pages.reports.index')
+    ->middleware(['auth', 'can:reports.view'])
+    ->name('reports.index');
+
+Route::get('reportes/exportar', [ReportExportController::class, 'csv'])
+    ->middleware(['auth', 'can:reports.view'])
+    ->name('reports.export');

@@ -26,11 +26,11 @@ new class extends Component
             ['appointments.index', 'Agenda', 'ph-calendar-dots', true, ['appointments.view_own', 'appointments.view_all']],
             ['waiting-room.panel', 'Sala de espera', 'ph-bell', false, ['appointments.manage']],
             ['patients.index', 'Pacientes', 'ph-users', true, ['patients.view']],
-            ['recalls.index', 'Seguimiento', 'ph-chat-circle-dots', false, ['recalls.manage']],
+            ['recalls.index', 'Seguimiento', 'ph-chat-circle-dots', true, ['recalls.view']],
             ['appointments.requests', 'Solicitudes', 'ph-tray', false, ['appointments.view_own', 'appointments.view_all']],
             ['cash.session', 'Caja', 'ph-cash-register', true, ['cash.open_close']],
             ['sales-documents.index', 'Comprobantes', 'ph-receipt', false, ['sales_documents.issue']],
-            ['reports.index', 'Reportes', 'ph-chart-bar', false, ['reports.view_own', 'reports.view_all']],
+            ['reports.index', 'Reportes', 'ph-chart-bar', true, ['reports.view']],
             ['settings.index', 'Configuración', 'ph-gear-six', true, ['users.manage', 'audit.view', 'services.manage', 'settings.manage', 'display_screens.manage']],
         ];
 
