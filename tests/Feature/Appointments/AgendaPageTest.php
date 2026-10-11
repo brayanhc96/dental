@@ -180,11 +180,11 @@ test('la alerta médica solo llega a quien tiene clinical.view', function () {
         ->call('agendaFeed', ...agendaWeek())
         ->assertReturned(fn (array $feed) => $feed['events'][0]['extendedProps']['alert'] === true);
 
-    // Recepción: ve la agenda pero no la clínica.
+    // Recepción: ve el banner de riesgo (clinical.alerts.view), no el detalle clínico.
     $this->actingAs(agendaUser(UserRole::Receptionist));
     Volt::test('pages.appointments.index')
         ->call('agendaFeed', ...agendaWeek())
-        ->assertReturned(fn (array $feed) => $feed['events'][0]['extendedProps']['alert'] === false);
+        ->assertReturned(fn (array $feed) => $feed['events'][0]['extendedProps']['alert'] === true);
 });
 
 test('el feed trae feriados como fondo y el horario del profesional al filtrarlo', function () {

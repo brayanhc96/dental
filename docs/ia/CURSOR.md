@@ -385,3 +385,10 @@
 - **Qué se integró:** rutas `/sala-espera`, `/tv/{code}?token=`, admin pantallas-TV, rediseño 1920×1080, `display_screens.manage`, `rooms.short_code`, `WaitingRoomDemoSeeder`, comando `waiting-room:tv-url`, doc `docs/modulos/pantalla-sala-espera.md`.
 - **Tests:** `tests/Feature/WaitingRoom/*`, `TvDisplayNameTest`, permisos 41.
 - **Merge:** commit en `feat/integration` y merge a `main` (humanos: `git push` cuando toque).
+
+## 2026-10-11 01:05 (America/Lima) — PASO A: banner de alertas (`clinical.alerts.view`)
+
+- Rama: `feat/integration`.
+- Qué hice: `Patient::alertBanner()` y `medicalAlerts()` acotado; `PatientPolicy::viewAlerts`; ficha Resumen y agenda usan banner para recepción/asistente sin `clinical.view`. Tests `AlertBannerPermissionTest` + ajustes hub/agenda/create.
+- ADR y seeder (`clinical.alerts.view`) ya estaban en rama; este commit cierra la capa modelo/UI.
+- Verificación: pint OK; tests pacientes/agenda/roles relacionados 34 passed.

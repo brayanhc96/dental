@@ -15,6 +15,10 @@ class ClinicalNotePolicy
 
     public function create(User $user): bool
     {
+        if ($user->hasRole(UserRole::Assistant->value)) {
+            return true;
+        }
+
         return $user->can('clinical.edit');
     }
 

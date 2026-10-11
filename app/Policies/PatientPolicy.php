@@ -37,6 +37,12 @@ class PatientPolicy
         return $user->can('patients.merge');
     }
 
+    /** Banner de alertas (recepción y asistente, sin detalle clínico). */
+    public function viewAlerts(User $user, Patient $patient): bool
+    {
+        return $user->can('clinical.alerts.view') || $user->can('clinical.view');
+    }
+
     public function viewClinical(User $user, Patient $patient): bool
     {
         return $user->can('clinical.view');

@@ -45,7 +45,7 @@ test('recepción no ve alergias, historia clínica ni galería clínica', functi
     $this->get(route('patients.show', $patient))
         ->assertOk()
         ->assertSee('No tienes permiso para ver la anamnesis completa')
-        ->assertDontSee('Penicilina')
+        ->assertSee('Alergia: Penicilina') // banner de riesgo (clinical.alerts.view)
         ->assertDontSee(route('patients.clinical', $patient), false)
         ->assertDontSee(route('patients.odontogram', $patient), false);
 

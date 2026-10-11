@@ -77,7 +77,10 @@ new #[Layout('layouts.app')] class extends Component
         ];
 
         if ($this->tab === 'resumen') {
-            $data['alerts'] = $canClinical ? $this->patient->medicalAlerts($user) : [];
+            // Con clinical.view: alertas completas. Solo clinical.alerts.view: banner de riesgo sin detalle clínico.
+            $data['alerts'] = $canClinical
+                ? $this->patient->medicalAlerts($user)
+                : ($user?->can('clinical.alerts.view') ? $this->patient->alertBanner() : []);
             $data['nextAppointment'] = Appointment::query()
                 ->visibleTo($user)
                 ->where('patient_id', $this->patient->id)
@@ -157,8 +160,9 @@ new #[Layout('layouts.app')] class extends Component
             <section class="card p-5 nav:col-span-2" aria-labelledby="alerts-title">
                 <h2 id="alerts-title" class="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Alertas médicas</h2>
                 @if (! $canClinical)
-                    <p class="text-sm text-mute">No tienes permiso para ver la anamnesis completa ni las alertas clínicas. Pídele a administración el acceso a la historia clínica.</p>
-                @elseif ($alerts === [])
+                    <p class="mb-2 text-sm text-mute">No tienes permiso para ver la anamnesis completa. Este banner solo muestra riesgos: alergias, anticoagulantes, embarazo y tres enfermedades de riesgo.</p>
+                @endif
+                @if ($alerts === [])
                     <p class="text-sm text-ink-2">Sin alertas registradas.</p>
                 @else
                     <ul class="list-disc space-y-1 pl-5 text-sm text-ink" role="status">

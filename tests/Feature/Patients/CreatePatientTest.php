@@ -110,7 +110,9 @@ test('policy respeta permisos de pacientes y clinica', function () {
         ->and($receptionist->can('viewClinical', $patient))->toBeFalse()
         ->and($assistant->can('create', Patient::class))->toBeFalse()
         ->and($assistant->can('view', $patient))->toBeTrue()
-        ->and($assistant->can('viewClinical', $patient))->toBeTrue();
+        ->and($assistant->can('viewClinical', $patient))->toBeFalse() // Oleada 4 / PASO A: solo odontólogo y admin
+        ->and($assistant->can('viewAlerts', $patient))->toBeTrue()
+        ->and($receptionist->can('viewAlerts', $patient))->toBeTrue();
 });
 
 test('SequenceService no reutiliza numeros en la misma clinica', function () {
