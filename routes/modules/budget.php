@@ -3,5 +3,5 @@
 use Livewire\Volt\Volt;
 
 Volt::route('pacientes/{patient}/presupuesto', 'pages.patients.budget')
-    ->middleware(['auth', 'can:clinical.view'])
+    ->middleware(['auth']) // autorización en mount() con PatientPolicy::viewOdontogram
     ->name('patients.budget');

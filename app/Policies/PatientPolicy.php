@@ -43,6 +43,12 @@ class PatientPolicy
         return $user->can('clinical.alerts.view') || $user->can('clinical.view');
     }
 
+    /** Odontograma y presupuesto: lectura para asistente (odontogram.view); escritura lo controla OdontogramPolicy. */
+    public function viewOdontogram(User $user, Patient $patient): bool
+    {
+        return $user->can('clinical.view') || $user->can('odontogram.view');
+    }
+
     public function viewClinical(User $user, Patient $patient): bool
     {
         return $user->can('clinical.view');

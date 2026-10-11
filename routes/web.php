@@ -39,7 +39,7 @@ Volt::route('patients/{patient}/clinical', 'pages.patients.clinical')
     ->name('patients.clinical');
 
 Volt::route('pacientes/{patient}/odontograma', 'pages.patients.odontogram')
-    ->middleware(['auth', 'can:clinical.view'])
+    ->middleware(['auth']) // autorización en mount() con PatientPolicy::viewOdontogram
     ->name('patients.odontogram');
 
 require __DIR__.'/modules/cashier.php';

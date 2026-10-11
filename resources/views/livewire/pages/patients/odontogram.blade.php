@@ -77,7 +77,7 @@ new #[Layout('layouts.app')] class extends Component
 
     public function mount(Patient $patient): void
     {
-        $this->authorize('viewClinical', $patient);
+        $this->authorize('viewOdontogram', $patient);
         $this->patient = $patient;
         $this->refreshChart();
     }

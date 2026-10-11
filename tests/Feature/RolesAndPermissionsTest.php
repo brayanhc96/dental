@@ -13,7 +13,7 @@ beforeEach(function () {
 test('siembra cuatro roles y el catálogo de permisos', function () {
     expect(Role::query()->pluck('name')->sort()->values()->all())
         ->toBe(['admin', 'assistant', 'dentist', 'receptionist'])
-        ->and(Permission::query()->count())->toBe(41); // + display_screens.manage (pantalla TV)
+        ->and(Permission::query()->count())->toBe(42); // + display_screens.manage (pantalla TV) + odontogram.view (asistente solo lectura)
 });
 
 test('el odontólogo ve su agenda y puede anular hallazgos del odontograma', function () {
@@ -40,7 +40,8 @@ test('recepción cobra y no anula cobros ni ve la historia hasta que se le conce
 test('el asistente marca el odontograma y no ve montos', function () {
     $user = User::factory()->create()->assignRole(UserRole::Assistant->value);
 
-    expect($user->can('odontogram.edit'))->toBeTrue()
+    expect($user->can('odontogram.edit'))->toBeFalse() // retirado al asistente (solo lectura, 2026-10-10)
+        ->and($user->can('odontogram.view'))->toBeTrue()
         ->and($user->can('clinical.view'))->toBeFalse()
         ->and($user->can('clinical.edit'))->toBeFalse()
         ->and($user->can('clinical.alerts.view'))->toBeTrue()

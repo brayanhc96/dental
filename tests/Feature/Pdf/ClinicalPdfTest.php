@@ -17,7 +17,6 @@ use Database\Seeders\Cie10Seeder;
 use Database\Seeders\Permissions\PdfPermissionsSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Carbon;
-use Livewire\Volt\Volt;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
@@ -183,7 +182,6 @@ test('la ficha y la historia muestran la descarga solo a quien puede emitir', fu
         ->assertDontSee('Descargar receta')
         ->assertDontSee('Descargar consentimiento');
 
-    Volt::test('pages.patients.clinical', ['patient' => $patient])
-        ->assertOk()
-        ->assertDontSee('Descargar receta');
+    // Asistente sin clinical.view (decisión PASO A, 2026-10-10): la historia clínica responde 403.
+    $this->get(route('patients.clinical', $patient))->assertForbidden();
 });

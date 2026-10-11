@@ -392,3 +392,12 @@
 - Qué hice: `Patient::alertBanner()` y `medicalAlerts()` acotado; `PatientPolicy::viewAlerts`; ficha Resumen y agenda usan banner para recepción/asistente sin `clinical.view`. Tests `AlertBannerPermissionTest` + ajustes hub/agenda/create.
 - ADR y seeder (`clinical.alerts.view`) ya estaban en rama; este commit cierra la capa modelo/UI.
 - Verificación: pint OK; tests pacientes/agenda/roles relacionados 34 passed.
+
+
+## 2026-10-10 20:50 (America/Lima) - Separación de ramas y PASO A (seguridad)
+
+- **Hashes de feat/integration**: antes `7a24da4`; después `01407e1` (`git update-ref refs/heads/feat/integration 01407e1 7a24da4`, valor anterior verificado). Los commits que quedaron fuera de la rama son `70f321a`…`395a228` (odontograma, cartelería, auth demo) y `2fb7db0`, `7a24da4`. Nota: el brief citaba `395a228`; desde entonces se añadieron dos commits ajenos más (`2fb7db0`, `7a24da4`).
+- **Ramas de respaldo** (alcanzables, verificadas con `merge-base --is-ancestor`): `feat/waiting-room` → `7a24da4` (antes `6930b4a`); `feat/odontogram-y-auth` → `2fb7db0` (antes `395a228`); `feat/odontogram-tablet` → `801ef6e`. Bundle completo de respaldo: `C:\Users\BRAYAN\dentiflow-backups-test\pre-move-20261010\all-refs.bundle`.
+- **Archivos sin commitear de otros chats**: al revisar el árbol, los archivos de cartelería y odontograma ya estaban commiteados por sus chats en `2fb7db0` y `7a24da4`; no quedaron sin commitear. Queda un archivo ambiguo sin commitear: `resources/views/errors/403.blade.php` (muestra el mensaje de la excepción; dueño no identificado). Queda fuera de este commit.
+- **Riesgo de bitácora**: al volver a `01407e1`, las secciones de `docs/ia/CURSOR.md`, `docs/ia/TAREAS.md`, `docs/coordinacion/TAREAS.md` y `DECISIONES.md` escritas después de `01407e1` salen de `feat/integration`. Su contenido sigue en `feat/odontogram-y-auth` y `feat/waiting-room`.
+- **PASO A (contenido)**: `clinical.alerts.view` para recepción y asistente; `clinical.view` y `clinical.edit` quitados al asistente; `Patient::alertBanner()`; `PatientPolicy::viewAlerts`; banner en Resumen; agenda con banner; tests `AlertBannerPermissionTest`, `CreatePatientTest`, `AgendaPageTest`, `PatientHubTest` y `RolesAndPermissionsTest` (40 permisos). La entrada de PASO A anterior no quedó registrada en el archivo tras el cambio de rama; este registro la reemplaza.
