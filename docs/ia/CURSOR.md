@@ -411,3 +411,14 @@
 - **Commit B** `77eaf96` (`feat(security): asistente solo lectura odontograma`): permiso `odontogram.view` al asistente; se retira `odontogram.edit` (el servidor responde 403 vía `OdontogramPolicy`); `PatientPolicy::viewOdontogram` para la pantalla y el presupuesto (`clinical.view` o `odontogram.view`), con autorización en `mount()` (no en middleware, que fallaba con ID en vez de modelo). Tests: `AssistantReadOnlyOdontogramTest`, `RolesAndPermissionsTest` (42 permisos), `ClinicalPdfTest` (asistente → 403 en historia clínica).
 - **Gates**: `pint --test` passed; `php artisan test` una sola vez: **264 passed**; `phpstan analyse --memory-limit=1G`: exit 0; `npm run build` OK.
 - **Pendiente**: Oleada 4 (`/finanzas/cobros`, estado de cuenta en Administración, registrar atención con evolución cifrada) no iniciada en esta ronda.
+
+
+## 2026-10-10 22:40 (America/Lima) - Oleada 4 (PASO B) en feat/integration: finanzas y registrar atención
+
+- **Commits**: `74a011b` feat(finanzas): listado de cobros con filtros y estado de cuenta en administración; `a5f87a5` feat(atencion): registrar atención con evolución cifrada, plan hecho y CIE-10 (F1-20).
+- **/finanzas/cobros** (`pages/payments/index`, ruta `payments.index`, permiso `payments.view`): filtros desde/hasta (zona Lima, validación de rango con mensaje), método, estado, paciente (búsqueda de `Patient::search`) y paginación de 20. Total vigente del filtro calculado en SQL. Estados vacío y error. El recibo enlaza a `payments.receipt`. Aislamiento por `clinic_id` (test con cobro de otra clínica). Asistente: 403.
+- **Estado de cuenta** en la pestaña Administración de la ficha (solo con `payments.view`): saldo pendiente y a favor con `PatientBalance`, presupuestos aceptados (cargos) y cobros vigentes (abonos).
+- **Registrar atención** (`pages/appointments/attend`, ruta `appointments.attend`): solo con `clinical.view` (la recepción recibe 403). La evolución se guarda con `ClinicalNoteService::write` (texto cifrado). El CIE-10 es opcional y se guarda con `diagnose`. Los ítems de plan activos marcados como hechos quedan enlazados en `appointment_plan_items` y pasan a `done` con `TreatmentPlanService::setItemStatus`. La cita pasa a Completed (solo desde En atención). Todo va en una transacción: si algo falla, no queda nota a medias.
+- **No generado desde el odontograma**: el formulario solo usa los ítems del plan.
+- **Tests**: `PaymentsListTest` (5) y `AccountStatementAndAttendanceTest` (4). Suite completa: 273 passed (una sola corrida). `pint` limpio, PHPStan exit 0, `npm run build` OK.
+- **Pendiente**: el acceso a «Registrar atención» desde la agenda (modal al pasar a En atención) y desde la ficha (botón en la cita en curso) no está; hoy se entra por la URL `/citas/{id}/atencion`. Pendiente también la impresión de estado de cuenta y filtros de exportación.
