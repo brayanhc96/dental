@@ -44,3 +44,4 @@
 - [2026-10-11 01:05 Cursor] PASO A banner alertas (`clinical.alerts.view`): commit modelo/UI + AlertBannerPermissionTest en `feat/integration`.
 - [2026-10-10 22:40 Cursor] Oleada 4 (feat/integration): F1-FIN listado de cobros y estado de cuenta; F1-20 registrar atención (evolución cifrada, plan hecho, CIE-10). Suite 273 OK, PHPStan OK, build OK. Odontograma sin tocar.
 - [2026-10-10 23:00 Cursor] PASO C (acceso a Registrar atención desde agenda y ficha) y Oleada 5: F1-14/F1-15 PDF verificado con descargas 200/403; M03 inicio con tarjetas reales. Suite 286 OK, PHPStan OK, build OK. Odontograma sin tocar.
+- [2026-10-10 23:50 Cursor] Oleada 6 (feat/integration): 6A API pública de reserva, 6B página /reservar, 6C bandeja de solicitudes. Suite 308 OK, PHPStan OK, build OK. Turnstile y CORS sin claves reales; odontograma sin tocar.
