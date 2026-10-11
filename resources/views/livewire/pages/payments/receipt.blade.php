@@ -1,20 +1,24 @@
 <?php
 
 use App\Models\Payment;
+use App\Services\AuditLogger;
 use App\Support\ClinicClock;
 use App\Support\MoneyFormatter;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component
 {
+    #[Locked]
     public Payment $payment;
 
-    public function mount(Payment $payment): void
+    public function mount(Payment $payment, AuditLogger $audit): void
     {
         abort_unless(auth()->user()?->can('view', $payment), 403);
 
         $this->payment = $payment->load(['patient', 'receivedByUser', 'allocations.quote']);
+        $audit->log('payments.receipt_viewed', $payment);
     }
 }; ?>
 

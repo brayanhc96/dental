@@ -28,4 +28,16 @@
 - [2026-10-10 12:10 Cursor] F1-08 UI a revisión: `/agenda` con FullCalendar, filtros, diálogo crear/editar/estado/cancelar y arrastre validado por el servidor. 110 tests. Siguiente en kanban: F1-09 y F1-10 (Claude); revisión humana F1-01…F1-08.
 - [2026-10-10 12:55 Cursor] F1-09 y F1-10 backend commiteados, a revisión: notas clínicas, CIE-10 importable, odontograma inicial/evolución. 115 tests. Sin push. Siguiente: F1-11 UI.
 - [2026-10-10 13:45 Cursor] F1-11 UI a revisión: historia clínica + odontograma FDI MVP. 118 tests. Sin push. Siguiente: revisión humana F1-01…F1-11 o F1-12 caja (Claude).
-- [2026-10-10 15:40 Cursor] main: merge feat/cashier + feat/pdf + feat/budget. F1-12, 13, 14, 15, 18, 19 a revisión. 162 tests. Sin push.
+- [2026-10-10 14:10 Cursor] feat/cashier: F1-12+F1-13 caja/cobros backend+UI, 126 tests, a revisión. Sin commit.
+- [2026-10-10 14:58 Cursor] F1-11 UI odontograma SVG (fases 1 y 2) a revisión: commits `7955d56` y `1ceafef` en `feat/cashier`, selector de dentición, leyenda, 146 tests. Sin push.
+
+- [2026-10-10 16:00 Cursor] F1-11 rediseño odontograma parte (a) a revisión: e0a8430 en eat/cashier (cabecera, pestañas, layout 65/35, notas, resumen). Partes (b)–(f) pendientes, esperan 'sigue'. Pest 160 OK, pint OK.
+- [2026-10-10 16:30 Cursor] feat/cursor-odontograma: SVG ya en ruta real; pestaña Presupuesto borrador + autoguardado sigla/estado/caras; `_tmp-odo-verify.html` no encontrado en repo. Pest odontograma 35 OK. Espera «aprobado» humano → ver CURSOR.md.
+
+- [2026-10-10 17:00 Cursor] F1-11 rediseño odontograma parte (b) a revisión: e2abf65 en eat/cashier (selector por especialidad, recientes, pincel, atajos). Pest 176 OK. Partes (c)–(f) pendientes.
+- [2026-10-10 18:00 Cursor] F1-11 odontograma parte (c) a revision: commit 515a4ea en feat/cursor-odontograma (desde 642efe5). Sellantes en fisura, fusion como 2 piezas, fractura en linea simple, extraccion sin aspa MINSA, leyenda y pagina del catalogo. Pest 181 OK, pint OK, phpstan OK. Pendiente: giroversion (sentido), npm run build, reseed CatalogoMinsaSeeder. Partes (d)-(f) pendientes.
+- [2026-10-10 17:10 Cursor] Perfil: RTK v0.50 + hook Cursor global; Graphify AST en repo (graphify-out local, gitignored). Reglas rtk.mdc + stack liviano. Commit docs RTK/Graphify en feat/cursor-odontograma.
+- [2026-10-10 17:40 Cursor] Oleada 0 (feat/integration): F1-SEC-03 a revisión (backup + restore local OK, 0 diferencias de conteo). Nav cash.session. README seeders. GATE-0 BLOQUEADO por PHPStan (11 errores fuera de mi carril, ver entrada CURSOR). Tests 183 OK. Odontograma sin tocar.
+- [2026-10-10 19:30 Cursor] Oleada 1 (feat/integration): F1-16 nav por permisos + Caja/Cobros a revisión; F1-SET-01 servicios y F1-SET-02 horarios a revisión. Tests 200 OK, phpstan OK, build OK. Odontograma y API de citas sin tocar.
+- [2026-10-10 20:00 Cursor] Oleada 2 (feat/integration): F1-HUB-01 ficha con pestañas, F1-HUB-02 alta/edición con campos nuevos, F1-HUB-03 deuda (auditoría settings, tema móvil, causa del deadlock). Tests 209 OK, phpstan OK, build OK. Odontograma sin tocar.
+- [2026-10-11 00:20 Cursor] Oleada 3 (feat/integration): F1-18 backend plan y presupuesto a revisión; F1-19 UI pestaña Plan y presupuesto a revisión. Tests 225 OK, phpstan OK, build OK. Odontograma y PDF sin tocar.

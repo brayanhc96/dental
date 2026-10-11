@@ -12,24 +12,45 @@ new class extends Component
         $this->redirect('/', navigate: true);
     }
 
-    /** [ruta, etiqueta, ícono Phosphor, en barra móvil]. Las rutas que aún no existen se muestran como «Próximamente». */
+    /**
+     * Ítems de navegación. Cada uno: [ruta, etiqueta, ícono Phosphor, en barra móvil, permisos (cualquiera basta) | null].
+     * Las rutas que aún no existen se muestran como «Próximamente» (solo escritorio); los que el usuario no puede abrir se ocultan.
+     * Caja agrupa también Cobros (patients.payment, payments.*), que cuelgan de la caja.
+     */
     public function with(): array
     {
-        return ['items' => [
-            ['dashboard', 'Inicio', 'ph-house', true],
-            ['appointments.index', 'Agenda', 'ph-calendar-dots', true],
-            ['patients.index', 'Pacientes', 'ph-users', true],
-            ['recalls.index', 'Seguimiento', 'ph-chat-circle-dots', false],
-            ['cash.index', 'Caja', 'ph-cash-register', true],
-            ['sales-documents.index', 'Comprobantes', 'ph-receipt', false],
-            ['reports.index', 'Reportes', 'ph-chart-bar', false],
-            ['settings.index', 'Configuración', 'ph-gear-six', true],
-        ]];
+        $user = auth()->user();
+
+        $items = [
+            ['dashboard', 'Inicio', 'ph-house', true, null],
+            ['appointments.index', 'Agenda', 'ph-calendar-dots', true, ['appointments.view_own', 'appointments.view_all']],
+            ['waiting-room.panel', 'Sala de espera', 'ph-bell', false, ['appointments.manage']],
+            ['patients.index', 'Pacientes', 'ph-users', true, ['patients.view']],
+            ['recalls.index', 'Seguimiento', 'ph-chat-circle-dots', false, ['recalls.manage']],
+            ['cash.session', 'Caja', 'ph-cash-register', true, ['cash.open_close']],
+            ['sales-documents.index', 'Comprobantes', 'ph-receipt', false, ['sales_documents.issue']],
+            ['reports.index', 'Reportes', 'ph-chart-bar', false, ['reports.view_own', 'reports.view_all']],
+            ['settings.index', 'Configuración', 'ph-gear-six', true, ['users.manage', 'audit.view', 'services.manage', 'settings.manage', 'display_screens.manage']],
+        ];
+
+        return ['items' => array_values(array_filter($items, function (array $item) use ($user): bool {
+            [$route, , , , $permissions] = $item;
+
+            // Placeholder (ruta inexistente): visible como «próximamente» en escritorio.
+            if (! \Illuminate\Support\Facades\Route::has($route)) {
+                return true;
+            }
+
+            return $permissions === null || ($user !== null && $user->canAny($permissions));
+        }))];
     }
 }; ?>
 
 @php
     $active = fn (string $route) => request()->routeIs($route === 'dashboard' ? $route : Str::beforeLast($route, '.').'.*');
+    // Caja agrupa Cobros: la ruta de cobro y el recibo también marcan Caja como activa.
+    $isActive = fn (string $route) => $active($route)
+        || ($route === 'cash.session' && request()->routeIs('patients.payment', 'payments.*'));
     $user = auth()->user();
 @endphp
 
@@ -43,10 +64,10 @@ new class extends Component
         @foreach ($items as [$route, $label, $icon])
             <div class="group relative">
                 @if (Route::has($route))
-                    <a href="{{ route($route) }}" wire:navigate aria-label="{{ $label }}" @if ($active($route)) aria-current="page" @endif
+                    <a href="{{ route($route) }}" wire:navigate aria-label="{{ $label }}" @if ($isActive($route)) aria-current="page" @endif
                        @class(['grid size-11 place-items-center rounded-lg text-xl transition-colors',
-                               'bg-[rgba(14,116,144,.18)] text-white' => $active($route),
-                               'text-white/60 hover:bg-rail-hover hover:text-white' => ! $active($route)])>
+                               'bg-[rgba(14,116,144,.18)] text-white' => $isActive($route),
+                               'text-white/60 hover:bg-rail-hover hover:text-white' => ! $isActive($route)])>
                         <i class="ph-duotone {{ $icon }}" aria-hidden="true"></i>
                     </a>
                 @else
@@ -69,14 +90,22 @@ new class extends Component
         </div>
     </nav>
 
+    {{-- Móvil (< 900 px): franja superior en flujo normal (no tapa contenido) con el cambio de tema. --}}
+    <header class="nav:hidden flex h-12 items-center justify-between bg-rail px-4">
+        <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center" aria-label="Inicio">
+            <x-application-logo class="size-7" />
+        </a>
+        <x-theme-toggle class="grid size-10 place-items-center rounded-lg text-xl text-white/70 hover:bg-rail-hover hover:text-white" />
+    </header>
+
     {{-- Móvil (< 900 px): barra inferior de 5 accesos --}}
     <nav aria-label="Principal" class="nav:hidden fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 bg-rail pb-[env(safe-area-inset-bottom)]">
-        @foreach (array_filter($items, fn ($i) => $i[3]) as [$route, $label, $icon])
-            @php $on = Route::has($route) && $active($route); @endphp
-            <a @if (Route::has($route)) href="{{ route($route) }}" wire:navigate @else aria-disabled="true" @endif
+        @foreach (array_filter($items, fn ($i) => $i[3] && Route::has($i[0])) as [$route, $label, $icon])
+            @php $on = $isActive($route); @endphp
+            <a href="{{ route($route) }}" wire:navigate
                @if ($on) aria-current="page" @endif
                @class(['flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium',
-                       'text-white' => $on, 'text-white/60' => ! $on && Route::has($route), 'text-white/25' => ! Route::has($route)])>
+                       'text-white' => $on, 'text-white/60' => ! $on])>
                 <i @class(['ph-duotone text-[22px]', $icon, 'text-rail-accent' => $on]) aria-hidden="true"></i>
                 {{ $label === 'Configuración' ? 'Ajustes' : $label }}
             </a>

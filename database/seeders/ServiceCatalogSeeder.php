@@ -8,11 +8,19 @@ use App\Models\PriceList;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\ServicePrice;
+use App\Support\ClinicContext;
 use Illuminate\Database\Seeder;
 
 class ServiceCatalogSeeder extends Seeder
 {
     public function run(): void
+    {
+        ClinicContext::run(1, function (): void {
+            $this->seedCatalog();
+        });
+    }
+
+    private function seedCatalog(): void
     {
         $clinicId = 1;
 

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\CashSessionStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\QuoteStatus;
@@ -40,10 +41,8 @@ final class PaymentService
         }
 
         $patient = Patient::query()->findOrFail($data['patient_id']);
-        $amount = Money::of($data['amount']);
-        $method = $data['method'] instanceof PaymentMethod
-            ? $data['method']
-            : PaymentMethod::from((string) $data['method']);
+        $amount = $this->parseMoney($data['amount']);
+        $method = $this->parseMethod($data['method']);
 
         $this->validateAmount($amount);
         $this->validateReference($method, $data['reference'] ?? null);
@@ -155,17 +154,19 @@ final class PaymentService
             throw new DomainRuleException('El saldo a favor del paciente es de S/ '.(string) $credit.'.');
         }
 
-        if (! $quote->isAccepted() || $quote->patient_id !== $patient->id) {
-            throw new DomainRuleException('El presupuesto no está aceptado o no pertenece al paciente.');
-        }
-
-        $due = $quote->balanceDue();
-
-        if ($slice->compareTo($due) > 0) {
-            throw new DomainRuleException('El presupuesto '.$quote->number.' solo tiene un saldo de S/ '.(string) $due.'.');
-        }
-
         return DB::transaction(function () use ($patient, $quote, $slice, $user): PaymentAllocation {
+            $lockedQuote = Quote::query()->whereKey($quote->id)->lockForUpdate()->firstOrFail();
+
+            if (! $lockedQuote->isAccepted() || $lockedQuote->patient_id !== $patient->id) {
+                throw new DomainRuleException('El presupuesto no está aceptado o no pertenece al paciente.');
+            }
+
+            $due = $lockedQuote->balanceDue();
+
+            if ($slice->compareTo($due) > 0) {
+                throw new DomainRuleException('El presupuesto '.$lockedQuote->number.' solo tiene un saldo de S/ '.(string) $due.'.');
+            }
+
             $payment = Payment::query()
                 ->with('allocations')
                 ->where('patient_id', $patient->id)
@@ -181,18 +182,17 @@ final class PaymentService
 
             $allocation = PaymentAllocation::query()->create([
                 'payment_id' => $payment->id,
-                'quote_id' => $quote->id,
+                'quote_id' => $lockedQuote->id,
                 'amount' => $slice,
                 'created_by' => $user->id,
             ]);
 
-            $locked = Quote::query()->whereKey($quote->id)->lockForUpdate()->firstOrFail();
-            $locked->update([
-                'paid_total' => Money::of($locked->paid_total)->plus($slice),
+            $lockedQuote->update([
+                'paid_total' => Money::of($lockedQuote->paid_total)->plus($slice),
             ]);
 
             $this->audit->log('payments.credit_allocated', $allocation, [], [
-                'quote_id' => $quote->id,
+                'quote_id' => $lockedQuote->id,
                 'amount' => (string) $slice,
             ]);
 
@@ -208,10 +208,6 @@ final class PaymentService
             throw new DomainRuleException('No tienes permiso para anular cobros.');
         }
 
-        if (! $payment->isValid()) {
-            throw new DomainRuleException('Este cobro ya está anulado.');
-        }
-
         if ($payment->allocations()->whereNotNull('sales_document_id')->exists()) {
             $docId = $payment->allocations()->whereNotNull('sales_document_id')->value('sales_document_id');
 
@@ -225,6 +221,16 @@ final class PaymentService
         }
 
         return DB::transaction(function () use ($payment, $reason, $user): Payment {
+            $payment = Payment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
+
+            if (! $payment->isValid()) {
+                throw new DomainRuleException('Este cobro ya está anulado.');
+            }
+
+            $this->assertMayVoid($payment, $user);
+
+            $payment->load('allocations');
+
             foreach ($payment->allocations as $allocation) {
                 if ($allocation->quote_id !== null) {
                     $quote = Quote::query()->whereKey($allocation->quote_id)->lockForUpdate()->first();
@@ -347,20 +353,29 @@ final class PaymentService
     private function normalizeAllocations(array $allocations): array
     {
         $rows = [];
+        $seen = [];
 
         foreach ($allocations as $row) {
-            $amount = Money::of($row['amount']);
+            if (! isset($row['quote_id'])) {
+                throw new DomainRuleException('Cada asignación debe ir a un presupuesto.');
+            }
+
+            $quoteId = (int) $row['quote_id'];
+
+            if (isset($seen[$quoteId])) {
+                throw new DomainRuleException('No repitas el mismo presupuesto en la asignación.');
+            }
+
+            $seen[$quoteId] = true;
+
+            $amount = $this->parseMoney($row['amount']);
 
             if ($amount->isZero()) {
                 continue;
             }
 
-            if (! isset($row['quote_id'])) {
-                throw new DomainRuleException('Cada asignación debe ir a un presupuesto.');
-            }
-
             $rows[] = [
-                'quote_id' => (int) $row['quote_id'],
+                'quote_id' => $quoteId,
                 'amount' => $amount,
             ];
         }
@@ -406,6 +421,53 @@ final class PaymentService
                     'El presupuesto '.$quote->number.' solo tiene un saldo de S/ '.(string) $due.'.'
                 );
             }
+        }
+    }
+
+    private function assertMayVoid(Payment $payment, User $user): void
+    {
+        if ($user->hasRole(UserRole::Admin->value)) {
+            return;
+        }
+
+        if (! $user->can('payments.void')) {
+            throw new DomainRuleException('No tienes permiso para anular cobros.');
+        }
+
+        $paidOn = ClinicClock::toLocal($payment->paid_at)->toDateString();
+
+        if ($paidOn !== ClinicClock::today()->toDateString()) {
+            throw new DomainRuleException('Solo puedes anular cobros del día con la caja abierta.');
+        }
+
+        $hasOpenCash = CashSession::query()
+            ->where('opened_by', $user->id)
+            ->where('status', CashSessionStatus::Open)
+            ->where('opened_at', '>=', ClinicClock::today()->startOfDay()->utc())
+            ->exists();
+
+        if (! $hasOpenCash) {
+            throw new DomainRuleException('Abre la caja del día para anular este cobro.');
+        }
+    }
+
+    private function parseMoney(mixed $value): Money
+    {
+        try {
+            return Money::of($value);
+        } catch (\Throwable) {
+            throw new DomainRuleException('Ingresa un monto válido.');
+        }
+    }
+
+    private function parseMethod(mixed $method): PaymentMethod
+    {
+        try {
+            return $method instanceof PaymentMethod
+                ? $method
+                : PaymentMethod::from((string) $method);
+        } catch (\Throwable) {
+            throw new DomainRuleException('Elige un medio de pago válido.');
         }
     }
 

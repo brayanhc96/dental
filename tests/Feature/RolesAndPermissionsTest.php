@@ -13,21 +13,23 @@ beforeEach(function () {
 test('siembra cuatro roles y el catálogo de permisos', function () {
     expect(Role::query()->pluck('name')->sort()->values()->all())
         ->toBe(['admin', 'assistant', 'dentist', 'receptionist'])
-        ->and(Permission::query()->count())->toBe(36);
+        ->and(Permission::query()->count())->toBe(41); // + display_screens.manage (pantalla TV)
 });
 
-test('el odontólogo ve su agenda y no la de todos ni la caja', function () {
+test('el odontólogo ve su agenda y puede anular hallazgos del odontograma', function () {
     $user = User::factory()->create()->assignRole(UserRole::Dentist->value);
 
     expect($user->can('appointments.view_own'))->toBeTrue()
         ->and($user->can('appointments.view_all'))->toBeFalse()
-        ->and($user->can('payments.create'))->toBeFalse();
+        ->and($user->can('payments.create'))->toBeFalse()
+        ->and($user->can('odontogram.void_finding'))->toBeTrue();
 });
 
-test('recepción cobra y no ve la historia hasta que se le conceda', function () {
+test('recepción cobra y no anula cobros ni ve la historia hasta que se le conceda', function () {
     $user = User::factory()->create()->assignRole(UserRole::Receptionist->value);
 
     expect($user->can('payments.create'))->toBeTrue()
+        ->and($user->can('payments.void'))->toBeFalse()
         ->and($user->can('clinical.view'))->toBeFalse();
 
     $user->givePermissionTo('clinical.view');
@@ -39,7 +41,9 @@ test('el asistente marca el odontograma y no ve montos', function () {
     $user = User::factory()->create()->assignRole(UserRole::Assistant->value);
 
     expect($user->can('odontogram.edit'))->toBeTrue()
-        ->and($user->can('clinical.edit'))->toBeTrue()
+        ->and($user->can('clinical.view'))->toBeFalse()
+        ->and($user->can('clinical.edit'))->toBeFalse()
+        ->and($user->can('clinical.alerts.view'))->toBeTrue()
         ->and($user->can('quotes.manage'))->toBeFalse()
         ->and($user->can('payments.create'))->toBeFalse()
         ->and($user->can('prices.override'))->toBeFalse();

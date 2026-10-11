@@ -103,13 +103,16 @@ final class ClinicalNoteService
 
     public function sign(ClinicalNote $note): ClinicalNote
     {
-        Gate::authorize('update', $note);
+        Gate::authorize('sign', $note);
 
         if ($note->signed_at !== null) {
             throw new DomainRuleException('Esta nota ya está firmada.', 'signed_at');
         }
 
-        $note->forceFill(['signed_at' => now()])->save();
+        $note->forceFill([
+            'signed_at' => now(),
+            'signed_by' => $this->actor()->id,
+        ])->save();
         $this->audit->log('clinical_notes.signed', $note);
 
         return $note;

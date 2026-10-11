@@ -39,6 +39,7 @@ final class OdontogramCanvas
         'diastema' => 'crown',
         'supernumerary' => 'apex',
         'transposition' => 'number',
+        'fusion' => 'number',
         'ortho' => 'apex',
         'bridge' => 'apex',
         'removable' => 'apex',
@@ -53,7 +54,6 @@ final class OdontogramCanvas
      */
     public const TOOTH_SYMBOLS = [
         'pieza_ausente' => 'cross',
-        'extraccion_indicada' => 'cross',
         'corona' => 'frame',
         'corona_temporal' => 'frame',
         'espigo_munon' => 'post',
@@ -66,7 +66,6 @@ final class OdontogramCanvas
         'pieza_en_erupcion' => 'wave',
         'pieza_extruida' => 'extrude',
         'pieza_intruida' => 'intrude',
-        'fusion' => 'ring',
         'geminacion' => 'ring',
     ];
 
@@ -81,15 +80,16 @@ final class OdontogramCanvas
         'aparato_ortodontico_removible' => 'zigzag',
         'protesis_completa' => 'denture',
         'edentulo_total' => 'edentulous',
+        'fusion' => 'fusion',
     ];
 
     /**
-     * Caras dibujadas como trazo en vez de relleno. restauracion_temporal sigue NTS 6.1.34 (contorno).
-     * sellantes es una aproximación: la norma pide el recorrido de la fisura, no el contorno de la cara.
+     * Estilo de dibujo de una cara según NTS 188: contorno (6.1.34) o recorrido de fisuras (6.1.35).
+     * El resto se pinta con relleno.
      *
-     * @var list<string>
+     * @var array<string, string>
      */
-    private const OUTLINE_FACES = ['restauracion_temporal', 'sellantes'];
+    private const FACE_STYLES = ['restauracion_temporal' => 'outline', 'sellantes' => 'fissure'];
 
     /** Nombres de las caras para etiquetas y lectores de pantalla. */
     public const FACE_NAMES = [
@@ -183,7 +183,7 @@ final class OdontogramCanvas
     /**
      * Dibujo de una pieza en el marco 40×72. Coordenadas ya redondeadas para el SVG.
      *
-     * @return array{type: string, deciduous: bool, box: array{x: float, y: float, w: float, h: float}, inner: array{x: float, y: float, w: float, h: float}, outline: string, faces: array<string, string>, roots: list<string>, rootColumns: list<array{0: float, 1: float}>}
+     * @return array{type: string, deciduous: bool, box: array{x: float, y: float, w: float, h: float}, inner: array{x: float, y: float, w: float, h: float}, outline: string, faces: array<string, string>, roots: list<string>, rootColumns: list<array{0: float, 1: float}>, fissure: string}
      */
     public static function geometry(int $tooth): array
     {
@@ -252,6 +252,7 @@ final class OdontogramCanvas
             ],
             'roots' => $roots,
             'rootColumns' => $rootColumns,
+            'fissure' => self::fissure($ix0, $ix1, $iy0, $iy1),
         ];
     }
 
@@ -303,7 +304,7 @@ final class OdontogramCanvas
                 foreach ((array) $finding->surfaces as $face) {
                     $teeth[$tooth]['faces'][$face] = [
                         'condition' => $condition,
-                        'style' => in_array($code, self::OUTLINE_FACES, true) ? 'outline' : 'fill',
+                        'style' => self::FACE_STYLES[$code] ?? 'fill',
                     ];
                 }
             } elseif (isset(self::TOOTH_SYMBOLS[$code])) {
@@ -312,7 +313,11 @@ final class OdontogramCanvas
                 if ($kind === 'ring') {
                     $teeth[$tooth]['ring'] = $condition;
                 } else {
-                    $teeth[$tooth]['symbols'][] = ['kind' => $kind, 'condition' => $condition];
+                    $symbol = ['kind' => $kind, 'condition' => $condition];
+                    if ($code === 'giroversion' && in_array($finding->abbreviation, ['H', 'A'], true)) {
+                        $symbol['direction'] = (string) $finding->abbreviation;
+                    }
+                    $teeth[$tooth]['symbols'][] = $symbol;
                 }
             }
 
@@ -407,9 +412,7 @@ final class OdontogramCanvas
             $a = $byNumber[$span['from']]['x'] + self::CELL / 2;
             $b = $byNumber[$span['to']]['x'] + self::CELL / 2;
 
-            $rows[$index]['overlays'][] = $span['group'] === 'between'
-                ? self::overlay($span, ($a + $b) / 2, ($a + $b) / 2, $y)
-                : self::overlay($span, min($a, $b), max($a, $b), $y);
+            $rows[$index]['overlays'][] = self::overlay($span, min($a, $b), max($a, $b), $y);
 
             return;
         }
@@ -472,6 +475,18 @@ final class OdontogramCanvas
             .' V'.$n($y0 + $r)
             .' A'.$n($r).' '.$n($r).' 0 0 1 '.$n($x0 + $r).' '.$n($y0)
             .' Z';
+    }
+
+    /** Recorrido de fosas y fisuras en la cara oclusal (sellante, NTS 6.1.35): una cruz suave dentro de la oclusal. */
+    private static function fissure(float $x0, float $x1, float $y0, float $y1): string
+    {
+        $cx = ($x0 + $x1) / 2;
+        $cy = ($y0 + $y1) / 2;
+        $n = fn (float $v): string => self::num($v);
+
+        return 'M'.$n($x0 + 1).' '.$n($cy)
+            .' Q'.$n($cx).' '.$n($cy - 4).' '.$n($x1 - 1).' '.$n($cy)
+            .' M'.$n($cx).' '.$n($y0 + 1).' V'.$n($y1 - 1);
     }
 
     /** Raíz: arranca en la base de la corona, sube hasta el ápice y baja de vuelta. */

@@ -1,0 +1,15 @@
+# Excepción documentada (Oleada 0 / GATE-0, 2026-10-10).
+# Solo el archivo congelado del odontograma: app/Support/OdontogramBudgetPreview.php está bajo
+# "ODO congelado hasta GATE-O" (docs/coordinacion/TAREAS.md) y no se modifica en esta oleada.
+# Los 3 avisos son de tipos ya estrechados por PHPDoc (nullsafe innecesario y comparaciones
+# string vs FindingCondition). Eliminar esta entrada al corregir ese archivo en GATE-O.
+parameters:
+    ignoreErrors:
+        -
+            identifier: nullsafe.neverNull
+            path: app/Support/OdontogramBudgetPreview.php
+            count: 1
+        -
+            identifier: identical.alwaysFalse
+            path: app/Support/OdontogramBudgetPreview.php
+            count: 2

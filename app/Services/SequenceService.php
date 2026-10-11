@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\DomainRuleException;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -68,6 +69,6 @@ final class SequenceService
             return (int) $user->getAttribute('clinic_id');
         }
 
-        return 1;
+        throw new DomainRuleException('No se pudo determinar la clínica para la numeración.');
     }
 }

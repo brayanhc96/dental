@@ -1,0 +1,16 @@
+---
+description: RTK — comprimir salida bash antes de que entre al contexto del agente
+alwaysApply: true
+---
+
+# RTK (Rust Token Killer)
+
+Perfil Windows: binario vía `winget install rtk-ai.rtk`; hook Cursor en `%USERPROFILE%\.cursor\hooks.json` (`preToolUse` → `rtk hook cursor`, matcher `Shell`).
+
+- Dejar que el agente ejecute shell normal: RTK reescribe `git`, tests, `grep`, etc. cuando aplica.
+- Tests Laravel en este repo: preferir una sola invocación que RTK pueda filtrar, p. ej. `vendor/bin/pint` y `php artisan test` (no volcar logs enormes a mano).
+- Estadísticas locales: `rtk gain` (sin datos hasta que corran comandos con hook activo).
+- Reinstalar hook tras perfil nuevo: `rtk init --global --agent cursor --auto-patch`.
+- Docs: [README_es](https://github.com/rtk-ai/rtk/blob/develop/README_es.md).
+
+Combinar con **Graphify** (`.cursor/rules/graphify.mdc`): grafo para explorar; RTK para salida de terminal.

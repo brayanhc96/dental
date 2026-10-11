@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Presupuesto. status: draft | accepted | rejected | cancelled.
@@ -20,13 +21,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property Money $total
  * @property Money $discount_total
  * @property Money $paid_total
+ * @property Carbon|null $sent_at
+ * @property Carbon|null $expires_at
  */
 class Quote extends Model
 {
     /** @use HasFactory<QuoteFactory> */
     use BelongsToClinic, HasFactory;
 
-    protected $guarded = ['id'];
+    protected $guarded = ['id', 'clinic_id'];
 
     /**
      * @return array<string, string>
@@ -39,6 +42,8 @@ class Quote extends Model
             'discount_total' => MoneyCast::class,
             'paid_total' => MoneyCast::class,
             'accepted_at' => 'datetime',
+            'sent_at' => 'datetime',
+            'expires_at' => 'datetime',
             'version' => 'integer',
         ];
     }
@@ -73,6 +78,22 @@ class Quote extends Model
     public function paymentAllocations(): HasMany
     {
         return $this->hasMany(PaymentAllocation::class);
+    }
+
+    /**
+     * @return BelongsTo<TreatmentPlan, $this>
+     */
+    public function plan(): BelongsTo
+    {
+        return $this->belongsTo(TreatmentPlan::class, 'plan_id');
+    }
+
+    /**
+     * @return HasMany<QuoteItem, $this>
+     */
+    public function items(): HasMany
+    {
+        return $this->hasMany(QuoteItem::class)->orderBy('sort_order')->orderBy('id');
     }
 
     public function balanceDue(): Money

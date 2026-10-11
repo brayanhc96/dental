@@ -26,12 +26,13 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 | Campo | Valor |
 |-------|--------|
-| **Actualizado** | 2026-10-10 ~15:40 (America/Lima) — F1-12, 13, 14, 15, 18 y 19 fusionados en `main` |
-| **Rama de trabajo** | `main` (merge de `feat/cashier`, `feat/pdf`, `feat/budget`; sin push) |
-| **Último commit** | merge de presupuesto; ver `git log -1` |
-| **Kanban en curso** | ninguna |
-| **Kanban en revisión** | F1-01…F1-15, F1-18, F1-19 |
-| **Working tree** | `main` con el merge. El checkout `feat/cashier` del repo principal sigue con cambios ajenos sin commitear. |
+| **Actualizado** | 2026-10-10 ~16:20 (America/Lima) — hardening seguridad en `feat/cursor-seguridad` (`49cad4f`…`7293b62`); tests 165 OK; sin merge a `main` |
+| **Oleada 0 (2026-10-10, worker)** | rama `feat/integration` desde `329ade9`: backup verificado en local (F1-SEC-03 en revisión), nav `cash.session`, README seeders. **GATE-0 BLOQUEADO** por PHPStan (11 errores fuera del carril; ver `docs/ia/CURSOR.md`). ODO congelado hasta GATE-O |
+| **Rama de trabajo** | `feat/cursor-seguridad` (Oleada 0 en `feat/integration`) |
+| **Último commit** | `7293b62` (docs); bloque seguridad 10 commits hasta `f8ed1f2`; odontograma previo `e0a8430` |
+| **Kanban en curso** | F1-11 rediseño odontograma (partes b–f pendientes; esperar «sigue») |
+| **Kanban en revisión** | F1-01…F1-13 + parche seguridad |
+| **Working tree** | fuera de seguridad: `.cursor/rules/*`, `AGENTS.md`, WIP presupuesto odontograma (sin commit) |
 
 ### Ya hecho (no rehacer)
 

@@ -390,3 +390,15 @@ Prefijo de fecha real al crearlas; aquí `NNNN` = orden. **Fase** según propues
 - Δ4 se **ajusta**: `assistant` (asistente dental) **sí** crea/edita marcaciones de odontograma y notas/procedimientos de la atención, **sin borrar** nada y **sin ver montos** (presupuestos, caja, precios). Sin cambio de esquema: se resuelve con permisos Spatie + Policies (ver `DECISIONES.md`).
 - El diseño debe permitir una segunda sede / venta SaaS después: `branches` se agregará como migración nueva (`branch_id` nullable) sin romper `clinic_id`.
 - Fases de la tabla §4: se mantienen (0041–0046 en F2 con SUNAT solo driver `fake`; 0047–0048 en F3).
+
+### Apéndice — Pantalla sala de espera (TV), 2026-10-12
+
+| Tabla | Notas |
+|-------|--------|
+| `rooms.short_code` | `VARCHAR(10)` NOT NULL; `UNIQUE(clinic_id, short_code)`; badge en TV (ej. `C-1`) |
+| `display_screens` | Pantalla física: `code` (slug URL), `name`, `access_token_hash` (SHA-256), `footer_text`, `poll_interval_seconds`, `voice_enabled`, `is_active` |
+| `display_screen_rooms` | PK `(display_screen_id, room_id)` — qué consultorios muestra cada TV |
+| `queue_calls` | Llamados append-only: cita, room, paciente, odontólogo, `called_at`, `is_recall`, `display_screen_id` opcional |
+| `display_media_items` | Carrusel: `kind` (`image`/`video`/`youtube`), `path` o `external_url`, `sort_order`; `display_screen_id` NULL = toda la clínica |
+
+Permiso nuevo: `display_screens.manage`. Cola en recepción: `appointments.manage` (sin tabla de estados aparte; estados = `AppointmentStatus`).

@@ -14,9 +14,9 @@ class RolesAndPermissionsSeeder extends Seeder
     /** Nombres del Prompt 1. El reparto por rol sigue la decisión de 4 roles (admin, odontólogo, recepción, asistente). */
     private const PERMISSIONS = [
         'patients.view', 'patients.create', 'patients.update', 'patients.archive', 'patients.merge',
-        'clinical.view', 'clinical.edit',
+        'clinical.view', 'clinical.edit', 'clinical.alerts.view',
         'odontogram.edit', 'odontogram.void_finding', 'odontogram.close',
-        'plans.manage', 'quotes.manage', 'quotes.accept', 'prices.override',
+        'plans.view', 'plans.manage', 'quotes.view', 'quotes.manage', 'quotes.send', 'quotes.accept', 'prices.override',
         'appointments.view_own', 'appointments.view_all', 'appointments.manage', 'online_bookings.decide',
         'payments.create', 'payments.void', 'cash.open_close',
         'sales_documents.issue', 'sales_documents.credit_note',
@@ -25,6 +25,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'settings.manage', 'tax_settings.manage', 'integrations.manage', 'services.manage',
         'portal.manage', 'patient_update_requests.review', 'portal_codes.deliver',
         'users.manage', 'audit.view',
+        'display_screens.manage',
     ];
 
     public function run(): void
@@ -39,29 +40,33 @@ class RolesAndPermissionsSeeder extends Seeder
         $this->role(UserRole::Dentist, [
             'patients.view', 'patients.update',
             'clinical.view', 'clinical.edit',
-            'odontogram.edit', 'odontogram.close',
-            'plans.manage', 'quotes.manage', 'quotes.accept',
+            'odontogram.edit', 'odontogram.void_finding', 'odontogram.close',
+            'plans.view', 'plans.manage', 'quotes.view', 'quotes.manage', 'quotes.send', 'quotes.accept',
             'appointments.view_own', 'appointments.manage',
             'reports.view_own',
         ]);
         $this->role(UserRole::Receptionist, [
             'patients.view', 'patients.create', 'patients.update',
+            'clinical.alerts.view',
             'appointments.view_own', 'appointments.view_all', 'appointments.manage', 'online_bookings.decide',
-            'payments.create', 'payments.void', 'cash.open_close',
+            'payments.create', 'cash.open_close',
+            'plans.view', 'quotes.view', 'quotes.send', 'quotes.accept',
             'sales_documents.issue',
             'recalls.manage', 'messages.send_link',
         ]);
         $this->role(UserRole::Assistant, [
-            'patients.view',
-            'clinical.view', 'clinical.edit',
+            'patients.view', 'plans.view', 'quotes.view',
+            'clinical.alerts.view',
             'odontogram.edit',
             'appointments.view_own', 'appointments.view_all', 'appointments.manage',
         ]);
 
-        $admin = User::query()->firstOrCreate(
-            ['email' => 'admin@consultorio.test'],
-            ['name' => 'Administrador', 'password' => 'password'],
-        );
+        $admin = User::query()
+            ->withoutGlobalScope('clinic')
+            ->firstOrCreate(
+                ['email' => 'admin@consultorio.test'],
+                ['name' => 'Administrador', 'password' => 'password', 'clinic_id' => 1],
+            );
         $admin->assignRole(UserRole::Admin->value);
     }
 

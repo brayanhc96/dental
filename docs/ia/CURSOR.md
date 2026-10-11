@@ -177,10 +177,211 @@
 - Pendientes: SVG/caras oclusales (prompt 6A), QA-01…14, presupuesto F1-18; navegador no recorrido en este bloque.
 - Tests: pint OK; `php artisan test` 118 passed; PHPStan OK. Commit sin push.
 
-## 2026-10-10 15:40 (America/Lima) · Merge F1-12/13, F1-14/15, F1-18/19 a main
+## 2026-10-10 14:10 (America/Lima) · F1-12 + F1-13 caja y cobros
 
-- Qué hice: fusioné `feat/cashier`, `feat/pdf` y `feat/budget` a `main` en ese orden. Conflictos resueltos en ficha paciente (cobro + PDF), `routes/web.php` (tres módulos), `Quote`/`QuoteStatus` (`draft`, `accepted`, `rejected`, `cancelled`) y `DatabaseSeeder` (Cash, Pdf y Budget).
-- Archivos tocados: merge + kanban, Estado vivo, esta bitácora. **Sin borrados.**
-- Decisiones: sede de caja = sillón. Presupuesto aprobado = `accepted`. `QuoteService::billableItems` es el contrato para cobrar. `feat/cashier` también traía el odontograma SVG (commits encima de la caja); entró en el fast-forward.
-- Pendientes: sin push. KPIs de caja, listado de cobros y WhatsApp de saldo siguen fuera. El checkout principal `feat/cashier` tiene cambios ajenos sin commitear (PIN/equipo); no se mezclaron.
-- Tests: `php artisan test` 162 passed (672 assertions) en BD `clinica_dental_merge_test` (la `clinica_dental_test` la estaba migrando otro chat a la vez).
+- Qué hice: backend M9 (`cash_sessions` por usuario+sillón, `payments` RC-AAAA-NNNNNN vía `SequenceService`, `payment_allocations`, stub `quotes` para imputación). Servicios `PaymentService`, `CashSessionService`, `PatientBalance` con Money/brick. UI: cobro desde ficha (`/pacientes/{patient}/cobro`), cierre (`/finanzas/caja`), recibo imprimible. Rutas `routes/modules/cashier.php`. `CashPermissionsSeeder` (`payments.view`; asistente sin caja). Sin SUNAT.
+- Archivos tocados: migraciones `2026_10_11_100000`–`100003`, modelos/enums/policies/services, Volt cash/payment/receipt, ficha paciente, tests `PaymentServiceTest`/`CashierPageTest`, kanban, esta bitácora. **Sin borrados** en layouts ni `app.css`.
+- Decisiones: «sede» = `room_id` (sin `branches` F1). Presupuesto completo queda F1-18; tabla `quotes` mínima solo para abonos. Lista KPI caja / estado de cuenta / WhatsApp fuera de este bloque.
+- Pendientes: F1-14 PDF; enlace rail a caja (navigation protegida); sembrar `CashPermissionsSeeder` en deploy.
+- Tests: pint OK; `php artisan test` 126 passed; PHPStan OK (512M). Sin commit hasta que el humano lo pida.
+
+## 2026-10-10 14:58 (America/Lima) — F1-11 UI odontograma SVG (fases 1 y 2)
+
+- Qué hice: odontograma SVG por pieza con 5 caras clicables (vestibular, lingual o palatino, mesial, distal, oclusal o incisal), raíces arriba o abajo según la arcada y formas de incisivo, canino, premolar y molar. Panel de registro con catálogo MINSA filtrado; al elegir un hallazgo completo se guarda y se pinta en azul `#1C4FD1` (bueno o realizado) o rojo `#C0271F` (malo o pendiente) con su figura NTS 188. Selector de dentición (permanente 11–48, temporal 51–85, mixta) limitado a lo que admite el odontograma, leyenda bajo el gráfico y arcadas con desplazamiento horizontal en celular. Sin cambios en modelos, migraciones ni API.
+- Archivos tocados: `app/Support/OdontogramCanvas.php` (nuevo), `resources/views/components/odontogram/tooth.blade.php`, `span.blade.php` y `legend.blade.php` (nuevos), `resources/views/livewire/pages/patients/odontogram.blade.php`, `resources/css/app.css` (bloque `.odo-*` al final), `tests/Feature/Odontogram/OdontogramSvgPageTest.php` y `tests/Unit/OdontogramCanvasTest.php` (nuevos). **Sin borrados.**
+- Commits en `feat/cashier` (sin push): `7955d56` «feat(odontogram): UI SVG con caras y hallazgos» y `1ceafef` «feat(odontogram): página completa rediseñada». Creados con `commit-tree` porque el wrapper de `git commit --trailer "Co-authored-by: Cursor <cursoragent@cursor.com>"` inyecta `--trailer`. La caja (F1-12/13) ya estaba commiteada (`b483fd3`, `def5ed6`) y no entró en estos commits.
+- Decisiones: el selector cambia solo la vista; no altera el odontograma ni la validación de hallazgos. Una arcada (p. ej., edéntulo total) se dibuja en cada fila de su arcada; en la mixta, permanente y temporal. Fusión y geminación como anillo sobre el número. Sellantes como contorno (aproximación: la norma pide el recorrido de la fisura). Figuras NTS 188 aproximadas: falta revisión clínica.
+- Pendientes: en celular el panel de registro queda debajo del gráfico (sin bottom sheet). Navegador: verificación con vista previa estática (sin login ni BD de desarrollo); el panel lateral en escritorio no quedó revisado visualmente.
+- Tests: pint OK; `php artisan test` 146 passed; PHPStan OK en `OdontogramCanvas.php`; `npm run build` OK.
+
+## 2026-10-10 15:40 (America/Lima) · Auditoría seguridad F1 (hardening)
+
+- Qué hice: cierre del plan de auditoría — registro público off, `clinic_id` sin default en users/audit/trusted_devices, PIN y PCs por clínica con expiración y revocación, pagos con void/duplicados, HC (firmar/borrar, `signed_by`), `#[Locked]` en Volt sensibles, scope tenant fail-closed en HTTP, login/PIN throttle y contraseñas staff, `SecurityHeaders`, alertas médicas sin `clinical.view`, auditoría de vistas, `$guarded` en modelos críticos, ADR en DECISIONES, roles (recepción sin `payments.void`, dentista `odontogram.void_finding`).
+- Archivos tocados: ver `git status` en rama `feat/cashier` (migraciones `2026_10_11_120000`–`120001`, servicios auth/pagos/PIN, policies, middleware, tests `PinClinicIsolationTest`, `ClinicalNoteAuthorizationTest`, `SecurityHeadersTest`, etc.). **Sin borrados** de docs largos.
+- Decisiones: `AuditLogger` siempre escribe `clinic_id` (actor, auditable o email); sin actor en consola el scope de clínica no filtra (seed/artisan); colas deben impersonar clínica o usar `withoutGlobalScope` explícito.
+- Pendientes: **commits temáticos** (~10) si el humano lo pide; push; revisión navegador post-CSP.
+- Tests: `vendor/bin/pint` OK; `php artisan test` **160 passed**; `composer audit` sin CVE (2 paquetes abandoned informativos).
+
+
+## 2026-10-10 16:00 (America/Lima) — F1-11 rediseño odontograma, parte (a)
+
+- Qué hice: cabecera sticky (paciente, edad, HC, DNI, alertas en rojo, selector de versión Inicial/Evolución N, botones Historia clínica / Imprimir MINSA (deshabilitado) / Nueva evolución); pestañas Odontograma / Presupuesto / Evolución / Historial (solo Odontograma activa); layout 65/35 en ≥1280px; notas (especificaciones y observaciones) con autoguardado y auditoría; resumen de la boca con conteos y hallazgos agrupados por pieza/arcada; versiones anteriores en solo lectura.
+- Capturas de referencia (commit separado \90cfcee\): \docs/referencia/ref-odontograma/\. Del análisis: DentalPin manda en la interacción (resumen → ficha de pieza → catálogo); NTS 188 manda en símbolos y colores. No se copió código, textos ni íconos.
+- Archivos: \pp/Services/OdontogramService.php\ (saveNotes, solo adiciones), \esources/views/livewire/pages/patients/odontogram.blade.php\, \	ests/Feature/Odontogram/OdontogramHeaderTabsTest.php\ (10 tests).
+- Verificación visual: vista renderizada con sesión real del demo (BD aislada) en 1440px: cabecera, pestañas, columnas y resumen correctos. El login del navegador no funcionó (diagnóstico pendiente, no bloquea); la captura se hizo con HTML generado y un marco temporal, ya borrados.
+- Pendientes detectados (no resueltos en (a)): en 1440px la fila de piezas (geometría fija de 48 px por celda) no cabe en la columna 65% y hace scroll horizontal; decidir si escalar la geometría (parte f) o aceptar scroll.
+- Decisiones: "Editar" en el resumen abre la pieza (los hallazgos son inmutables, NTS 5.6: corregir = anular y registrar de nuevo). "Crear presupuesto" queda deshabilitado sin pendientes en rojo.
+- Tests: Pest 160 passed (BD aislada \clinica_dental_test_cursor\); pint OK.
+- Commits en \eat/cashier\ (sin push): \90cfcee\ (docs referencia) y \e0a8430\ (parte a). Docs de coordinación no commiteados (tenían cambios previos de otro trabajo).
+- Modelo: sigue Composer 2.5 para la UI; partes (d) presupuesto y migraciones pasan a Claude/Grok según \model-routing\.
+
+## 2026-10-10 16:30 (America/Lima) · Unificar odontograma REAL (feat/cursor-odontograma)
+
+- Qué hice: rama `feat/cursor-odontograma` desde `feat/cashier`. Prototipo `_tmp-odo-verify.html` **no está en el repo** ni respondió en `127.0.0.1:8123` (búsqueda en disco y Synology vacía). El diseño con dientes SVG ya vive en la ruta real: `x-odontogram.tooth`, `OdontogramCanvas`, CSS `.odo-*` en `resources/css/app.css` (commits `7955d56`, `1ceafef`, `e0a8430`). Añadí borrador de **Presupuesto** desde hallazgos en rojo + autoguardado al elegir estado/sigla/caras cuando el hallazgo ya está completo.
+- Archivos tocados: `app/Support/OdontogramBudgetPreview.php` (nuevo), `resources/views/livewire/pages/patients/odontogram.blade.php`, `tests/Unit/OdontogramBudgetPreviewTest.php` (nuevo), `tests/Feature/Odontogram/OdontogramHeaderTabsTest.php`, `docs/ia/CURSOR.md`, `docs/ia/TAREAS.md`. **Sin borrados** (incl. no se tocó `_tmp-odo-verify.html` porque no existe en el workspace).
+- Decisiones: presupuesto = vista borrador (mapeo fijo hallazgo→código de servicio + `PriceResolver`); F1-18 sigue para presupuesto formal. Colores NTS: `#1C4FD1` / `#C0271F` vía tokens `--odonto-blue` / `--odonto-red`.
+- Pendientes / humano: copiar `_tmp-odo-verify.html` y assets al repo si hay diff visual vs producción; `npm run build` si solo ves números (CSS viejo); `php artisan db:seed --class=ServiceCatalogSeeder` para precios en presupuesto; **esperar «aprobado»** antes de borrar prototipo o merge.
+- Tests: `php artisan test --filter=Odontogram` → **35 passed**. Navegador: `http://127.0.0.1:8000/pacientes/1/odontograma` — piezas SVG, caras V/L/M/D/O, leyenda NTS, pestañas. Suite completa: fallos previos en BD test (`permissions` / catálogo); no revalidada entera en este bloque.
+
+## 2026-10-10 16:35 (America/Lima) · Roadmap seguridad SaaS (ops + fases)
+
+- Qué hice: roadmap aplicado (no solo propuesta) — `docs/coordinacion/SEGURIDAD-SAAS-ROADMAP.md` (fases A/B/C), `docs/operaciones/RESPUESTA-INCIDENTES.md`, ampliación `docs/hosting-verpex.md` (backups, monitoreo, deploy), filas `F1-SEC-01`…`F1-SEC-08` en TAREAS, ADR en DECISIONES, enlaces en `AGENTS.md`; comando `php artisan security:production-smoke` + tests + paso en CI; `scripts/backup-mysql.example.sh`.
+- Pendientes humanos: backups/restore mensual, uptime `/up`, contactos en incidentes, merge/deploy `feat/cursor-seguridad`.
+- Tests: `SecurityProductionSmokeTest` + suite según cierre.
+
+
+## 2026-10-10 17:00 (America/Lima) — F1-11 rediseño odontograma, parte (b)
+
+- Qué hice: selector de hallazgos en tarjetas (componente odontogram/finding-card) con pestañas por área clínica (App\Support\OdontogramSpecialties: caries y restauración, pulpa y endodoncia, ausencias y prótesis, ortodoncia y posición, otros), búsqueda, bloque Recientes (últimos 5 en sesión), popover de ubicación y notas al pasar el cursor o enfocar, pincel (solo hallazgos de pieza completa), atajos /, B, Esc.
+- Flujo: hallazgo + pieza guardan solos cuando no falta nada (dos clics); siglas obligatorias si hay varias; caras múltiples y rango ya existían y se mantienen.
+- Commit: e2abf65 en eat/cashier (sobre e0a8430). Incluye solo odontograma.blade, OdontogramSpecialties, finding-card y OdontogramSelectorTest (9 tests).
+- Incidente: al commitear, git rev-parse HEAD tomó el HEAD de la rama de checkout (eat/cursor-seguridad, de otro agente), y eat/cashier quedó temporalmente en 8674cbc, mal construido. Corregido creando e2abf65 sobre e0a8430 y moviendo la rama con verificación del valor anterior. 8674cbc queda solo en reflog. No se tocó la rama de seguridad.
+- Fuera de este commit (no mío, en working tree): pp/Support/OdontogramBudgetPreview.php y su test unitario (sin trackear), y el cambio en 	ests/Feature/Odontogram/OdontogramHeaderTabsTest.php (test de presupuesto). Pertenecen al trabajo de presupuesto.
+- Verificación visual 1440px: pestañas en varias líneas, tarjetas con siglas, resumen y registro correctos. Popover y pincel cubiertos por tests, no revisados visualmente.
+- Pendientes detectados: la fila de piezas sigue sin caber en la columna 65% a 1440px (geometría fija). Parte (c): símbolos NTS 188 y leyenda exacta.
+- Tests: Pest 176 passed (BD aislada); Pint OK; PHPStan OK en OdontogramSpecialties.
+
+## 2026-10-10 18:00 (America/Lima) - F1-11 rediseño odontograma, parte (c): símbolos NTS 188
+
+- Rama: `feat/cursor-odontograma` (creada por fast-forward desde `e0a8430` hasta `642efe5`, la punta de `feat/cursor-seguridad`, que ya trae presupuesto). Comparé `e2abf65` (`feat/cashier`) con `642efe5`: los archivos del selector son idénticos, así que no hubo nada que traer. `feat/cashier` no se tocó. No hay merge a `main`.
+- Qué hice: sellantes (6.1.35) pasa de contorno a recorrido de fisuras en la oclusal (`fissure`, CSS sin relleno); fusión (6.1.11) pasa a hallazgo de dos piezas (`entre_piezas` en el JSON) y se dibuja con dos óvalos que se cruzan, uno por número; fractura (6.1.10) es una línea simple sin zig-zag; extracción indicada deja de dibujar aspa MINSA (sigue como convención de la clínica, solo sigla); leyenda con etiquetas NTS; seeder de catálogo guarda la primera página cuando el numeral tiene varias (ej. corona 6–7).
+- Ya cumplían y no cambié: color fijo por `color_regla` (validado en `OdontogramService::conditionFor`, la UI pide estado solo en A/R), siglas obligatorias por lista de `abbreviations`, corona temporal en rojo con CT, pulpotomía PP aparte, espigo-muñón, clavija, erupción, extruida/intruida, supernumeraria, transposición, aparato fijo, puentes, removible, completa, edéntulo, geminación (anillo CSS sobre el número), DES.
+- Pendiente: giroversión (6.1.13) necesita sentido horario/antihorario; no hay campo para elegirlo y no lo inventé. Los óvalos de fusión son aplanados (rx 26, ry 11) porque con 48 px entre piezas no se cruzan círculos.
+- Archivos (commit `515a4ea`): `app/Support/OdontogramCanvas.php`, `resources/views/components/odontogram/{tooth,span,legend}.blade.php`, `resources/css/app.css`, `database/seeders/CatalogoMinsaSeeder.php`, `database/data/minsa_hallazgos.json`, `tests/Unit/OdontogramCanvasTest.php` (test de fusión/geminación actualizado), `tests/Feature/Odontogram/OdontogramSymbolsTest.php` (nuevo). Sin borrados.
+- Tests: Pest 181 passed (BD aislada `clinica_dental_test_cursor`); Pint OK; PHPStan OK en OdontogramCanvas.
+- Pendiente humano: `npm run build` para ver el CSS nuevo; `php artisan db:seed --class=CatalogoMinsaSeeder` en bases con catálogo viejo (la fusión cambió de tipo de marcado); decidir el sentido de la giroversión.
+- Nota de repo: `docs/ia/CURSOR.md` y `docs/ia/TAREAS.md` tenían cambios sin commit de otro agente; esta entrada queda sin commit para no mezclarlos.
+
+## 2026-10-10 19:00 (America/Lima) — Cierre rama `feat/cashier` vs `feat/cursor-odontograma`
+
+- Rama activa: **`feat/cursor-odontograma`** @ `515a4ea` (sin cambios de código en este bloque).
+- Comparación selector **`e2abf65`** (`feat/cashier`, parte b) vs punta viva (`515a4ea`):
+  - `git diff e2abf65 HEAD` en `odontogram.blade.php`, `OdontogramSpecialties.php`, `finding-card.blade.php`, `OdontogramSelectorTest.php` → **idénticos** (sin diff).
+  - Lo que `e2abf65` tenía y la viva **no** necesita recuperar del commit aislado:
+    - Nada en el selector: el mismo contenido ya está en `642efe5` (mismo diff de esos cuatro archivos entre `e2abf65` y `642efe5` = vacío).
+    - `OdontogramHeaderTabsTest.php` en `e2abf65` era **peor** (pestaña Presupuesto «Disponible próximamente»); la viva tiene test con `ServiceCatalogSeeder`, líneas y total (`642efe5`+).
+  - La viva añade respecto a `e2abf65`: seguridad SaaS (11 commits), `OdontogramBudgetPreview` + pestaña presupuesto, símbolos NTS (`515a4ea`), etc.
+- **`git log feat/cursor-odontograma..feat/cashier --oneline`**: un solo commit → `e2abf65` (conteo `rev-list` = 1). No hay otros commits únicos en la antigua `feat/cashier`.
+- Acción: **`git branch -m feat/cashier archivo/cashier`** (rama conservada, tip `e2abf65`; no borrada). Ningún cherry-pick ni merge: nada útil que portar.
+- Siguiente trabajo: solo en `feat/cursor-odontograma` (partes d–f del rediseño cuando el humano diga «sigue»).
+
+## 2026-10-10 19:15 (America/Lima) — Commit docs + cierre parte (c) NTS
+
+- Commit **`8827fb1`** `docs: reglas y bitacoras`: `.cursor/rules/{caveman-full,skills-global,caveman-ultra}.mdc`, `docs/ia/CURSOR.md`, `docs/ia/TAREAS.md` (incluye inventario ramas, renombre `archivo/cashier`, entradas partes b/c).
+- Parte (c) — remate commit **`f7e04c5`** (sobre `8827fb1`):
+  - Giroversión 6.1.13: catálogo `sigla` H/A + `requiere_variante` sentido; UI «Sentido del giro»; flecha espejada si A.
+  - Leyenda: nota extracción indicada (EX, sin figura NTS).
+  - Seeder `extraccion_indicada`: texto de dibujo aclaratorio.
+- Rama activa: `feat/cursor-odontograma`.
+
+## 2026-10-10 17:10 (America/Lima) — RTK + Graphify (tokens)
+
+- Qué hice: `winget install rtk-ai.rtk` (v0.50.0); `rtk init --global --agent cursor --auto-patch` (hook `preToolUse` + matcher `Shell` en `%USERPROFILE%\.cursor\hooks.json`, convive con Ponytail y hooks Orca).
+- Graphify: `graphify install --platform cursor`; `graphify update . --no-cluster` → `graphify-out/graph.json` (1579 nodos, 2894 aristas, AST sin LLM). Regla `.cursor/rules/graphify.mdc` actualizada por CLI (`alwaysApply: true`, query antes de Grep).
+- Política repo: nuevo `.cursor/rules/rtk.mdc`; `stack-liviano.mdc` y `skills-global.mdc` con RTK+Graphify; `docs/agentes/CURSOR-NUEVO-USUARIO.md` §2b/2c.
+- Verificación: `rtk gain` sin datos aún (normal); `graphify god-nodes` OK. Commit en rama `feat/cursor-odontograma` (mensaje `docs(cursor): politica RTK y Graphify…`).
+- Referencia: [RTK README_es](https://github.com/rtk-ai/rtk/blob/develop/README_es.md).
+
+## 2026-10-10 17:40 (America/Lima) - Oleada 0 (worker): GATE-0 bloqueado por PHPStan; backup verificado
+
+- Rama: `feat/integration` creada desde la punta actual de `feat/cursor-odontograma` (`329ade9`). Nota: el brief indicaba HEAD `515a4ea`; la rama ya tenía 3 commits posteriores (`8827fb1`, `f7e04c5`, `329ade9`), no se rehizo nada. Odontograma no tocado. `feat/cursor-odontograma` no se movió.
+- Paso 0.2 (backup): `scripts/backup-mysql.example.sh` ampliado (`--single-transaction --quick --routines --triggers --no-tablespaces`, `.sql.gz`, `.partial` + trap, retención 30 días, `MYSQL_DEFAULTS_FILE`/`MYSQLDUMP_BIN`/`BACKUP_DIR` por entorno). Nuevo `scripts/backup-files.example.sh` (tar.gz de `storage/app/private`, retención 30 días). Sin credenciales en repo.
+- Ejecución local (Git Bash, `mysqldump` de Laragon `C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\`; MySQL 8.4.3 ya estaba escuchando en 3306): dump `clinica_dental` -> 20 KB; adjuntos -> 1.0 KB (solo `.gitignore`). Fuera del repo: `C:\Users\BRAYAN\dentiflow-backups-test\`.
+- Restore en `clinica_dental_restore_test`: 42 tablas = 42; users 3=3; patients 1=1; appointments 1=1; diferencias de conteo en las 42 tablas: 0; 481 columnas con mismo tipo/nulabilidad/collation. Diferencia cosmética solo en el DDL (`CHARACTER SET utf8mb4` explícito en la copia), no semántica.
+- App contra la BD restaurada (`DB_DATABASE` sobrescrito solo en esa ejecución): `artisan tinker` lee datos; `artisan serve` responde 200 en `/login` y `/up`; admin demo existe y su contraseña verifica.
+- Lección operativa: un `$env:APP_ENV='local'` dejado en la sesión de PowerShell hizo fallar 8 tests (Livewire no registra macros fuera de `testing`). Limpiar variables de entorno tras cada prueba.
+- Paso 0.3 (nav): `resources/views/livewire/layout/navigation.blade.php`, `cash.index` -> `cash.session` (ruta real `finanzas/caja`, permiso `cash.open_close`). Placeholders (`recalls`, `sales-documents`, `reports`) siguen como «próximamente» en escritorio y fuera de la barra móvil (5 accesos = `grid-cols-5`). No comprobado con capturas 390/1440 px (sin navegador en esta pasada).
+- Paso 0.4: README.md, sección «Clínica dental: arranque local y seeders de demo» (añadida al final).
+- Tests: `vendor/bin/pint --test` passed; `php artisan test` **183 passed** (base 181, no bajó); `npm run build` OK; `security:production-smoke` OK.
+- **GATE-0: BLOQUEADO** por `vendor/bin/phpstan analyse`: 11 errores en código de otros carriles (no tocados): `app/Auth/ClinicAwareUserProvider.php` (return.type x2), `app/Console/Commands/SecurityProductionSmokeCommand.php` (larastan.noEnvCallsOutsideOfConfig), `app/Models/Concerns/BelongsToClinic.php` (deadCode), `app/Services/AuditLogger.php` (is_numeric x2), `app/Services/PaymentService.php` (nullCoalesce.offset), `app/Services/PinLogin.php` (property.notFound `TrustedDevice::$clinic_id`), `app/Support/OdontogramBudgetPreview.php` (nullsafe.neverNull, identical.alwaysFalse x2; ruta Odontogram*, congelada). Con PHP 128M falla por memoria; con `-d memory_limit=1G` salen estos 11.
+- Pendiente humano: decidir quién corrige PHPStan (auth/seguridad, cashier, odontograma congelado).
+- F1-SEC-03 a `revisión` (no hecho hasta restore en Verpex real + cron + off-site).
+- Odontograma: sin tocar.
+
+## 2026-10-10 18:40 (America/Lima) - GATE-0: corrección PHPStan (11 errores) en feat/integration
+
+- Decisión humana: corregir los 11 errores ahora. Sin cambiar comportamiento de auth, scopes `clinic_id`, auditoría ni cifrado; sin borrar tests.
+- Correcciones (cambios mínimos):
+  1. `app/Auth/ClinicAwareUserProvider.php` (return.type x2): `first()` se narra con `instanceof Authenticatable` antes de devolver. Misma consulta, mismo `withoutGlobalScope('clinic')`.
+  2. `app/Console/Commands/SecurityProductionSmokeCommand.php` (larastan.noEnvCallsOutsideOfConfig): `env('LOG_LEVEL')` pasa a `config('logging.channels.stack.level')`, que lee la misma variable.
+  3. `app/Models/Concerns/BelongsToClinic.php` (deadCode.unreachable): el chequeo de «modelo User» compara la tabla (`users`) en lugar de `instanceof`. Misma lógica: el login sigue sin filtrar por clínica.
+  4. `app/Services/AuditLogger.php` (function.alreadyNarrowedType x2): `is_numeric` sobre `getAttribute('clinic_id')` (tipo mixto) en vez de la propiedad tipada. Mismo resultado.
+  5. `app/Services/PaymentService.php` (nullCoalesce.offset): `$data['method']` sin `?? null`; la forma del array ya lo exige.
+  6. `app/Services/PinLogin.php` (property.notFound `TrustedDevice::$clinic_id`): `@property int $clinic_id` en `app/Models/TrustedDevice.php` (la columna existe).
+  7. `app/Support/OdontogramBudgetPreview.php` (nullsafe.neverNull, identical.alwaysFalse x2): **no tocado** (ODO congelado). Excepción documentada en `phpstan-baseline.neon` (incluido desde `phpstan.neon`), solo para ese archivo, con `count` por identificador. Quitar al corregir en GATE-O.
+- Verificación: `vendor/bin/pint --test` passed; `php -d memory_limit=1G vendor/bin/phpstan analyse --memory-limit=1G` exit 0 (sin errores fuera de la excepción); `php artisan test` **183 passed**; `npm run build` OK.
+- Nota: PHPStan con el límite de 128 MB de PHP falla por memoria en el worker paralelo; para CI usar `--memory-limit=1G` o `php -d memory_limit=1G`.
+- GATE-0: **OK** (con la excepción documentada del odontograma).
+
+## 2026-10-10 19:30 (America/Lima) - Oleada 1 (carriles SET y SHELL) en feat/integration
+
+- Secuencial, un solo working tree. Sin tocar odontograma, API pública de citas ni presupuesto F1-18.
+- **Carril SET**
+  - `/configuracion/servicios` (`pages/settings/services/index`): categorías, servicios con modo de cobro, afectación IGV, duración, reservable en línea y precio de lista Normal (usa `Service`, `ServiceCategory`, `ServicePrice`, `PriceList`; `PriceResolver` no se cambió). Permiso `services.manage` (ya existía; solo admin). Autorización en ruta `can:` y en cada acción con `abort_unless`. Desactivar, no borrar.
+  - `/configuracion/horarios` (`pages/settings/schedule/index`): turnos de la clínica con `ClinicHoursGuard` (sin cruce), sillones con nombre único por clínica, excepciones (feriado/vacaciones/bloqueo/horario reducido) con hora de Lima → UTC vía `ClinicClock`, y horario por profesional solo para usuarios con rol odontólogo. Permiso `settings.manage` (ya existía; solo admin).
+  - Tarjetas Servicios y Horarios en `pages/settings/index` con `@can`.
+  - Tests: `ServicesSettingsTest` (7), `ScheduleSettingsTest` (7). Cubren listado, crear/editar, código duplicado, recepción/asistente → 403, aislamiento entre clínicas, feriado de día completo en UTC.
+- **Carril SHELL**
+  - `navigation.blade.php`: ítems con permiso (Caja solo `cash.open_close`; Ajustes si tiene alguna sección). Antes el asistente veía enlaces que daban 403. Caja marca activo también para `patients.payment` y `payments.*` (cobros y recibo). Placeholders intactos. Tests `NavigationVisibilityTest` (3).
+  - Tema claro/oscuro: ya existía (script en `partials/head` antes de pintar + toggle en rail escritorio). No se cambió.
+- **Bug encontrado y corregido:** `addException` usaba `??` con «Hasta» vacío (`''`), la fecha de fin quedaba vacía y la excepción de un día fallaba. Ahora `?:`.
+- **Verificación**
+  - `pint --test` passed. `phpstan analyse --memory-limit=1G` exit 0. `npm run build` OK.
+  - `php artisan test`: 200 passed (base 183; +17 nuevos).
+  - Navegador (BD de desarrollo, admin): `/configuracion/servicios` y `/configuracion/horarios` renderizan a escritorio (screenshot), y la barra móvil muestra 5 accesos (Inicio, Agenda, Pacientes, Caja, Ajustes). Verificación de 390 px incompleta: la captura no quedó bien encuadrada tras la emulación. Login/pacientes/agenda/caja: cubiertos por los tests existentes (`AgendaPageTest`, `PatientPagesTest`, `CashierPageTest`), no revisados a mano en navegador.
+- **Riesgo observado:** un test de `ServicesSettingsTest` falló una vez con `Deadlock found` en `model_has_roles` (transitorio, la segunda corrida pasó). Revisar si vuelve.
+- **Pendientes / no hecho:** auditoría de cambios de servicios y horarios (`AuditLogger`); toggle de tema en móvil (dentistas y asistentes no ven Ajustes en móvil); IGV del catálogo solo por servicio, sin ajuste global (`tax_settings.manage` sin modelo); revisión de contraste y foco de tablas con last-20-percent y web-design-guidelines sin completar.
+
+## 2026-10-10 20:00 (America/Lima) - Oleada 2: HUB paciente + deudas de Oleada 1 en feat/integration
+
+- **Ficha `/pacientes/{id}`** (`pages/patients/show`): pestañas Resumen · Datos · Administración · Galería · Timeline. Estado en URL (`?tab=`, `#[Url]`), tab desconocido cae en Resumen. Accesible: `role=tablist`/`tab`/`tabpanel`, `aria-selected`, roving tabindex, flechas izquierda/derecha por Alpine. Scroll horizontal en móvil.
+  - Resumen: alertas médicas solo con `clinical.view` (a recepción se le muestra un aviso, no las alertas). Próxima cita y última atención con `Appointment::visibleTo`. Saldo con `PatientBalance` solo con `payments.view`. Enlaces HC y odontograma (solo enlace, la pestaña odontograma no se tocó). Acciones Agendar, Cobrar, Editar.
+  - Datos: documento, apodo (`preferred_name`), nacimiento y edad, sexo, celular, correo, dirección, distrito, ubigeo, ocupación, apoderado. Todo viene de columnas que ya existían en `patients`; no hay migración nueva.
+  - Administración: estado y archivo/reactivación (`archive`). Antecedentes solo con `clinical.view`. Actividad reciente paginada (10) de `audit_logs` solo con `audit.view`.
+  - Galería: solo con `clinical.view`, lista de `patient_files` con estado vacío. La subida de archivos no existe aún.
+  - Timeline: stub con estado vacío.
+  - Se quitaron de la cabecera «Cobrar» y «Editar» porque ya están en Resumen (evitar duplicados).
+- **Alta/edición**: campos apodo, ocupación, dirección y distrito, en dos columnas en escritorio y una en móvil. Se guardan en `CreatePatient` y en la actualización. Las reglas de validación de `PatientPolicy` y de `CreatePatient` no cambian.
+- **Deuda Oleada 1**
+  - Auditoría: `settings.services.created|updated` en guardar, activar y categorías; `settings.schedule.updated` en turnos, sillones, excepciones y horario por profesional. Tests que comprueban el registro.
+  - Tema en móvil: franja superior `nav:hidden` en flujo normal, con `x-theme-toggle`. No tapa contenido.
+  - Deadlock `model_has_roles`/`permissions`: `SHOW ENGINE INNODB STATUS` muestra dos transacciones de `Permission::findOrCreate` del seeder de roles, a la vez, sobre `clinica_dental_test` (`insert into permissions ... patients.view` vs `patients.update`). Causa: dos procesos de pruebas en paralelo sobre la misma BD de test. No es código de la app. Mitigación: no lanzar dos `php artisan test` a la vez; el seeder de roles sigue en `beforeEach`. No se cambió la estrategia de BD.
+- **Bugs encontrados y corregidos en esta oleada**
+  - En tests, un texto no coincidía con mayúsculas (`No tienes permiso…`).
+  - Al editar scripts de tests con PowerShell (`Set-Content -Encoding UTF8` sobre contenido leído en ANSI) se doblemente codificaron acentos en tres archivos de test. Corregido releyendo los bytes, y ya no hay `Ã` en el repo.
+  - `PatientPagesTest` esperaba el texto «No tienes permiso para ver la anamnesis» en la ficha. Se mantiene en el resumen para quien no tiene permiso clínico.
+- **Verificación**
+  - `pint` passed. `php artisan test`: **209 passed** (antes 200). `phpstan analyse --memory-limit=1G`: exit 0. `npm run build`: OK.
+  - Navegador en `127.0.0.1:8032`, admin con BD de desarrollo: Resumen, Datos y Administración en escritorio (1440 aprox.); en móvil (390), barra inferior de 5 accesos, franja con tema y pestaña Administración con paginación. La captura de móvil no quedó bien encuadrada, así que no confirmo visualmente el scroll de pestañas a 390.
+  - No se probó navegador como recepción. La cobertura de permisos está en `PatientHubTest`.
+- **Pendientes / no hecho**: chips de antecedentes/alergias en el formulario; selector de ubigeo (falta catálogo); `Agendar` lleva a la agenda sin preseleccionar paciente (la agenda no lee query); timeline real; subida de archivos a la galería; contraste y foco revisados por código, no con herramienta de accesibilidad.
+
+## 2026-10-11 00:20 (America/Lima) - Oleada 3: plan de tratamiento y presupuesto en feat/integration
+
+- Sin tocar odontograma ni sugerencias desde hallazgos (ODO / Prompt 6E). Ítems manuales desde catálogo; pieza o zona en texto libre (`tooth_fdi`).
+- **3a backend** (migraciones nuevas; ninguna migración antigua editada)
+  - `2026_10_12_100000_create_treatment_plan_tables`: `treatment_plans` (status draft/pending/active/completed/closed, closure_reason) y `treatment_plan_items` (status pending/accepted/done, quantity, unit_price y discount en DECIMAL(12,2)).
+  - `2026_10_12_100001_extend_quotes_for_budgets`: amplía `quotes` (plan_id, sent_at, expires_at, decision_reason) y crea `quote_items`. El stub de F1-12 y `payment_allocations` no cambian.
+  - `2026_10_12_100002_add_plan_item_foreign_key`: FK `appointment_plan_items.treatment_plan_item_id`, la que F1-07 dejó pendiente. La tabla estaba vacía; si hubiera huérfanos, la migración fallaría.
+  - Estados de presupuesto: los valores del stub se conservan (draft, accepted, cancelled) y se añaden sent, rejected, expired. `QuoteStatus::label()` en español.
+  - Servicios: `TreatmentPlanService` (crear, añadir/quitar ítem, confirmar, marcar ítem, cerrar) y `QuoteService` (crear desde plan, sincronizar borrador, enviar, aceptar, rechazar, cancelar, caducar). Transiciones con `lockForUpdate`. Importes con `Money` (cantidad × precio, descuento, redondeo HALF_UP a 2 decimales). Precio desde `PriceResolver`; sin precio en lista Normal el servicio se rechaza.
+  - Caducidad a 30 días desde el envío. Al caducar, el plan vuelve a borrador y puede generar nueva versión. Versiones: mismo número, `version + 1`.
+  - Auditoría con `AuditLogger`: plan.created, plan.item_added/removed, plan.confirmed, plan.activated, plan.completed, plan.closed, plan.returned_to_draft, quote.sent/accepted/rejected/cancelled/expired, plan.item_status.
+  - Permisos: se añadieron `plans.view`, `quotes.view` y `quotes.send` (la BD ya tenía `plans.manage`, `quotes.manage` y `quotes.accept`). Admin: todos. Odontólogo: ver, gestionar planes y presupuestos, enviar, aceptar. Recepción: ver, enviar y aceptar presupuestos (no gestiona planes). Asistente: solo ver. `RolesAndPermissionsTest` pasa de 36 a 39 permisos.
+  - Policies nuevas: `TreatmentPlanPolicy`, `QuotePolicy`.
+- **3b UI**: pestaña «Plan y presupuesto» en la ficha. Componente `livewire/patients/plan-panel` con planes, ítems, confirmación con resumen, presupuestos con Enviar / Aceptar / Rechazar / Cancelar y cierre de plan. Errores de negocio en `form`. Verificado en navegador a 1440 (estructura y render); 390 sin captura.
+- **3c finanzas**: el cobro ya imputa solo a presupuestos aceptados (`PaymentService`). Los presupuestos que nacen de un plan aparecen en `suggestAllocations` sin cambios. El saldo sigue en Resumen (`PatientBalance`).
+- **Tests**: `TreatmentBudgetFlowTest` (12) cubre flujo feliz, edición bloqueada tras envío, rechazo con nueva versión, caducidad, cancelación con motivo, cálculo de montos y descuento, permisos por rol, aislamiento por clínica y el flujo plan → presupuesto → abono. `PlanPanelTest` (4).
+- **Bugs corregidos**
+  - `PaymentServiceTest` y el flujo de cobro usaban `now()` en UTC; a partir de ~19:00 Lima la fecha caía en mañana y fallaba «fecha futura». Ahora usan `ClinicClock::today()`.
+  - Un plan creado con `create()` perdía `clinic_id` por estar en `$guarded`; en tests se usa `forceFill`.
+  - La caducidad se revertía al lanzar excepción dentro de la transacción; ahora se devuelve el presupuesto con estado Caducado.
+- **Verificación**: `pint` limpio. `php artisan test`: **225 passed** (antes 209). `phpstan analyse --memory-limit=1G`: exit 0. `npm run build`: OK.
+- **Pendientes / riesgos**: PDF del presupuesto (F1-18); ítems de plan sin tratamiento de catálogo (solo catálogo); el plan no se completa por cobro total, solo por ítems hechos; el cierre del plan cancela presupuestos abiertos sin confirmación extra; la lista de servicios del panel no muestra precio; no se probó la vista a 390 px ni como recepción en navegador.
+
+## 2026-10-12 (America/Lima) — Integrar sala de espera (TV) en feat/integration → main
+
+- **Causa desaparición nav/TV:** módulo vivía solo en `feat/waiting-room` (`6930b4a`); `feat/integration` no tenía `routes/modules/waiting-room.php` ni ítem campana en nav.
+- **Qué se integró:** rutas `/sala-espera`, `/tv/{code}?token=`, admin pantallas-TV, rediseño 1920×1080, `display_screens.manage`, `rooms.short_code`, `WaitingRoomDemoSeeder`, comando `waiting-room:tv-url`, doc `docs/modulos/pantalla-sala-espera.md`.
+- **Tests:** `tests/Feature/WaitingRoom/*`, `TvDisplayNameTest`, permisos 41.
+- **Merge:** commit en `feat/integration` y merge a `main` (humanos: `git push` cuando toque).

@@ -12,10 +12,12 @@ use App\Support\ClinicClock;
 use App\Support\Money;
 use App\Support\MoneyFormatter;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component
 {
+    #[Locked]
     public Patient $patient;
 
     public string $amount = '';

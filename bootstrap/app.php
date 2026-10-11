@@ -2,6 +2,8 @@
 
 use App\Exceptions\DomainRuleException;
 use App\Http\Middleware\EnsurePasswordChanged;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\ValidateDisplayScreenToken;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -21,7 +23,12 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
+            SecurityHeaders::class,
             EnsurePasswordChanged::class,
+        ]);
+
+        $middleware->alias([
+            'display.token' => ValidateDisplayScreenToken::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

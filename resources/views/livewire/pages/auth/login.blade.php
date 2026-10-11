@@ -13,12 +13,18 @@ new #[Layout('layouts.guest')] class extends Component
 
     public function with(): array
     {
-        $trusted = app(TrustedDevices::class)->findCurrent() !== null;
+        $device = app(TrustedDevices::class)->findCurrent();
 
         return [
-            'trustedDevice' => $trusted,
-            'pinUsers' => $trusted
-                ? User::query()->where('is_active', true)->whereNotNull('pin_hash')->orderBy('name')->get(['name', 'email'])
+            'trustedDevice' => $device !== null,
+            'pinUsers' => $device !== null
+                ? User::query()
+                    ->withoutGlobalScope('clinic')
+                    ->where('clinic_id', $device->clinic_id)
+                    ->where('is_active', true)
+                    ->whereNotNull('pin_hash')
+                    ->orderBy('name')
+                    ->get(['name', 'email'])
                 : collect(),
         ];
     }

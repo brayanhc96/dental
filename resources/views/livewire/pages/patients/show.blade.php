@@ -2,17 +2,55 @@
 
 use App\Actions\Patients\ArchivePatient;
 use App\Actions\Patients\UnarchivePatient;
+use App\Enums\AppointmentStatus;
+use App\Enums\PatientStatus;
+use App\Models\Appointment;
+use App\Models\AuditLog;
 use App\Models\Patient;
+use App\Models\PatientFile;
+use App\Services\AuditLogger;
+use App\Services\PatientBalance;
+use App\Support\ClinicClock;
+use App\Support\MoneyFormatter;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\Url;
 use Livewire\Volt\Component;
+use Livewire\WithPagination;
 
 new #[Layout('layouts.app')] class extends Component
 {
+    use WithPagination;
+
+    /** Pestañas de la ficha (orden fijo). Clave = valor en la URL (?tab=). */
+    public const TABS = [
+        'resumen' => 'Resumen',
+        'datos' => 'Datos',
+        'plan' => 'Plan y presupuesto',
+        'administracion' => 'Administración',
+        'galeria' => 'Galería',
+        'timeline' => 'Timeline',
+    ];
+
+    #[Locked]
     public Patient $patient;
 
-    public function mount(Patient $patient): void
+    #[Url(as: 'tab', history: true, except: 'resumen')]
+    public string $tab = 'resumen';
+
+    public function mount(Patient $patient, AuditLogger $audit): void
     {
+        $this->authorize('view', $patient);
         $this->patient = $patient->load('medicalHistory');
+        $this->tab = array_key_exists($this->tab, self::TABS) ? $this->tab : 'resumen';
+        $audit->log('patients.viewed', $patient);
+    }
+
+    public function selectTab(string $tab): void
+    {
+        if (array_key_exists($tab, self::TABS)) {
+            $this->tab = $tab;
+        }
     }
 
     public function archive(ArchivePatient $action): void
@@ -26,6 +64,62 @@ new #[Layout('layouts.app')] class extends Component
         abort_unless(auth()->user()?->can('archive', $this->patient), 403);
         $this->patient = $action->execute($this->patient)->load('medicalHistory');
     }
+
+    public function with(): array
+    {
+        $user = auth()->user();
+        $canClinical = $user?->can('clinical.view') ?? false;
+        $data = [
+            'canClinical' => $canClinical,
+            'canPayments' => $user?->can('payments.view') ?? false,
+            'canAudit' => $user?->can('audit.view') ?? false,
+            'tabs' => self::TABS,
+        ];
+
+        if ($this->tab === 'resumen') {
+            $data['alerts'] = $canClinical ? $this->patient->medicalAlerts($user) : [];
+            $data['nextAppointment'] = Appointment::query()
+                ->visibleTo($user)
+                ->where('patient_id', $this->patient->id)
+                ->whereIn('status', [AppointmentStatus::Scheduled, AppointmentStatus::Confirmed])
+                ->where('starts_at', '>=', now())
+                ->orderBy('starts_at')
+                ->first();
+            $data['lastAttention'] = Appointment::query()
+                ->visibleTo($user)
+                ->where('patient_id', $this->patient->id)
+                ->where('status', AppointmentStatus::Completed)
+                ->orderByDesc('starts_at')
+                ->first();
+            if ($data['canPayments']) {
+                $balance = app(PatientBalance::class);
+                $data['owed'] = MoneyFormatter::format($balance->owed($this->patient));
+                $data['credit'] = MoneyFormatter::format($balance->credit($this->patient));
+            }
+        }
+
+        if ($this->tab === 'galeria' && $canClinical) {
+            $data['files'] = PatientFile::query()
+                ->where('patient_id', $this->patient->id)
+                ->orderByDesc('taken_on')
+                ->orderByDesc('id')
+                ->limit(60)
+                ->get();
+        }
+
+        if ($this->tab === 'administracion') {
+            $data['auditLogs'] = $data['canAudit']
+                ? AuditLog::query()
+                    ->with('user')
+                    ->where('auditable_type', $this->patient->getMorphClass())
+                    ->where('auditable_id', $this->patient->id)
+                    ->latest('created_at')
+                    ->paginate(10, ['*'], 'auditPage')
+                : null;
+        }
+
+        return $data;
+    }
 }; ?>
 
 <div>
@@ -35,68 +129,255 @@ new #[Layout('layouts.app')] class extends Component
                 <a href="{{ route('patients.clinical', $patient) }}" wire:navigate class="btn-outline">Historia clínica</a>
                 <a href="{{ route('patients.odontogram', $patient) }}" wire:navigate class="btn-outline">Odontograma</a>
             @endcan
-            @can('registerPayment', $patient)
-                <a href="{{ route('patients.payment', $patient) }}" wire:navigate class="btn-primary">Registrar cobro</a>
-            @endcan
-            @can('issue-prescription', $patient)
-                <a href="{{ route('patients.prescription.pdf', $patient) }}" class="btn-outline">Descargar receta</a>
-            @endcan
-            @can('issue-consent', $patient)
-                <a href="{{ route('patients.consent.pdf', $patient) }}" class="btn-outline">Descargar consentimiento</a>
-            @endcan
-            @can('update', $patient)
-                <a href="{{ route('patients.edit', $patient) }}" wire:navigate class="btn-outline">Editar</a>
-            @endcan
-            @can('archive', $patient)
-                @if ($patient->status === App\Enums\PatientStatus::Archived)
-                    <button type="button" wire:click="unarchive" class="btn-outline">Reactivar</button>
-                @else
-                    <button type="button" wire:click="archive" class="btn-outline">Archivar</button>
-                @endif
-            @endcan
         </x-slot:actions>
     </x-page-header>
 
     <div class="mb-4"><x-badge-status :status="$patient->status" /></div>
 
-    @php($alerts = $patient->medicalAlerts())
-    @if ($alerts !== [])
-        <div class="mb-4 rounded-lg border border-warn/30 bg-warn-50 px-4 py-3 text-sm text-ink" role="status">
-            <p class="font-semibold">Alertas médicas</p>
-            <ul class="mt-1 list-disc pl-5">
-                @foreach ($alerts as $alert)
-                    <li>{{ $alert }}</li>
-                @endforeach
-            </ul>
+    {{-- Pestañas: role=tablist con foco por flechas (manual: Enter o espacio activa). Desplazables en móvil. --}}
+    <div role="tablist" aria-label="Secciones de la ficha"
+         x-on:keydown.right.prevent="($event.target.nextElementSibling ?? $el.firstElementChild).focus()"
+         x-on:keydown.left.prevent="($event.target.previousElementSibling ?? $el.lastElementChild).focus()"
+         class="-mx-4 mb-5 flex gap-1 overflow-x-auto border-b border-line px-4 xs:mx-0 xs:px-0">
+        @foreach ($tabs as $key => $label)
+            <button type="button" role="tab" id="tab-{{ $key }}" aria-controls="panel-{{ $key }}"
+                    aria-selected="{{ $tab === $key ? 'true' : 'false' }}" tabindex="{{ $tab === $key ? 0 : -1 }}"
+                    wire:click="selectTab('{{ $key }}')"
+                    @class(['shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors',
+                            'border-accent text-ink' => $tab === $key,
+                            'border-transparent text-mute hover:text-ink' => $tab !== $key])>
+                {{ $label }}
+            </button>
+        @endforeach
+    </div>
+
+    {{-- Resumen --}}
+    @if ($tab === 'resumen')
+        <div role="tabpanel" id="panel-resumen" aria-labelledby="tab-resumen" tabindex="0" class="grid gap-4 nav:grid-cols-2">
+            <section class="card p-5 nav:col-span-2" aria-labelledby="alerts-title">
+                <h2 id="alerts-title" class="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Alertas médicas</h2>
+                @if (! $canClinical)
+                    <p class="text-sm text-mute">No tienes permiso para ver la anamnesis completa ni las alertas clínicas. Pídele a administración el acceso a la historia clínica.</p>
+                @elseif ($alerts === [])
+                    <p class="text-sm text-ink-2">Sin alertas registradas.</p>
+                @else
+                    <ul class="list-disc space-y-1 pl-5 text-sm text-ink" role="status">
+                        @foreach ($alerts as $alert)
+                            <li>{{ $alert }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
+
+            <section class="card p-5" aria-labelledby="visits-title">
+                <h2 id="visits-title" class="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Citas</h2>
+                <dl class="space-y-3 text-sm">
+                    <div>
+                        <dt class="text-mute">Próxima cita</dt>
+                        <dd class="text-ink">
+                            @if ($nextAppointment)
+                                {{ \App\Support\ClinicClock::toLocal($nextAppointment->starts_at)->format('d/m/Y H:i') }}
+                                @if ($nextAppointment->dentist) · {{ $nextAppointment->dentist->name }} @endif
+                            @else
+                                <span class="text-mute">Sin cita programada.</span>
+                            @endif
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-mute">Última atención</dt>
+                        <dd class="text-ink">
+                            @if ($lastAttention)
+                                {{ \App\Support\ClinicClock::toLocal($lastAttention->starts_at)->format('d/m/Y') }}
+                            @elseif ($patient->last_visit_on)
+                                {{ $patient->last_visit_on->format('d/m/Y') }}
+                            @else
+                                <span class="text-mute">Aún no hay atenciones registradas.</span>
+                            @endif
+                        </dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="card p-5" aria-labelledby="balance-title">
+                <h2 id="balance-title" class="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Saldo</h2>
+                @if ($canPayments)
+                    <dl class="space-y-2 text-sm">
+                        <div class="flex justify-between gap-4"><dt class="text-mute">Pendiente</dt><dd class="tabular-nums text-ink">{{ $owed }}</dd></div>
+                        <div class="flex justify-between gap-4"><dt class="text-mute">A favor</dt><dd class="tabular-nums text-ink">{{ $credit }}</dd></div>
+                    </dl>
+                @else
+                    <p class="text-sm text-mute">Sin permiso para ver cobros.</p>
+                @endif
+            </section>
+
+            <section class="card p-5" aria-labelledby="clinical-title">
+                <h2 id="clinical-title" class="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Clínico</h2>
+                @if ($canClinical)
+                    <div class="flex flex-wrap gap-2">
+                        <a href="{{ route('patients.clinical', $patient) }}" wire:navigate class="btn-outline">Historia clínica</a>
+                        <a href="{{ route('patients.odontogram', $patient) }}" wire:navigate class="btn-outline">Odontograma</a>
+                    </div>
+                @else
+                    <p class="text-sm text-mute">Sin acceso a la historia clínica.</p>
+                @endif
+            </section>
+
+            <section class="card p-5 nav:col-span-2" aria-labelledby="quick-title">
+                <h2 id="quick-title" class="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Acciones rápidas</h2>
+                <div class="flex flex-wrap gap-2">
+                    @can('appointments.manage')
+                        <a href="{{ route('appointments.index') }}" wire:navigate class="btn-outline">Agendar</a>
+                    @endcan
+                    @can('registerPayment', $patient)
+                        <a href="{{ route('patients.payment', $patient) }}" wire:navigate class="btn-outline">Cobrar</a>
+                    @endcan
+                    @can('update', $patient)
+                        <a href="{{ route('patients.edit', $patient) }}" wire:navigate class="btn-outline">Editar datos</a>
+                    @endcan
+                </div>
+            </section>
         </div>
     @endif
 
-    <div class="grid gap-4 lg:grid-cols-2">
-        <section class="card p-5">
-            <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Datos</h2>
-            <dl class="space-y-2 text-sm">
-                <div class="flex justify-between gap-4"><dt class="text-mute">Documento</dt><dd>{{ $patient->document_type->label() }} {{ $patient->document_number }}</dd></div>
-                <div class="flex justify-between gap-4"><dt class="text-mute">Nacimiento</dt><dd>{{ $patient->birth_date?->format('d/m/Y') ?? '—' }} @if ($patient->age !== null) ({{ $patient->age }} años) @endif</dd></div>
-                <div class="flex justify-between gap-4"><dt class="text-mute">Celular</dt><dd>{{ $patient->phone_e164 ?: '—' }}</dd></div>
-                <div class="flex justify-between gap-4"><dt class="text-mute">Correo</dt><dd>{{ $patient->email ?: '—' }}</dd></div>
+    {{-- Datos --}}
+    @if ($tab === 'datos')
+        <div role="tabpanel" id="panel-datos" aria-labelledby="tab-datos" tabindex="0" class="card p-5">
+            <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Datos personales</h2>
+            <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+                <div><dt class="text-mute">Documento</dt><dd class="text-ink">{{ $patient->document_type->label() }} {{ $patient->document_number }}</dd></div>
+                <div><dt class="text-mute">Nombre completo</dt><dd class="text-ink">{{ $patient->full_name }}</dd></div>
+                <div><dt class="text-mute">Apodo</dt><dd class="text-ink">{{ $patient->preferred_name ?: '—' }}</dd></div>
+                <div><dt class="text-mute">Nacimiento</dt><dd class="text-ink">{{ $patient->birth_date?->format('d/m/Y') ?? '—' }} @if ($patient->age !== null) ({{ $patient->age }} años) @endif</dd></div>
+                <div><dt class="text-mute">Sexo</dt><dd class="text-ink">{{ $patient->sex?->label() ?? '—' }}</dd></div>
+                <div><dt class="text-mute">Celular</dt><dd class="text-ink">{{ $patient->phone_e164 ?: '—' }}</dd></div>
+                <div><dt class="text-mute">Correo</dt><dd class="break-all text-ink">{{ $patient->email ?: '—' }}</dd></div>
+                <div><dt class="text-mute">Dirección</dt><dd class="text-ink">{{ $patient->address ?: '—' }}</dd></div>
+                <div><dt class="text-mute">Distrito</dt><dd class="text-ink">{{ $patient->district ?: '—' }}</dd></div>
+                <div><dt class="text-mute">Ubigeo</dt><dd class="text-ink">{{ $patient->ubigeo ?: '—' }}</dd></div>
+                <div><dt class="text-mute">Ocupación</dt><dd class="text-ink">{{ $patient->occupation ?: '—' }}</dd></div>
                 @if ($patient->guardian_name)
-                    <div class="flex justify-between gap-4"><dt class="text-mute">Apoderado</dt><dd>{{ $patient->guardian_name }}</dd></div>
+                    <div><dt class="text-mute">Apoderado</dt><dd class="text-ink">{{ $patient->guardian_name }}</dd></div>
                 @endif
             </dl>
-        </section>
-
-        <section class="card p-5">
-            <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Anamnesis</h2>
-            @can('viewClinical', $patient)
-                @php($history = $patient->medicalHistory)
-                <dl class="space-y-2 text-sm">
-                    <div><dt class="text-mute">Alergias</dt><dd>{{ $history?->has_allergies ? ($history->allergies ?: 'Sí') : 'No registradas' }}</dd></div>
-                    <div><dt class="text-mute">Medicación</dt><dd>{{ $history?->current_medications ?: '—' }}</dd></div>
-                    <div><dt class="text-mute">Motivo de consulta</dt><dd>{{ $history?->reason_for_visit ?: '—' }}</dd></div>
-                </dl>
-            @else
-                <p class="text-sm text-mute">No tienes permiso para ver la anamnesis completa. Las alertas de arriba sí se muestran.</p>
+            @can('update', $patient)
+                <div class="mt-5">
+                    <a href="{{ route('patients.edit', $patient) }}" wire:navigate class="btn-outline">Editar datos</a>
+                </div>
             @endcan
-        </section>
-    </div>
+        </div>
+    @endif
+
+    {{-- Plan y presupuesto (Oleada 3b): panel propio; el odontograma no participa. --}}
+    @if ($tab === 'plan')
+        <div role="tabpanel" id="panel-plan" aria-labelledby="tab-plan" tabindex="0">
+            @can('plans.view')
+                <livewire:patients.plan-panel :patient-id="$patient->id" :key="'plan-'.$patient->id" />
+            @else
+                <p class="card p-5 text-sm text-mute">No tienes permiso para ver planes ni presupuestos.</p>
+            @endcan
+        </div>
+    @endif
+
+    {{-- Administración --}}
+    @if ($tab === 'administracion')
+        <div role="tabpanel" id="panel-administracion" aria-labelledby="tab-administracion" tabindex="0" class="grid gap-4 nav:grid-cols-2">
+            <section class="card p-5" aria-labelledby="status-title">
+                <h2 id="status-title" class="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Estado</h2>
+                <p class="text-sm text-ink">{{ $patient->status->label() }}@if ($patient->archived_at) · archivado el {{ \App\Support\ClinicClock::toLocal($patient->archived_at)->format('d/m/Y') }}@endif</p>
+                @can('archive', $patient)
+                    <div class="mt-4">
+                        @if ($patient->status === \App\Enums\PatientStatus::Archived)
+                            <button type="button" wire:click="unarchive" wire:confirm="¿Reactivar este paciente?" class="btn-outline">Reactivar paciente</button>
+                        @else
+                            <button type="button" wire:click="archive" wire:confirm="¿Archivar este paciente? Podrás reactivarlo después." class="btn-outline">Archivar paciente</button>
+                        @endif
+                    </div>
+                @else
+                    <p class="mt-3 text-sm text-mute">Sin permiso para archivar pacientes.</p>
+                @endcan
+            </section>
+
+            <section class="card p-5" aria-labelledby="history-title">
+                <h2 id="history-title" class="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Antecedentes</h2>
+                @if ($canClinical)
+                    @php($history = $patient->medicalHistory)
+                    <dl class="space-y-2 text-sm">
+                        <div><dt class="text-mute">Alergias</dt><dd class="text-ink">{{ $history?->has_allergies ? ($history->allergies ?: 'Sí') : 'No registradas' }}</dd></div>
+                        <div><dt class="text-mute">Condiciones</dt><dd class="flex flex-wrap gap-1 pt-1">
+                            @forelse ($history?->conditions ?? [] as $condition)
+                                <span class="rounded-full border border-line px-2 py-0.5 text-xs text-ink-2">{{ $condition === 'other' ? ($history->conditions_other ?: 'Otra') : $condition }}</span>
+                            @empty
+                                <span class="text-mute">Ninguna registrada</span>
+                            @endforelse
+                        </dd></div>
+                    </dl>
+                @else
+                    <p class="text-sm text-mute">Sin acceso a antecedentes clínicos.</p>
+                @endif
+            </section>
+
+            <section class="card p-5 nav:col-span-2" aria-labelledby="audit-title">
+                <h2 id="audit-title" class="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Actividad reciente</h2>
+                @if (! $canAudit)
+                    <p class="text-sm text-mute">Solo administración ve el registro de actividad.</p>
+                @elseif ($auditLogs->isEmpty())
+                    <p class="text-sm text-mute">Todavía no hay actividad registrada para este paciente.</p>
+                @else
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[480px] text-left text-sm">
+                            <thead class="text-xs uppercase tracking-wide text-mute">
+                                <tr>
+                                    <th scope="col" class="px-3 py-2 font-medium">Cuándo</th>
+                                    <th scope="col" class="px-3 py-2 font-medium">Quién</th>
+                                    <th scope="col" class="px-3 py-2 font-medium">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($auditLogs as $log)
+                                    <tr class="border-t border-line">
+                                        <td class="px-3 py-2 tabular-nums">{{ \App\Support\ClinicClock::toLocal($log->created_at)->format('d/m/Y H:i') }}</td>
+                                        <td class="px-3 py-2">{{ $log->user?->name ?? 'Sistema' }}</td>
+                                        <td class="px-3 py-2">{{ $log->action }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-3">{{ $auditLogs->onEachSide(1)->links() }}</div>
+                @endif
+            </section>
+        </div>
+    @endif
+
+    {{-- Galería --}}
+    @if ($tab === 'galeria')
+        <div role="tabpanel" id="panel-galeria" aria-labelledby="tab-galeria" tabindex="0" class="card p-5">
+            @if (! $canClinical)
+                <p class="text-sm text-mute">Las fotos y radiografías son parte de la historia clínica. No tienes permiso para verlas.</p>
+            @elseif ($files->isEmpty())
+                <x-empty-state icon="ph-images" title="Todavía no hay fotos ni radiografías">
+                    Aquí aparecerán las imágenes clínicas de este paciente. La subida de archivos llega en una oleada posterior.
+                </x-empty-state>
+            @else
+                <ul class="grid gap-3 sm:grid-cols-2 nav:grid-cols-3">
+                    @foreach ($files as $file)
+                        <li class="rounded-lg border border-line p-3 text-sm">
+                            <p class="font-semibold text-ink">{{ $file->category->label() }}</p>
+                            <p class="truncate text-mute">{{ $file->original_name }}</p>
+                            <p class="text-xs text-mute">{{ $file->taken_on?->format('d/m/Y') ?? 'Sin fecha' }}</p>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+    @endif
+
+    {{-- Timeline --}}
+    @if ($tab === 'timeline')
+        <div role="tabpanel" id="panel-timeline" aria-labelledby="tab-timeline" tabindex="0" class="card p-5">
+            <x-empty-state icon="ph-clock-counter-clockwise" title="Línea de tiempo en preparación">
+                Aquí se verán citas, notas, cobros y cambios en orden de fecha. Por ahora la actividad está en Administración.
+            </x-empty-state>
+        </div>
+    @endif
 </div>

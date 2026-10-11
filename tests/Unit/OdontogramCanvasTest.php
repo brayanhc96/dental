@@ -91,11 +91,11 @@ test('la pintura colorea caras, figuras, siglas y anillo según la condición', 
     $fracture = (new OdontogramFinding)->forceFill([
         'finding_code' => 'fractura', 'origin' => 'tooth', 'condition' => 'bad', 'tooth' => 16,
     ]);
-    $fusion = (new OdontogramFinding)->forceFill([
-        'finding_code' => 'fusion', 'origin' => 'tooth', 'condition' => 'good', 'tooth' => 11,
+    $geminacion = (new OdontogramFinding)->forceFill([
+        'finding_code' => 'geminacion', 'origin' => 'tooth', 'condition' => 'good', 'tooth' => 11,
     ]);
 
-    $paint = OdontogramCanvas::paint([$caries, $fracture, $fusion]);
+    $paint = OdontogramCanvas::paint([$caries, $fracture, $geminacion]);
 
     expect($paint['teeth'][16]['faces'])->toHaveKeys(['O', 'M'])
         ->and($paint['teeth'][16]['faces']['O'])->toBe(['condition' => 'bad', 'style' => 'fill'])
@@ -103,6 +103,62 @@ test('la pintura colorea caras, figuras, siglas y anillo según la condición', 
         ->and($paint['teeth'][16]['symbols'])->toBe([['kind' => 'fracture', 'condition' => 'bad']])
         ->and($paint['teeth'][16]['count'])->toBe(2)
         ->and($paint['teeth'][11]['ring'])->toBe('good');
+});
+
+test('la fusión abarca dos piezas: un óvalo sobre cada número, sin dibujar en la corona', function () {
+    $fusion = (new OdontogramFinding)->forceFill([
+        'finding_code' => 'fusion', 'origin' => 'between', 'condition' => 'good', 'tooth' => 11, 'tooth_to' => 12,
+    ]);
+
+    $paint = OdontogramCanvas::paint([$fusion]);
+    $overlay = OdontogramCanvas::rows(Dentition::Adult, $paint['spans'])[0]['overlays'][0];
+
+    expect($paint['spans'][0]['kind'])->toBe('fusion')
+        ->and($paint['teeth'][11]['symbols'])->toBe([])
+        ->and($overlay['x2'] - $overlay['x1'])->toBe((float) OdontogramCanvas::CELL)
+        ->and($overlay['y'])->toBe(29);
+});
+
+test('sellantes dibuja fisuras y la restauración temporal conserva su contorno', function () {
+    $sealant = (new OdontogramFinding)->forceFill([
+        'finding_code' => 'sellantes', 'origin' => 'surface', 'condition' => 'good', 'tooth' => 16, 'surfaces' => ['O'],
+    ]);
+    $temporary = (new OdontogramFinding)->forceFill([
+        'finding_code' => 'restauracion_temporal', 'origin' => 'surface', 'condition' => 'bad', 'tooth' => 16, 'surfaces' => ['M'],
+    ]);
+
+    $faces = OdontogramCanvas::paint([$sealant, $temporary])['teeth'][16]['faces'];
+
+    expect($faces['O']['style'])->toBe('fissure')
+        ->and($faces['M']['style'])->toBe('outline');
+});
+
+test('la giroversión refleja el sentido antihorario en el símbolo', function () {
+    $horario = (new OdontogramFinding)->forceFill([
+        'finding_code' => 'giroversion', 'origin' => 'tooth', 'condition' => 'good', 'tooth' => 11, 'abbreviation' => 'H',
+    ]);
+    $anti = (new OdontogramFinding)->forceFill([
+        'finding_code' => 'giroversion', 'origin' => 'tooth', 'condition' => 'good', 'tooth' => 12, 'abbreviation' => 'A',
+    ]);
+
+    $paint = OdontogramCanvas::paint([$horario, $anti]);
+
+    expect($paint['teeth'][11]['symbols'][0])->toBe(['kind' => 'curve', 'condition' => 'good', 'direction' => 'H'])
+        ->and($paint['teeth'][12]['symbols'][0])->toBe(['kind' => 'curve', 'condition' => 'good', 'direction' => 'A']);
+});
+
+test('la pieza ausente lleva aspa y la extracción indicada no dibuja figura MINSA', function () {
+    $absent = (new OdontogramFinding)->forceFill([
+        'finding_code' => 'pieza_ausente', 'origin' => 'tooth', 'condition' => 'good', 'tooth' => 16, 'abbreviation' => 'DAO',
+    ]);
+    $extraction = (new OdontogramFinding)->forceFill([
+        'finding_code' => 'extraccion_indicada', 'origin' => 'tooth', 'condition' => 'bad', 'tooth' => 17,
+    ]);
+
+    $paint = OdontogramCanvas::paint([$absent, $extraction]);
+
+    expect($paint['teeth'][16]['symbols'])->toBe([['kind' => 'cross', 'condition' => 'good']])
+        ->and($paint['teeth'][17]['symbols'])->toBe([]);
 });
 
 test('un diastema o una arcada no pintan piezas: salen como figura', function () {

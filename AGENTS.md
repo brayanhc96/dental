@@ -6,7 +6,7 @@ Punto de entrada para humanos y herramientas. El contenido **completo** del prod
 
 | Orden | Archivo | Quién |
 |-------|---------|--------|
-| 1 | [`docs/agentes/REGLAS-COMPARTIDAS.md`](docs/agentes/REGLAS-COMPARTIDAS.md) | **Cursor + Claude** — mismo estilo (`.cursor/rules` + `CLAUDE.md`) |
+| 1 | [`docs/agentes/REGLAS-COMPARTIDAS.md`](docs/agentes/REGLAS-COMPARTIDAS.md) | **Cursor + Claude + Grok** — mismo estilo (`.cursor/rules` + `CLAUDE.md`) |
 | 2 | [`docs/agentes/SEGURIDAD-EDICION.md`](docs/agentes/SEGURIDAD-EDICION.md) | **Todos** — no borrar sin permiso |
 | 3 | [`docs/agentes/COMPARTIDO.md`](docs/agentes/COMPARTIDO.md) | Todos — contexto, stack, MINSA, fases |
 | 4 | [`docs/agentes/CURSOR.md`](docs/agentes/CURSOR.md) | Cursor (Grok/Composer) — día a día |
@@ -14,7 +14,7 @@ Punto de entrada para humanos y herramientas. El contenido **completo** del prod
 | 5 | [`docs/coordinacion/TAREAS.md`](docs/coordinacion/TAREAS.md) | Tablero kanban |
 | 6 | [`docs/colaboracion/COLABORACION-IA.md`](docs/colaboracion/COLABORACION-IA.md) | Bitácoras `docs/ia/` + handoff |
 | 7 | [`docs/agentes/CURSOR-CHECKLIST-FASES.md`](docs/agentes/CURSOR-CHECKLIST-FASES.md) | Cierre de fase: tests + navegador; qué ya está en M0 y qué no rehacer |
-| 0 | [`docs/agentes/INICIO-SESION.md`](docs/agentes/INICIO-SESION.md) | **Cada chat nuevo:** estado vivo (rama, commit, en curso, siguiente bloque) — Cursor + Claude |
+| 0 | [`docs/agentes/INICIO-SESION.md`](docs/agentes/INICIO-SESION.md) | **Cada chat nuevo:** estado vivo (rama, commit, en curso, siguiente bloque) — Cursor + Claude + Grok |
 | — | [`docs/agentes/GUIA-CHATS-Y-CIERRE.md`](docs/agentes/GUIA-CHATS-Y-CIERRE.md) | **Humano:** abrir/cerrar chat, commit vs stash, frases copiables |
 | — | [`docs/agentes/CURSOR-NUEVO-USUARIO.md`](docs/agentes/CURSOR-NUEVO-USUARIO.md) | **Nueva cuenta Cursor / perfil Windows:** qué viaja en el repo y cómo reinstalar Ponytail, Agent Skills, Caveman, UI |
 
@@ -22,15 +22,18 @@ Punto de entrada para humanos y herramientas. El contenido **completo** del prod
 
 - **Claude Code:** lee `CLAUDE.md` en la raíz (incluye `@` a los MD de `docs/agentes/`).
 - **Cursor / Orca:** reglas en [`.cursor/rules/`](.cursor/rules/) + guías anteriores.
+- **Grok CLI (Orca, Super Grok):** lee este AGENTS.md; antes de trabajar lee siempre docs/agentes/INICIO-SESION.md, REGLAS-COMPARTIDAS.md y SEGURIDAD-EDICION.md, y sigue CURSOR.md como guía del día a día.
 
 ## Flujo humano habitual
 
-**Cursor** (Grok/Composer) rutina UI + terminal; **Claude Opus** lo difícil. Secuencial; una tarea `en curso`. Ver `REGLAS-COMPARTIDAS.md` §2.
+**Cursor** (Grok/Composer) rutina UI + terminal; **Claude Opus** lo difícil. Secuencial; una tarea `en curso`. Ver `REGLAS-COMPARTIDAS.md` §2. Grok (Orca) puede hacer el mismo trabajo que Cursor, siempre de forma secuencial y con una sola tarea en curso.
 
 ## Coordinación viva
 
 - [`docs/coordinacion/DECISIONES.md`](docs/coordinacion/DECISIONES.md) — ADR
 - [`docs/coordinacion/MODELO-DATOS.md`](docs/coordinacion/MODELO-DATOS.md) — ERD Mermaid
+- [`docs/coordinacion/SEGURIDAD-SAAS-ROADMAP.md`](docs/coordinacion/SEGURIDAD-SAAS-ROADMAP.md) — fases A/B/C (plataforma, por módulo, pre-GA) + checklist deploy
+- [`docs/operaciones/RESPUESTA-INCIDENTES.md`](docs/operaciones/RESPUESTA-INCIDENTES.md) — respuesta a incidentes (rellenar contactos)
 
 ## Especificación de producto (cuando la subas)
 

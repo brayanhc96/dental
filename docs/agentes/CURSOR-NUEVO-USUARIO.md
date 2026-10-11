@@ -113,6 +113,26 @@ if (-not (Test-Path "$skillsRoot\.git")) {
 
 Skills bajo `%USERPROFILE%\.cursor\tools\agent-skills\skills\`.
 
+### 2b. RTK (ahorro tokens en salida bash)
+
+```powershell
+winget install rtk-ai.rtk --accept-package-agreements --accept-source-agreements
+rtk init --global --agent cursor --auto-patch
+```
+
+Cierra y reabre Cursor si el hook no aparece en `%USERPROFILE%\.cursor\hooks.json` (`preToolUse` → `rtk hook cursor`, matcher `Shell`). Verificación: `rtk --version`, luego en Agent `git status` (salida compacta). Docs: [RTK README_es](https://github.com/rtk-ai/rtk/blob/develop/README_es.md).
+
+### 2c. Graphify (grafo del repo)
+
+CLI: `pip install graphifyy` o el `graphify.exe` ya en PATH del perfil. En la raíz del proyecto:
+
+```powershell
+graphify install --platform cursor
+graphify update . --no-cluster
+```
+
+Regla del repo: `.cursor/rules/graphify.mdc` (`graphify-out/` en `.gitignore`). Skill: `%USERPROFILE%\.agents\skills\graphify\`.
+
 ### 3. Caveman full (todos los chats)
 
 En **este repo** ya está [`.cursor/rules/caveman-full.mdc`](../../.cursor/rules/caveman-full.mdc).
@@ -126,7 +146,7 @@ Para **todos los proyectos** en el perfil nuevo, copiar el mismo archivo a:
 ### 4. ui-ux-pro-max y reglas globales
 
 - Skill: instalar o clonar donde el humano ya la tenga (p. ej. marketplace/skills de Cursor, o copiar carpeta `ui-ux-pro-max` con `SKILL.md` a `%USERPROFILE%\.agents\skills\` y `%USERPROFILE%\.claude\skills\`).
-- Copiar desde **este repo** a `%USERPROFILE%\.cursor\rules\` (si faltan): `skills-global.mdc`, `stack-liviano.mdc`, `ui-ux-stack.mdc`, `agent-skills.mdc`, `model-routing.mdc`, `graphify.mdc`, `caveman-full.mdc`.
+- Copiar desde **este repo** a `%USERPROFILE%\.cursor\rules\` (si faltan): `skills-global.mdc`, `stack-liviano.mdc`, `ui-ux-stack.mdc`, `agent-skills.mdc`, `model-routing.mdc`, `graphify.mdc`, `rtk.mdc`, `caveman-ultra.mdc` (o `caveman-full.mdc` legacy).
 - Opcional Cloud Agents: copiar `ui-ux-pro-max` al Agent Store del usuario (`Sync Skills for Cloud Agents` en Cursor).
 
 ### 5. Arranque de trabajo en el repo
@@ -160,4 +180,4 @@ Lee docs/agentes/INICIO-SESION.md (Estado vivo) y la fila en curso en docs/coord
 - Actualizar Ponytail y agent-skills: `git pull --ff-only` en cada carpeta bajo `.cursor\tools\`.
 - Si cambias reglas en `.cursor/rules/` del repo, vuelve a copiar a `%USERPROFILE%\.cursor\rules\` en el perfil que uses, o deja que el hook `bootstrap-new-project.js` sincronice al abrir proyectos (si lo tienes configurado en hooks).
 
-*Última revisión del contenido: 2026-10-10 — alinear con stack Brayan (Ponytail full, Agent Skills, Caveman full, ui-ux-pro-max).*
+*Última revisión del contenido: 2026-10-10 — stack Brayan: Ponytail full, Agent Skills, RTK, Graphify, Caveman ultra, ui-ux-pro-max.*

@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\StaffPassword;
+use App\Support\UserSessions;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
@@ -27,6 +28,8 @@ new #[Layout('layouts.app')] class extends Component
             'password' => $validated['password'],
             'must_change_password' => false,
         ])->save();
+
+        UserSessions::revoke($user->id);
 
         $this->redirect(route('dashboard'), navigate: true);
     }

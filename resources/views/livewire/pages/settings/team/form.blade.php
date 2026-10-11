@@ -6,11 +6,14 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use App\Support\StaffPassword;
 use Illuminate\Validation\Rule;
+use App\Support\UserSessions;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component
 {
+    #[Locked]
     public ?int $userId = null;
 
     public string $name = '';
@@ -108,6 +111,10 @@ new #[Layout('layouts.app')] class extends Component
         if (! $member->exists || $this->password !== '') {
             $member->password = $this->password;
             $member->must_change_password = true;
+
+            if ($member->exists) {
+                UserSessions::revoke($member->id);
+            }
         }
 
         if (! $deactivating) {

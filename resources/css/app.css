@@ -116,6 +116,8 @@
 .odo-face[data-state='bad'] { fill: var(--odonto-red); }
 .odo-face[data-style='outline'][data-state='good'] { fill: none; stroke: var(--odonto-blue); stroke-width: 2.4; }
 .odo-face[data-style='outline'][data-state='bad'] { fill: none; stroke: var(--odonto-red); stroke-width: 2.4; }
+.odo-face[data-style='fissure'] { fill: var(--odo-paper); }
+.odo-deciduous .odo-face[data-style='fissure'] { fill: var(--odo-cream); }
 .odo-face[data-state='good']:hover,
 .odo-face[data-state='bad']:hover { opacity: .85; }
 .odo-glyph { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }

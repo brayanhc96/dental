@@ -6,6 +6,7 @@ namespace App\Models;
 use App\Enums\UserRole;
 use App\Exceptions\DomainRuleException;
 use App\Models\Concerns\BelongsToClinic;
+use App\Services\TrustedDevices;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -41,7 +42,6 @@ class User extends Authenticatable
         'title_prefix',
         'cop_number',
         'agenda_color',
-        'is_active',
     ];
 
     /**
@@ -99,6 +99,8 @@ class User extends Authenticatable
         ])->save();
 
         DB::table('sessions')->where('user_id', $this->id)->delete();
+
+        app(TrustedDevices::class)->revokeAllForClinic((int) $this->clinic_id);
     }
 
     /**

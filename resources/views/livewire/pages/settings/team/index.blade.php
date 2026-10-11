@@ -2,6 +2,7 @@
 
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Services\TrustedDevices;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
@@ -10,6 +11,16 @@ new #[Layout('layouts.app')] class extends Component
     public function mount(): void
     {
         abort_unless(auth()->user()?->can('users.manage'), 403);
+    }
+
+    public function revokeTrustedDevices(TrustedDevices $devices): void
+    {
+        abort_unless(auth()->user()?->can('users.manage'), 403);
+
+        $clinicId = (int) auth()->user()->clinic_id;
+        $devices->revokeAllForClinic($clinicId);
+
+        session()->flash('status', 'Se revocó el acceso por PIN en todas las PCs habilitadas de esta clínica.');
     }
 
     public function with(): array
@@ -23,6 +34,7 @@ new #[Layout('layouts.app')] class extends Component
 <div>
     <x-page-header title="Equipo" subtitle="Quien entra al consultorio y qué puede hacer.">
         <x-slot:actions>
+            <button type="button" wire:click="revokeTrustedDevices" wire:confirm="¿Revocar el acceso por PIN en todas las PCs de esta clínica?" class="btn-outline">Revocar PCs</button>
             <a href="{{ route('settings.team.create') }}" wire:navigate class="btn-primary">Nuevo usuario</a>
         </x-slot:actions>
     </x-page-header>

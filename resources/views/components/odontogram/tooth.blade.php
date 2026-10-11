@@ -99,6 +99,10 @@
 
         <path d="{{ $geo['outline'] }}" class="odo-outline" />
 
+        @if (($faces['O']['style'] ?? null) === 'fissure')
+            <path d="{{ $geo['fissure'] }}" class="odo-glyph odo-ink-{{ $faces['O']['condition'] }}" />
+        @endif
+
         @foreach ($symbols as $symbol)
             @php
                 $ink = 'odo-glyph odo-ink-'.$symbol['condition'];
@@ -127,10 +131,14 @@
                     <rect class="{{ $fill }}" x="{{ round($x0 + 2, 2) }}" y="{{ round($y1 - 8, 2) }}" width="{{ round($w - 4, 2) }}" height="5" rx="2" opacity=".9" />
                     @break
                 @case('fracture')
-                    <path class="{{ $ink }}" d="M{{ round($x0 - 1, 2) }} {{ round($y0 + 18, 2) }} L{{ round($x0 + $w * 0.35, 2) }} {{ round($y0 + 24, 2) }} L{{ round($x0 + $w * 0.55, 2) }} {{ round($y0 + 14, 2) }} L{{ round($x0 + $w * 0.8, 2) }} {{ round($y0 + 26, 2) }} L{{ round($x1 + 1, 2) }} {{ round($y0 + 20, 2) }}" />
+                    <path class="{{ $ink }}" d="M{{ round($x0 - 1, 2) }} {{ round($y0 + 16, 2) }} L{{ round($x1 + 1, 2) }} {{ round($y0 + 26, 2) }}" />
                     @break
                 @case('curve')
-                    <path class="{{ $ink }}" d="M{{ round($x0 - 3, 2) }} {{ round($y0 + 4, 2) }} Q{{ round($x0 - 7, 2) }} {{ round($y0 + 14, 2) }} {{ round($x0 + 1, 2) }} {{ round($y0 + 20, 2) }} M{{ round($x0 + 1, 2) }} {{ round($y0 + 20, 2) }} L{{ round($x0 + 4, 2) }} {{ round($y0 + 16, 2) }} M{{ round($x0 + 1, 2) }} {{ round($y0 + 20, 2) }} L{{ round($x0 + 5, 2) }} {{ round($y0 + 21, 2) }}" />
+                    @if (($symbol['direction'] ?? 'H') === 'A')
+                        <path class="{{ $ink }}" d="M{{ round($x1 + 3, 2) }} {{ round($y0 + 4, 2) }} Q{{ round($x1 + 7, 2) }} {{ round($y0 + 14, 2) }} {{ round($x1 - 1, 2) }} {{ round($y0 + 20, 2) }} M{{ round($x1 - 1, 2) }} {{ round($y0 + 20, 2) }} L{{ round($x1 - 4, 2) }} {{ round($y0 + 16, 2) }} M{{ round($x1 - 1, 2) }} {{ round($y0 + 20, 2) }} L{{ round($x1 - 5, 2) }} {{ round($y0 + 21, 2) }}" />
+                    @else
+                        <path class="{{ $ink }}" d="M{{ round($x0 - 3, 2) }} {{ round($y0 + 4, 2) }} Q{{ round($x0 - 7, 2) }} {{ round($y0 + 14, 2) }} {{ round($x0 + 1, 2) }} {{ round($y0 + 20, 2) }} M{{ round($x0 + 1, 2) }} {{ round($y0 + 20, 2) }} L{{ round($x0 + 4, 2) }} {{ round($y0 + 16, 2) }} M{{ round($x0 + 1, 2) }} {{ round($y0 + 20, 2) }} L{{ round($x0 + 5, 2) }} {{ round($y0 + 21, 2) }}" />
+                    @endif
                     @break
                 @case('triangle')
                     <path class="{{ $ink }}" d="M{{ round($x1 + 2, 2) }} {{ round($y0 + 9, 2) }} L{{ round($x1 + 8, 2) }} {{ round($y0 + 9, 2) }} L{{ round($x1 + 5, 2) }} {{ round($y0 + 3, 2) }} Z" />

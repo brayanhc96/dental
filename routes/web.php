@@ -19,6 +19,13 @@ Volt::route('configuracion/equipo/nuevo', 'pages.settings.team.form')->middlewar
 Volt::route('configuracion/equipo/{user}/editar', 'pages.settings.team.form')->middleware('auth')->name('settings.team.edit');
 Volt::route('configuracion/auditoria', 'pages.settings.audit.index')->middleware('auth')->name('settings.audit.index');
 
+Volt::route('configuracion/servicios', 'pages.settings.services.index')
+    ->middleware(['auth', 'can:services.manage'])
+    ->name('settings.services.index');
+Volt::route('configuracion/horarios', 'pages.settings.schedule.index')
+    ->middleware(['auth', 'can:settings.manage'])
+    ->name('settings.schedule.index');
+
 Volt::route('pacientes', 'pages.patients.index')->middleware(['auth', 'can:patients.view'])->name('patients.index');
 Volt::route('pacientes/nuevo', 'pages.patients.form')->middleware(['auth', 'can:patients.create'])->name('patients.create');
 Volt::route('pacientes/{patient}/editar', 'pages.patients.form')->middleware(['auth', 'can:patients.update'])->name('patients.edit');
@@ -37,6 +44,7 @@ Volt::route('pacientes/{patient}/odontograma', 'pages.patients.odontogram')
 
 require __DIR__.'/modules/cashier.php';
 require __DIR__.'/modules/budget.php';
+require __DIR__.'/modules/waiting-room.php';
 
 // Catálogo de componentes para desarrollo (referencia de UI para Cursor). Nunca en producción.
 if (app()->isLocal()) {

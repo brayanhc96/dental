@@ -9,10 +9,12 @@ use App\Support\ClinicClock;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component
 {
+    #[Locked]
     public ?int $patientId = null;
 
     public string $document_type = 'dni';
@@ -35,6 +37,14 @@ new #[Layout('layouts.app')] class extends Component
 
     public string $guardian_name = '';
 
+    public string $preferred_name = '';
+
+    public string $address = '';
+
+    public string $district = '';
+
+    public string $occupation = '';
+
     public string $status = 'active';
 
     public bool $data_consent = false;
@@ -42,8 +52,12 @@ new #[Layout('layouts.app')] class extends Component
     public function mount(?Patient $patient = null): void
     {
         if (! $patient instanceof Patient || ! $patient->exists) {
+            $this->authorize('create', Patient::class);
+
             return;
         }
+
+        $this->authorize('update', $patient);
 
         $this->patientId = $patient->id;
         $this->document_type = $patient->document_type->value;
@@ -56,6 +70,10 @@ new #[Layout('layouts.app')] class extends Component
         $this->phone_e164 = $patient->phone_e164 ?? '';
         $this->email = $patient->email ?? '';
         $this->guardian_name = $patient->guardian_name ?? '';
+        $this->preferred_name = $patient->preferred_name ?? '';
+        $this->address = $patient->address ?? '';
+        $this->district = $patient->district ?? '';
+        $this->occupation = $patient->occupation ?? '';
         $this->status = $patient->status->value;
         $this->data_consent = $patient->data_consent_at !== null;
     }
@@ -92,6 +110,10 @@ new #[Layout('layouts.app')] class extends Component
             'phone_e164' => ['nullable', 'regex:/^\+51\d{9}$/'],
             'email' => ['nullable', 'email:rfc', 'max:150'],
             'guardian_name' => [Rule::requiredIf(fn () => $this->isMinor()), 'nullable', 'string', 'max:150'],
+            'preferred_name' => ['nullable', 'string', 'max:40'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'district' => ['nullable', 'string', 'max:80'],
+            'occupation' => ['nullable', 'string', 'max:80'],
             'status' => ['required', Rule::enum(PatientStatus::class)],
             'data_consent' => ['accepted'],
         ], [
@@ -117,15 +139,26 @@ new #[Layout('layouts.app')] class extends Component
             'phone_e164' => $validated['phone_e164'] ?: null,
             'email' => $validated['email'] ?: null,
             'guardian_name' => $validated['guardian_name'] ?: null,
+            'preferred_name' => $validated['preferred_name'] ?: null,
+            'address' => $validated['address'] ?: null,
+            'district' => $validated['district'] ?: null,
+            'occupation' => $validated['occupation'] ?: null,
             'status' => $validated['status'],
-            'data_consent_at' => now(),
         ];
 
         if ($this->patientId !== null) {
             $patient = Patient::query()->findOrFail($this->patientId);
+            $this->authorize('update', $patient);
             $this->assertUniqueDocument($patient);
+
+            if ($patient->data_consent_at === null) {
+                $attributes['data_consent_at'] = now();
+            }
+
             $patient->update($attributes);
         } else {
+            $this->authorize('create', Patient::class);
+            $attributes['data_consent_at'] = now();
             $patient = $create->execute($attributes);
         }
 
@@ -205,6 +238,16 @@ new #[Layout('layouts.app')] class extends Component
         <div class="grid gap-4 sm:grid-cols-2">
             <x-input name="paternal_surname" label="Apellido paterno" wire:model="paternal_surname" required />
             <x-input name="maternal_surname" label="Apellido materno" wire:model="maternal_surname" />
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+            <x-input name="preferred_name" label="Apodo" wire:model="preferred_name" maxlength="40" hint="Cómo prefiere que lo llamen (opcional)." />
+            <x-input name="occupation" label="Ocupación" wire:model="occupation" maxlength="80" />
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+            <x-input name="address" label="Dirección" wire:model="address" maxlength="255" />
+            <x-input name="district" label="Distrito" wire:model="district" maxlength="80" />
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2">
