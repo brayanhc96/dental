@@ -2,14 +2,21 @@
 
 namespace App\Providers;
 
+use App\Auth\ClinicAwareUserProvider;
 use App\Enums\UserRole;
 use App\Models\Patient;
 use App\Models\User;
 use App\Policies\DocumentTemplatePolicy;
+use App\Support\ClinicContext;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Auth\SessionGuard;
+use Illuminate\Queue\Events\JobFailed;
+use Illuminate\Queue\Events\JobProcessed;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -27,6 +34,38 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Auth::provider('clinic_eloquent', function ($app, array $config): ClinicAwareUserProvider {
+            return new ClinicAwareUserProvider($app['hash'], $config['model']);
+        });
+
+        Queue::looping(function (): void {
+            ClinicContext::clear();
+        });
+
+        Event::listen(JobProcessing::class, function (JobProcessing $event): void {
+            $command = $event->job->payload()['data']['command'] ?? null;
+
+            if (! is_string($command)) {
+                return;
+            }
+
+            $job = unserialize($command, ['allowed_classes' => true]);
+
+            if (! is_object($job) || ! property_exists($job, 'clinicId') || ! is_numeric($job->clinicId)) {
+                return;
+            }
+
+            ClinicContext::set((int) $job->clinicId);
+        });
+
+        Event::listen(JobProcessed::class, function (): void {
+            ClinicContext::clear();
+        });
+
+        Event::listen(JobFailed::class, function (): void {
+            ClinicContext::clear();
+        });
+
         Gate::before(function ($user, string $ability) {
             return $user instanceof User && $user->hasRole(UserRole::Admin->value) ? true : null;
         });

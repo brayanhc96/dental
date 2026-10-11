@@ -14,13 +14,30 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('quotes', function (Blueprint $table) {
-            $table->foreignId('plan_id')->nullable()->after('patient_id')->constrained('treatment_plans')->nullOnDelete();
-            $table->timestamp('sent_at')->nullable()->after('accepted_at');
-            $table->timestamp('expires_at')->nullable()->after('sent_at');
-            $table->string('decision_reason', 255)->nullable()->after('expires_at');
-
-            $table->index(['clinic_id', 'plan_id']);
+            if (! Schema::hasColumn('quotes', 'plan_id')) {
+                $table->foreignId('plan_id')->nullable()->after('patient_id')->constrained('treatment_plans')->nullOnDelete();
+            }
+            if (! Schema::hasColumn('quotes', 'sent_at')) {
+                $table->timestamp('sent_at')->nullable()->after('accepted_at');
+            }
+            if (! Schema::hasColumn('quotes', 'expires_at')) {
+                $table->timestamp('expires_at')->nullable()->after('sent_at');
+            }
+            if (! Schema::hasColumn('quotes', 'decision_reason')) {
+                $table->string('decision_reason', 255)->nullable()->after('expires_at');
+            }
         });
+
+        // En main, F1-18 ya creó quote_items (odontograma); en integration sola, esta migración la crea.
+        if (Schema::hasTable('quote_items')) {
+            if (! Schema::hasColumn('quote_items', 'plan_item_id')) {
+                Schema::table('quote_items', function (Blueprint $table) {
+                    $table->foreignId('plan_item_id')->nullable()->after('quote_id')->constrained('treatment_plan_items')->nullOnDelete();
+                });
+            }
+
+            return;
+        }
 
         Schema::create('quote_items', function (Blueprint $table) {
             $table->id();
