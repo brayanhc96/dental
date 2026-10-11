@@ -42,6 +42,9 @@ Volt::route('pacientes/{patient}/odontograma', 'pages.patients.odontogram')
     ->middleware(['auth']) // autorización en mount() con PatientPolicy::viewOdontogram
     ->name('patients.odontogram');
 
+// Registrar atención (F1-20): solo odontólogo/admin escriben (ClinicalNoteService y viewClinical).
+Volt::route('citas/{appointment}/atencion', 'pages.appointments.attend')->middleware('auth')->name('appointments.attend');
+
 require __DIR__.'/modules/cashier.php';
 require __DIR__.'/modules/budget.php';
 require __DIR__.'/modules/waiting-room.php';
