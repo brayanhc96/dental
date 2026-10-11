@@ -119,9 +119,38 @@ new #[Layout('layouts.app')] class extends Component
                     ->latest('created_at')
                     ->paginate(10, ['*'], 'auditPage')
                 : null;
+
+            $data['statement'] = $data['canPayments'] ? $this->accountStatement() : null;
         }
 
         return $data;
+    }
+
+    /**
+     * Estado de cuenta (Oleada 4): cargos = presupuestos aceptados; abonos = cobros vigentes.
+     * Saldos con PatientBalance (la única fuente de saldo).
+     *
+     * @return array{owed: \App\Support\Money, credit: \App\Support\Money, charges: \Illuminate\Support\Collection, payments: \Illuminate\Support\Collection}
+     */
+    private function accountStatement(): array
+    {
+        $balance = app(\App\Services\PatientBalance::class);
+
+        return [
+            'owed' => $balance->owed($this->patient),
+            'credit' => $balance->credit($this->patient),
+            'charges' => \App\Models\Quote::query()
+                ->where('patient_id', $this->patient->id)
+                ->where('status', \App\Enums\QuoteStatus::Accepted->value)
+                ->orderBy('accepted_at')
+                ->get(),
+            'payments' => \App\Models\Payment::query()
+                ->where('patient_id', $this->patient->id)
+                ->where('status', \App\Enums\PaymentStatus::Valid->value)
+                ->orderByDesc('paid_at')
+                ->limit(20)
+                ->get(),
+        ];
     }
 }; ?>
 
@@ -287,6 +316,60 @@ new #[Layout('layouts.app')] class extends Component
     {{-- Administración --}}
     @if ($tab === 'administracion')
         <div role="tabpanel" id="panel-administracion" aria-labelledby="tab-administracion" tabindex="0" class="grid gap-4 nav:grid-cols-2">
+            @if ($statement)
+                <section class="card p-5 nav:col-span-2" aria-labelledby="statement-title">
+                    <h2 id="statement-title" class="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Estado de cuenta</h2>
+                    <dl class="grid gap-3 sm:grid-cols-2 nav:grid-cols-4 text-sm">
+                        <div class="rounded-lg border border-line p-3"><dt class="text-mute">Saldo pendiente</dt><dd class="text-lg font-bold tabular-nums text-ink">{{ \App\Support\MoneyFormatter::format($statement['owed']) }}</dd></div>
+                        <div class="rounded-lg border border-line p-3"><dt class="text-mute">A favor</dt><dd class="text-lg font-bold tabular-nums text-ink">{{ \App\Support\MoneyFormatter::format($statement['credit']) }}</dd></div>
+                        <div class="rounded-lg border border-line p-3"><dt class="text-mute">Presupuestos aceptados</dt><dd class="text-lg font-bold tabular-nums text-ink">{{ $statement['charges']->count() }}</dd></div>
+                        <div class="rounded-lg border border-line p-3"><dt class="text-mute">Cobros vigentes</dt><dd class="text-lg font-bold tabular-nums text-ink">{{ $statement['payments']->count() }}</dd></div>
+                    </dl>
+
+                    <h3 class="mt-5 text-sm font-semibold text-ink">Cargos (presupuestos aceptados)</h3>
+                    @if ($statement['charges']->isEmpty())
+                        <p class="mt-2 text-sm text-mute">No hay presupuestos aceptados.</p>
+                    @else
+                        <div class="mt-2 overflow-x-auto">
+                            <table class="w-full min-w-[480px] text-left text-sm">
+                                <thead class="text-xs uppercase tracking-wide text-mute">
+                                    <tr>
+                                        <th scope="col" class="px-3 py-2 font-medium">Presupuesto</th>
+                                        <th scope="col" class="px-3 py-2 text-right font-medium">Total</th>
+                                        <th scope="col" class="px-3 py-2 text-right font-medium">Abonado</th>
+                                        <th scope="col" class="px-3 py-2 text-right font-medium">Saldo</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($statement['charges'] as $charge)
+                                        <tr class="border-t border-line">
+                                            <td class="px-3 py-2">{{ $charge->number }} v{{ $charge->version }}</td>
+                                            <td class="px-3 py-2 text-right tabular-nums">{{ \App\Support\MoneyFormatter::format($charge->total) }}</td>
+                                            <td class="px-3 py-2 text-right tabular-nums">{{ \App\Support\MoneyFormatter::format($charge->paid_total) }}</td>
+                                            <td class="px-3 py-2 text-right tabular-nums">{{ \App\Support\MoneyFormatter::format($charge->balanceDue()) }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
+
+                    <h3 class="mt-5 text-sm font-semibold text-ink">Abonos recientes</h3>
+                    @if ($statement['payments']->isEmpty())
+                        <p class="mt-2 text-sm text-mute">Aún no hay cobros vigentes.</p>
+                    @else
+                        <ul class="mt-2 divide-y divide-line text-sm">
+                            @foreach ($statement['payments'] as $payment)
+                                <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+                                    <span>{{ \App\Support\ClinicClock::toLocal($payment->paid_at)->format('d/m/Y') }} · {{ $payment->method->label() }} · {{ $payment->number }}</span>
+                                    <span class="tabular-nums">{{ \App\Support\MoneyFormatter::format($payment->amount) }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </section>
+            @endif
+
             <section class="card p-5" aria-labelledby="status-title">
                 <h2 id="status-title" class="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Estado</h2>
                 <p class="text-sm text-ink">{{ $patient->status->label() }}@if ($patient->archived_at) · archivado el {{ \App\Support\ClinicClock::toLocal($patient->archived_at)->format('d/m/Y') }}@endif</p>
