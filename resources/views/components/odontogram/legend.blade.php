@@ -1,4 +1,8 @@
 {{-- Leyenda bajo el gráfico: colores oficiales NTS 188 y figuras de pieza y de tramo. Las muestras van en tinta neutra. --}}
+@props([
+    'embedded' => false,
+])
+
 @php
     $toothSamples = [
         ['kind' => 'cross', 'label' => 'Pieza ausente (aspa, siempre azul)'],
@@ -14,7 +18,15 @@
     ];
 @endphp
 
-<div class="mt-5 border-t border-line pt-4" role="group" aria-label="Leyenda del odontograma">
+<div
+    @class([
+        'border-t border-line pt-4' => ! $embedded,
+        'pt-2' => $embedded,
+        'mt-5' => ! $embedded,
+    ])
+    role="group"
+    aria-label="Leyenda del odontograma"
+>
     <ul class="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-ink-2" role="list">
         <li class="inline-flex items-center gap-2"><span class="size-3 rounded-sm bg-odonto-blue" aria-hidden="true"></span>Azul: bueno o realizado</li>
         <li class="inline-flex items-center gap-2"><span class="size-3 rounded-sm bg-odonto-red" aria-hidden="true"></span>Rojo: malo o pendiente</li>

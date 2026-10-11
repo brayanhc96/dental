@@ -1096,6 +1096,10 @@ new #[Layout('layouts.app')] class extends Component
                                 </div>
                             @endforeach
                         </div>
+                        <div data-testid="odo-historial-leyenda">
+                            <p class="text-xs font-semibold uppercase tracking-wide text-mute">Leyenda de símbolos (misma convención que el gráfico principal)</p>
+                            <x-odontogram.legend :embedded="true" />
+                        </div>
                         <div class="grid gap-4 md:grid-cols-2">
                             @foreach (['initial' => 'Inicial', 'current' => 'Vigente'] as $key => $heading)
                                 <ul class="grid grid-cols-2 gap-2 rounded-lg border border-line bg-card p-3 text-xs text-ink-2" role="list">

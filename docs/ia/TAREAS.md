@@ -42,3 +42,4 @@
 - [2026-10-10 20:00 Cursor] Oleada 2 (feat/integration): F1-HUB-01 ficha con pestañas, F1-HUB-02 alta/edición con campos nuevos, F1-HUB-03 deuda (auditoría settings, tema móvil, causa del deadlock). Tests 209 OK, phpstan OK, build OK. Odontograma sin tocar.
 - [2026-10-11 00:20 Cursor] Oleada 3 (feat/integration): F1-18 backend plan y presupuesto a revisión; F1-19 UI pestaña Plan y presupuesto a revisión. Tests 225 OK, phpstan OK, build OK. Odontograma y PDF sin tocar.
 - [2026-10-10 23:55 Cursor] F1-11 rediseño odontograma (a)–(f) a revisión en `feat/integration` (`70f321a`…`a5dccea`). Docs + fix asistente crea notas. Tests 255 OK, build OK. Sin push; QA humano `:8000`. Pendiente: F1-11-LEGEND (leyenda mini-lienzos).
+- [2026-10-11 00:35 Cursor] F1-11-LEGEND hecho (commit odontograma aislado). Sin push. Siguiente: commit TV Stella aparte; QA `:8000`.

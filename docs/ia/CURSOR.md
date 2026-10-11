@@ -441,6 +441,13 @@
 - No toqué odontograma en este bloque de rediseño (solo archivos TV/admin multimedia).
 - Pendiente humano: verificar en navegador 1920×1080 con demo `sala-principal?token=demo-tv-token-seed-only-local`; opcional subir `public/sounds/queue-bell.mp3`; commit aislado del rediseño TV si se desea separar de `feat/integration`.
 
+## 2026-10-11 00:35 (America/Lima) — F1-11-LEGEND leyenda bajo comparación historial
+
+- Rama: `feat/integration` (commit dedicado, separado de TV y PASO A).
+- Qué hice: en pestaña Historial, leyenda NTS (`x-odontogram.legend` con prop `embedded`) debajo de los dos mini-lienzos; `data-testid="odo-historial-leyenda"`.
+- Archivos: `odontogram.blade.php`, `legend.blade.php`, `OdontogramHistoryEvolutionTest.php`, kanban.
+- Tests: `OdontogramHistoryEvolutionTest` 4 passed.
+
 ## 2026-10-10 23:55 (America/Lima) — Cierre documental F1-11 odontograma (pendiente QA :8000)
 
 - Rama: `feat/integration` (commits odontograma `70f321a`…`a5dccea`; sin push ni merge a `main` hasta prueba humana en `:8000`).
