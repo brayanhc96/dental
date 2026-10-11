@@ -27,13 +27,16 @@ new class extends Component
             ['waiting-room.panel', 'Sala de espera', 'ph-bell', false, ['appointments.manage']],
             ['patients.index', 'Pacientes', 'ph-users', true, ['patients.view']],
             ['recalls.index', 'Seguimiento', 'ph-chat-circle-dots', false, ['recalls.manage']],
+            ['appointments.requests', 'Solicitudes', 'ph-tray', false, ['appointments.view_own', 'appointments.view_all']],
             ['cash.session', 'Caja', 'ph-cash-register', true, ['cash.open_close']],
             ['sales-documents.index', 'Comprobantes', 'ph-receipt', false, ['sales_documents.issue']],
             ['reports.index', 'Reportes', 'ph-chart-bar', false, ['reports.view_own', 'reports.view_all']],
             ['settings.index', 'Configuración', 'ph-gear-six', true, ['users.manage', 'audit.view', 'services.manage', 'settings.manage', 'display_screens.manage']],
         ];
 
-        return ['items' => array_values(array_filter($items, function (array $item) use ($user): bool {
+        $requestsCount = $user === null ? 0 : \App\Models\Appointment::query()->visibleTo($user)->where('status', \App\Enums\AppointmentStatus::Requested->value)->count();
+
+        return ['requestsCount' => $requestsCount, 'items' => array_values(array_filter($items, function (array $item) use ($user): bool {
             [$route, , , , $permissions] = $item;
 
             // Placeholder (ruta inexistente): visible como «próximamente» en escritorio.
@@ -74,6 +77,9 @@ new class extends Component
                     <span aria-label="{{ $label }} (próximamente)" aria-disabled="true" class="grid size-11 place-items-center rounded-lg text-xl text-white/25">
                         <i class="ph-duotone {{ $icon }}" aria-hidden="true"></i>
                     </span>
+                @endif
+                @if ($route === 'appointments.requests' && $requestsCount > 0)
+                    <span class="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-white" aria-label="{{ $requestsCount }} solicitudes pendientes">{{ $requestsCount }}</span>
                 @endif
                 <span role="tooltip" class="pointer-events-none absolute left-full top-1/2 ml-2 -translate-y-1/2 whitespace-nowrap rounded-sm bg-rail px-2 py-1 text-xs font-medium text-white opacity-0 transition-opacity duration-150 [@media(hover:hover)]:group-hover:opacity-100 group-focus-within:opacity-100">
                     {{ $label }}{{ Route::has($route) ? '' : ' · próximamente' }}
