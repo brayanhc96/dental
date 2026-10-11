@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PatientFileController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -46,6 +47,9 @@ Volt::route('patients/{patient}/clinical', 'pages.patients.clinical')
 Volt::route('pacientes/{patient}/odontograma', 'pages.patients.odontogram')
     ->middleware(['auth']) // autorización en mount() con PatientPolicy::viewOdontogram
     ->name('patients.odontogram');
+
+// Archivos clínicos (Oleada 7): descarga con historia clínica y clínica del paciente.
+Route::get('pacientes/{patient}/archivos/{file}', [PatientFileController::class, 'download'])->middleware('auth')->name('patients.files.download');
 
 // Registrar atención (F1-20): solo odontólogo/admin escriben (ClinicalNoteService y viewClinical).
 Volt::route('citas/{appointment}/atencion', 'pages.appointments.attend')->middleware('auth')->name('appointments.attend');

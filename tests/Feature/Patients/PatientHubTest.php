@@ -94,7 +94,7 @@ test('las pestañas se navegan por URL y el tab desconocido cae en resumen', fun
     Volt::test('pages.patients.show', ['patient' => $patient])
         ->call('selectTab', 'timeline')
         ->assertSet('tab', 'timeline')
-        ->assertSee('Línea de tiempo en preparación');
+        ->assertSee('Todavía no hay actividad');
 });
 
 test('la actividad reciente muestra la vista de la ficha al administrador', function () {

@@ -110,13 +110,8 @@ new #[Layout('layouts.app')] class extends Component
             }
         }
 
-        if ($this->tab === 'galeria' && $canClinical) {
-            $data['files'] = PatientFile::query()
-                ->where('patient_id', $this->patient->id)
-                ->orderByDesc('taken_on')
-                ->orderByDesc('id')
-                ->limit(60)
-                ->get();
+        if ($this->tab === 'timeline') {
+            $data['timeline'] = app(\App\Services\PatientTimelineService::class)->for($this->patient, $user);
         }
 
         if ($this->tab === 'administracion') {
@@ -453,35 +448,35 @@ new #[Layout('layouts.app')] class extends Component
         </div>
     @endif
 
-    {{-- Galería --}}
+    {{-- Galería (Oleada 7): subida y listado en componente propio; descarga con permiso clínico. --}}
     @if ($tab === 'galeria')
-        <div role="tabpanel" id="panel-galeria" aria-labelledby="tab-galeria" tabindex="0" class="card p-5">
-            @if (! $canClinical)
-                <p class="text-sm text-mute">Las fotos y radiografías son parte de la historia clínica. No tienes permiso para verlas.</p>
-            @elseif ($files->isEmpty())
-                <x-empty-state icon="ph-images" title="Todavía no hay fotos ni radiografías">
-                    Aquí aparecerán las imágenes clínicas de este paciente. La subida de archivos llega en una oleada posterior.
-                </x-empty-state>
+        <div role="tabpanel" id="panel-galeria" aria-labelledby="tab-galeria" tabindex="0">
+            @if ($canClinical)
+                <livewire:patients.gallery :patient-id="$patient->id" :key="'gallery-'.$patient->id" />
             @else
-                <ul class="grid gap-3 sm:grid-cols-2 nav:grid-cols-3">
-                    @foreach ($files as $file)
-                        <li class="rounded-lg border border-line p-3 text-sm">
-                            <p class="font-semibold text-ink">{{ $file->category->label() }}</p>
-                            <p class="truncate text-mute">{{ $file->original_name }}</p>
-                            <p class="text-xs text-mute">{{ $file->taken_on?->format('d/m/Y') ?? 'Sin fecha' }}</p>
-                        </li>
-                    @endforeach
-                </ul>
+                <p class="card p-5 text-sm text-mute">Las fotos y radiografías son parte de la historia clínica. No tienes permiso para verlas.</p>
             @endif
         </div>
     @endif
-
-    {{-- Timeline --}}
+    {{-- Timeline (Oleada 7): eventos con metadatos, sin cuerpos de notas ni contenido de archivos. --}}
     @if ($tab === 'timeline')
         <div role="tabpanel" id="panel-timeline" aria-labelledby="tab-timeline" tabindex="0" class="card p-5">
-            <x-empty-state icon="ph-clock-counter-clockwise" title="Línea de tiempo en preparación">
-                Aquí se verán citas, notas, cobros y cambios en orden de fecha. Por ahora la actividad está en Administración.
-            </x-empty-state>
+            <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-mute">Línea de tiempo</h2>
+            @if (empty($timeline))
+                <x-empty-state icon="ph-clock-counter-clockwise" title="Todavía no hay actividad">
+                    Las citas, cobros, notas firmadas, archivos y presupuestos del paciente aparecerán aquí en orden de fecha.
+                </x-empty-state>
+            @else
+                <ol class="relative ml-2 space-y-4 border-l border-line pl-5">
+                    @foreach ($timeline as $event)
+                        <li>
+                            <span class="absolute -left-[5px] mt-1.5 size-2.5 rounded-full bg-accent" aria-hidden="true"></span>
+                            <p class="text-sm font-semibold text-ink">{{ $event['label'] }}</p>
+                            <p class="text-xs text-mute tabular-nums">{{ $event['at']->format('d/m/Y H:i') }}@if ($event['detail']) · {{ $event['detail'] }}@endif</p>
+                        </li>
+                    @endforeach
+                </ol>
+            @endif
         </div>
     @endif
 </div>
