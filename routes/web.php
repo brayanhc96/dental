@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\OdontogramMinsaPdfController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -41,6 +42,10 @@ Volt::route('patients/{patient}/clinical', 'pages.patients.clinical')
 Volt::route('pacientes/{patient}/odontograma', 'pages.patients.odontogram')
     ->middleware(['auth', 'can:clinical.view'])
     ->name('patients.odontogram');
+
+Route::get('pacientes/{patient}/odontograma/{odontogram}/pdf-minsa', OdontogramMinsaPdfController::class)
+    ->middleware(['auth', 'can:clinical.view'])
+    ->name('patients.odontogram.minsa-pdf');
 
 require __DIR__.'/modules/cashier.php';
 

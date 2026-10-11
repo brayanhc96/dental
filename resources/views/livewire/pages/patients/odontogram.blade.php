@@ -950,7 +950,15 @@ new #[Layout('layouts.app')] class extends Component
                 @can('viewClinical', $patient)
                     <a href="{{ route('patients.clinical', $patient) }}" wire:navigate class="btn-outline text-sm">Historia clínica</a>
                 @endcan
-                <button type="button" class="btn-outline text-sm" disabled title="Disponible próximamente">Imprimir MINSA</button>
+                @if ($shown !== null)
+                    <a
+                        href="{{ route('patients.odontogram.minsa-pdf', ['patient' => $patient, 'odontogram' => $shown]) }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn-outline text-sm"
+                        data-testid="imprimir-minsa"
+                    >Imprimir MINSA</a>
+                @endif
                 @if ($chart && auth()->user()?->can('close', $chart))
                     <button type="button" wire:click="evolve" wire:confirm="¿Archivar este odontograma y abrir una evolución?" class="btn-primary text-sm">Nueva evolución</button>
                 @endif

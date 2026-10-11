@@ -394,3 +394,11 @@
 - Archivos: `odontogram.blade.php`, `OdontogramHistoryEvolutionTest.php` (+ test presupuesto).
 - Tests: Pest filtro presupuesto 1 passed; suite `OdontogramHistoryEvolutionTest` 3 passed.
 - Pendiente: flujo «Crear presupuesto» sincronizado con plan; F1-18 PDF; fases/descuentos/aceptación completos.
+
+## 2026-10-10 22:15 (America/Lima) — F1-11 odontograma: PDF MINSA (DomPDF)
+
+- Rama: `feat/integration`.
+- Dependencia: `barryvdh/laravel-dompdf`.
+- Qué hice: ruta `patients.odontogram.minsa-pdf`, `OdontogramMinsaPdfService` + plantilla A4 (`pdf/odontogram-minsa`): cabecera clínica/paciente, gráfico FDI simplificado (siglas + número), tabla de hallazgos, especificaciones/observaciones, firmas COP; botón **Imprimir MINSA** activo (versión mostrada).
+- Tests: `OdontogramMinsaPdfTest` (descarga PDF, enlace UI, 404 cruce paciente, 403 sin `clinical.view`).
+- Nota: exportación simplificada (DECISIONES F1-1); símbolos SVG completos siguen en pantalla.
