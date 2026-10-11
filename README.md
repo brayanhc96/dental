@@ -68,9 +68,12 @@ Requisitos: PHP 8.3, Composer, Node, MySQL (Laragon). Copiar `.env.example` a `.
 composer install
 php artisan key:generate
 php artisan migrate
+php artisan clinic:ensure-demo-admin   # si users=0 (también auto tras migrate en local)
 npm install && npm run build
 php artisan serve
 ```
+
+**Login imposible con «credenciales incorrectas» y admin demo:** suele ser `users` vacío tras `migrate` sin seed. Ver [`docs/operaciones/BASE-DATOS-LOCAL.md`](docs/operaciones/BASE-DATOS-LOCAL.md) (no usar `migrate:fresh` / `db:wipe` sin necesidad).
 
 Datos de demo (orden recomendado; `ClinicScheduleSeeder` reemplaza los horarios de la clínica 1 al volver a ejecutarse; no se ha verificado la reejecución de los demás):
 

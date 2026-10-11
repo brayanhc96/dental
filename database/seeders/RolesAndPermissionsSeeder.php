@@ -63,10 +63,20 @@ class RolesAndPermissionsSeeder extends Seeder
 
         $admin = User::query()
             ->withoutGlobalScope('clinic')
-            ->firstOrCreate(
-                ['email' => 'admin@consultorio.test'],
-                ['name' => 'Administrador', 'password' => 'password', 'clinic_id' => 1],
-            );
+            ->where('email', 'admin@consultorio.test')
+            ->first();
+
+        if (! $admin instanceof User) {
+            $admin = new User;
+            $admin->forceFill([
+                'email' => 'admin@consultorio.test',
+                'name' => 'Administrador',
+                'password' => 'password',
+                'clinic_id' => 1,
+                'is_active' => true,
+            ])->save();
+        }
+
         $admin->assignRole(UserRole::Admin->value);
     }
 

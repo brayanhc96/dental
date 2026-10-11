@@ -6,8 +6,10 @@ use App\Auth\ClinicAwareUserProvider;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Support\ClinicContext;
+use App\Support\EnsureDemoAdmin;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Auth\SessionGuard;
+use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
@@ -62,6 +64,10 @@ class AppServiceProvider extends ServiceProvider
 
         Event::listen(JobFailed::class, function (): void {
             ClinicContext::clear();
+        });
+
+        Event::listen(MigrationsEnded::class, function (): void {
+            EnsureDemoAdmin::runIfNeeded();
         });
 
         Gate::before(function ($user, string $ability) {
