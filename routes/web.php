@@ -5,7 +5,8 @@ use Livewire\Volt\Volt;
 
 Route::redirect('/', '/inicio');
 
-Route::view('inicio', 'dashboard')
+// Inicio (Oleada 5): tarjetas reales de hoy, próximas citas y saldo; antes era un empty state.
+Volt::route('inicio', 'pages.home.index')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
