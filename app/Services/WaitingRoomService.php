@@ -138,16 +138,37 @@ class WaitingRoomService
 
     public function waitingCountForScreen(DisplayScreen $screen): int
     {
+        return $this->statusCountsForScreen($screen)['waiting'];
+    }
+
+    /**
+     * @return array{in_chair: int, waiting: int, citado: int}
+     */
+    public function statusCountsForScreen(DisplayScreen $screen): array
+    {
         $roomIds = $screen->rooms()->pluck('rooms.id');
         $day = ClinicClock::today();
         $start = ClinicClock::fromLocal($day->toDateString(), '00:00');
         $end = ClinicClock::fromLocal($day->toDateString(), '23:59');
 
-        return Appointment::query()
+        $rows = Appointment::query()
             ->whereIn('room_id', $roomIds)
-            ->where('status', AppointmentStatus::Waiting)
             ->whereBetween('starts_at', [$start, $end])
-            ->count();
+            ->whereNotIn('status', [AppointmentStatus::Cancelled, AppointmentStatus::Completed, AppointmentStatus::NoShow])
+            ->get(['status']);
+
+        $counts = ['in_chair' => 0, 'waiting' => 0, 'citado' => 0];
+        foreach ($rows as $row) {
+            if ($row->status === AppointmentStatus::InChair) {
+                $counts['in_chair']++;
+            } elseif ($row->status === AppointmentStatus::Waiting) {
+                $counts['waiting']++;
+            } elseif (self::isTvCitado($row->status)) {
+                $counts['citado']++;
+            }
+        }
+
+        return $counts;
     }
 
     public static function tvStatusLabel(AppointmentStatus $status): string

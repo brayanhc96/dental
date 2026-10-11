@@ -99,7 +99,9 @@ new #[Layout('layouts.app')] class extends Component
 <div>
     <x-page-header title="Sala de espera" subtitle="Llamar pacientes y actualizar estados del día.">
         <x-slot:actions>
-            <a href="{{ route('settings.display-screens.index') }}" wire:navigate class="btn-outline text-sm">Pantallas TV</a>
+            @can('display_screens.manage')
+                <a href="{{ route('settings.display-screens.index') }}" wire:navigate class="btn-outline text-sm">Pantallas TV</a>
+            @endcan
         </x-slot:actions>
     </x-page-header>
 

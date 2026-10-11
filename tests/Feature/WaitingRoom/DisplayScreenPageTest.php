@@ -76,7 +76,8 @@ test('tv screen shows privacy formatted name only', function () {
 
     $this->get(route('display.screen', ['code' => 'priv-screen-2', 'token' => $token]))
         ->assertOk()
-        ->assertSee('M. PÉREZ')
+        ->assertSee('M. PÉRE.')
         ->assertDontSee('María Fernanda')
+        ->assertDontSee('Pérez')
         ->assertDontSee('12345678');
 });

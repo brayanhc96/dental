@@ -9,13 +9,33 @@ final class TvDisplayName
 {
     public static function patient(Patient $patient): string
     {
+        if (filled($patient->preferred_name)) {
+            $short = trim((string) $patient->preferred_name);
+
+            return mb_strlen($short) > 12 ? mb_substr($short, 0, 12).'.' : mb_strtoupper($short);
+        }
+
         $initial = mb_strtoupper(mb_substr(trim($patient->first_names), 0, 1));
-        $paternal = mb_strtoupper(trim($patient->paternal_surname));
+        $paternal = self::abbreviateSurname((string) $patient->paternal_surname);
         $maternal = filled($patient->maternal_surname)
-            ? ' '.mb_strtoupper(trim($patient->maternal_surname))
+            ? ' '.mb_strtoupper(mb_substr(trim($patient->maternal_surname), 0, 1)).'.'
             : '';
 
         return trim($initial.'. '.$paternal.$maternal);
+    }
+
+    public static function abbreviateSurname(string $surname): string
+    {
+        $surname = mb_strtoupper(trim($surname));
+        if ($surname === '') {
+            return '';
+        }
+
+        if (mb_strlen($surname) <= 4) {
+            return $surname.'.';
+        }
+
+        return mb_substr($surname, 0, 4).'.';
     }
 
     public static function professional(User $user): string

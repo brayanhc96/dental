@@ -39,6 +39,10 @@ new #[Layout('layouts.app')] class extends Component
 
     public string $media_youtube_url = '';
 
+    public string $media_embed_url = '';
+
+    public int $media_duration_seconds = 12;
+
     public $media_file;
 
     public function mount(?DisplayScreen $displayScreen = null): void
@@ -51,8 +55,8 @@ new #[Layout('layouts.app')] class extends Component
             $this->code = $displayScreen->code;
             $this->footer_text = (string) $displayScreen->footer_text;
             $this->poll_interval_seconds = (int) $displayScreen->poll_interval_seconds;
-            $this->voice_enabled = $displayScreen->voice_enabled;
-            $this->is_active = $displayScreen->is_active;
+            $this->voice_enabled = (bool) $displayScreen->voice_enabled;
+            $this->is_active = (bool) $displayScreen->is_active;
             $this->room_ids = $displayScreen->rooms()->pluck('rooms.id')->all();
         }
     }
@@ -121,11 +125,17 @@ new #[Layout('layouts.app')] class extends Component
 
         $rules = [
             'media_title' => ['nullable', 'string', 'max:120'],
-            'media_kind' => ['required', Rule::in(['image', 'video', 'youtube'])],
+            'media_kind' => ['required', Rule::in(['image', 'video', 'youtube', 'embed'])],
+            'media_duration_seconds' => ['required', 'integer', 'min:5', 'max:120'],
         ];
 
-        if ($this->media_kind === 'youtube') {
-            $rules['media_youtube_url'] = ['required', 'url', 'max:500'];
+        if (in_array($this->media_kind, ['youtube', 'embed'], true)) {
+            $rules['media_youtube_url'] = $this->media_kind === 'youtube'
+                ? ['required', 'url', 'max:500']
+                : ['nullable'];
+            $rules['media_embed_url'] = $this->media_kind === 'embed'
+                ? ['required', 'url', 'max:500']
+                : ['nullable'];
         } else {
             $rules['media_file'] = ['required', 'file', 'max:51200'];
         }
@@ -136,6 +146,8 @@ new #[Layout('layouts.app')] class extends Component
         $external = null;
         if ($this->media_kind === 'youtube') {
             $external = $this->media_youtube_url;
+        } elseif ($this->media_kind === 'embed') {
+            $external = $this->media_embed_url;
         } else {
             $path = $this->media_file->store('display-media', 'public');
         }
@@ -147,6 +159,7 @@ new #[Layout('layouts.app')] class extends Component
             'title' => $this->media_title ?: null,
             'path' => $path,
             'external_url' => $external,
+            'duration_seconds' => $this->media_duration_seconds,
             'sort_order' => (int) DisplayMediaItem::query()->where('display_screen_id', $this->displayScreen->id)->max('sort_order') + 1,
         ]);
 
@@ -173,7 +186,7 @@ new #[Layout('layouts.app')] class extends Component
 }; ?>
 
 <div>
-    <x-page-header :title="$displayScreen ? 'Editar pantalla TV' : 'Nueva pantalla TV'" subtitle="Token secreto en la URL del televisor.">
+    <x-page-header :title="$displayScreen ? 'Editar sala de espera (TV)' : 'Nueva sala de espera (TV)'" subtitle="Multimedia del televisor y token de acceso.">
         <x-slot:actions>
             <a href="{{ route('settings.display-screens.index') }}" wire:navigate class="btn-outline">Volver</a>
         </x-slot:actions>
@@ -183,7 +196,18 @@ new #[Layout('layouts.app')] class extends Component
         <div class="card p-4 mb-4 border-l-4 border-warn bg-warn/5">
             <p class="font-semibold text-sm">Guarda este token ahora (solo se muestra una vez):</p>
             <p class="font-mono text-xs break-all mt-1">{{ $plainToken }}</p>
-            <p class="text-xs text-muted mt-2">URL: {{ route('display.screen', ['code' => $displayScreen->code, 'token' => $plainToken]) }}</p>
+            <p class="text-xs text-muted mt-2">URL para el televisor (abre en ventana nueva o pantalla completa):</p>
+            <p class="font-mono text-xs break-all mt-1">
+                <a href="{{ route('display.screen', ['code' => $displayScreen->code, 'token' => $plainToken]) }}" target="_blank" rel="noopener" class="text-accent font-semibold">
+                    {{ route('display.screen', ['code' => $displayScreen->code, 'token' => $plainToken]) }}
+                </a>
+            </p>
+        </div>
+    @elseif ($displayScreen)
+        <div class="card p-4 mb-4 border border-line/60 bg-surface/40">
+            <p class="text-sm text-ink">La pantalla TV <strong>no se abre sin token</strong> en la URL.</p>
+            <p class="text-xs text-muted mt-1">Ruta base: <span class="font-mono">{{ url('/tv/'.$displayScreen->code) }}?token=…</span></p>
+            <p class="text-xs text-muted mt-2">Si perdiste el enlace, usa <strong>Regenerar token</strong> abajo y copia la URL nueva.</p>
         </div>
     @endif
 
@@ -200,7 +224,7 @@ new #[Layout('layouts.app')] class extends Component
         </div>
         <div>
             <label class="label">Texto del pie</label>
-            <input type="text" wire:model="footer_text" class="input w-full" placeholder="Agenda tu cita en www...">
+            <input type="text" wire:model="footer_text" class="input w-full" placeholder="Agenda tu cita en www.consultorio.test">
         </div>
         <div class="grid grid-cols-2 gap-4">
             <div>
@@ -233,7 +257,8 @@ new #[Layout('layouts.app')] class extends Component
 
     @if ($displayScreen)
         <div class="card p-6 mt-6 max-w-2xl space-y-4">
-            <h2 class="font-semibold">Carrusel multimedia</h2>
+            <h2 class="font-semibold">Contenido multimedia (carrusel 16:9)</h2>
+            <p class="text-xs text-muted">Videos MP4 en bucle sin sonido, imágenes, YouTube o enlace embed (TV en vivo).</p>
             <ul class="text-sm space-y-2">
                 @foreach ($mediaItems as $item)
                     <li wire:key="media-{{ $item->id }}" class="flex justify-between items-center border-b border-line/40 pb-2">
@@ -245,12 +270,16 @@ new #[Layout('layouts.app')] class extends Component
             <div class="grid gap-3">
                 <input type="text" wire:model="media_title" class="input" placeholder="Título (opcional)">
                 <select wire:model="media_kind" class="input">
-                    <option value="image">Imagen</option>
-                    <option value="video">Video MP4</option>
+                    <option value="image">Imagen fija</option>
+                    <option value="video">Video MP4 (bucle, sin sonido)</option>
                     <option value="youtube">YouTube</option>
+                    <option value="embed">Enlace embed / TV en vivo</option>
                 </select>
+                <input type="number" wire:model="media_duration_seconds" min="5" max="120" class="input" placeholder="Segundos en carrusel">
                 @if ($media_kind === 'youtube')
                     <input type="url" wire:model="media_youtube_url" class="input" placeholder="https://www.youtube.com/watch?v=...">
+                @elseif ($media_kind === 'embed')
+                    <input type="url" wire:model="media_embed_url" class="input" placeholder="https://... (URL de iframe)">
                 @else
                     <input type="file" wire:model="media_file" class="input" accept="{{ $media_kind === 'video' ? 'video/mp4' : 'image/*' }}">
                 @endif

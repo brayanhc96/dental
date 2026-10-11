@@ -22,7 +22,7 @@ new #[Layout('layouts.app')] class extends Component
 }; ?>
 
 <div>
-    <x-page-header title="Pantallas TV" subtitle="Sala de espera y tokens de acceso.">
+    <x-page-header title="Sala de espera (TV)" subtitle="Configuración de pantallas, multimedia y tokens de acceso.">
         <x-slot:actions>
             <a href="{{ route('settings.display-screens.create') }}" wire:navigate class="btn-primary">Nueva pantalla</a>
         </x-slot:actions>

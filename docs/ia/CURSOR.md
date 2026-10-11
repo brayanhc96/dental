@@ -434,12 +434,17 @@
 
 ## 2026-10-12 (America/Lima) — TV sala de espera: rediseño layout Stella (1920×1080)
 
-- Rama: `feat/integration` (cambios sin commit dedicado aún; mezclados con oleada odontograma/pacientes).
+- Rama: `feat/integration` (commit dedicado TV Stella, separado de odontograma).
 - Qué hice: vista `/tv/{code}` sin scroll — cabecera logo + «CONSULTORIO» / nombre pantalla | reloj + fecha + pantalla completa; cuerpo **65% multimedia 16:9** (video MP4 mute loop, carrusel, YouTube, embed/TV, imagen; placeholder logo si vacío) + **35% último llamado + historial 5**; bajo multimedia **consultorios y pacientes** con chips En atención / En espera / Citado y conteos; pie `footer_text` o `www.consultorio.test`. Poll Livewire 5 s; overlay llamado 8 s, duck volumen video, ding (`queue-bell.mp3` o tono Web Audio si falta MP3), voz opcional. Admin renombrado **Sala de espera (TV)**; tipo `embed` en `DisplayMediaKind`. Multimedia en TV con `withoutGlobalScope('clinic')` + `clinic_id`. Privacidad: `TvDisplayName` abrevia apellidos (sin apellido completo ni DNI).
 - Archivos: `display/screen.blade.php`, `DisplayMediaItem`, `WaitingRoomService::statusCountsForScreen`, `settings/display-screens/*`, `DisplayMediaConfigTest.php`, ajustes `DisplayScreenPageTest` / `TvDisplayNameTest`.
 - Tests: `php artisan test tests/Feature/WaitingRoom/` → 10 passed; `DisplayMediaConfigTest` (YouTube + embed en form admin).
 - No toqué odontograma en este bloque de rediseño (solo archivos TV/admin multimedia).
-- Pendiente humano: verificar en navegador 1920×1080 con demo `sala-principal?token=demo-tv-token-seed-only-local`; opcional subir `public/sounds/queue-bell.mp3`; commit aislado del rediseño TV si se desea separar de `feat/integration`.
+- Pendiente humano: verificar en navegador 1920×1080 con demo `sala-principal?token=demo-tv-token-seed-only-local`; opcional subir `public/sounds/queue-bell.mp3`.
+
+## 2026-10-11 00:40 (America/Lima) — TV Stella: commit aislado en feat/integration
+
+- Qué hice: empaqueté rediseño layout 1920×1080 (ver entrada anterior) + `DisplayMediaKind::embed`, `PrintDisplayScreenUrlCommand`, ajustes demo seeder y tests WaitingRoom.
+- Verificación: `php artisan test tests/Feature/WaitingRoom/` + `TvDisplayNameTest`. Sin push.
 
 ## 2026-10-11 00:35 (America/Lima) — F1-11-LEGEND leyenda bajo comparación historial
 

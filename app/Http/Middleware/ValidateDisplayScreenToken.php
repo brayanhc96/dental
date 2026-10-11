@@ -25,7 +25,7 @@ class ValidateDisplayScreenToken
             ->first();
 
         if ($screen === null || ! $screen->tokenMatches($token)) {
-            abort(403, 'Acceso no autorizado a esta pantalla.');
+            abort(403, 'Enlace de pantalla TV inválido o sin token. Usa la URL completa con ?token=… desde Configuración → Sala de espera (TV) o regenera el token.');
         }
 
         ClinicContext::set((int) $screen->clinic_id);

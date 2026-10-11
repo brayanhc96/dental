@@ -42,6 +42,12 @@ class WaitingRoomDemoSeeder extends Seeder
                 'voice_enabled' => true,
                 'is_active' => true,
             ]);
+        } else {
+            // Demo local: re-sincroniza token conocido si la pantalla ya existía (p. ej. tras «Regenerar token»).
+            $screen->forceFill([
+                'access_token_hash' => hash('sha256', $plainToken),
+                'is_active' => true,
+            ])->save();
         }
 
         $screen->rooms()->sync($rooms->pluck('id'));

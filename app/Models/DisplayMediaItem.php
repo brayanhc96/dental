@@ -41,7 +41,20 @@ class DisplayMediaItem extends Model
                 ? asset('storage/'.$this->path)
                 : null,
             DisplayMediaKind::Youtube => $this->youtubeEmbedUrl(),
+            DisplayMediaKind::Embed => $this->embedUrl(),
         };
+    }
+
+    public function embedUrl(): ?string
+    {
+        $url = trim((string) $this->external_url);
+
+        return $url !== '' ? $url : null;
+    }
+
+    public function carouselSeconds(): int
+    {
+        return max(5, (int) ($this->duration_seconds ?? 12));
     }
 
     public function youtubeEmbedUrl(): ?string
