@@ -422,3 +422,12 @@
 - **No generado desde el odontograma**: el formulario solo usa los ítems del plan.
 - **Tests**: `PaymentsListTest` (5) y `AccountStatementAndAttendanceTest` (4). Suite completa: 273 passed (una sola corrida). `pint` limpio, PHPStan exit 0, `npm run build` OK.
 - **Pendiente**: el acceso a «Registrar atención» desde la agenda (modal al pasar a En atención) y desde la ficha (botón en la cita en curso) no está; hoy se entra por la URL `/citas/{id}/atencion`. Pendiente también la impresión de estado de cuenta y filtros de exportación.
+
+
+## 2026-10-10 23:00 (America/Lima) - PASO C y Oleada 5 en feat/integration
+
+- **PASO C** `6e36cb9` feat(atencion): acceso desde agenda y ficha. Diálogo de la agenda: botón «Registrar atención» solo con cita en «En atención» y `clinical.view`. Ficha (Resumen, bloque Clínico): cita en atención más reciente con botón, o aviso «No hay cita en atención». Tests `AttendAccessTest` (4). Gate C: pint OK; suite 277 passed; PHPStan exit 0; build OK.
+- **F1-14/F1-15 (PDF)**: el flujo ya existía (plantillas DomPDF en `ClinicalPdfService`, vista `pdf/clinical-document`, controlador y rutas con `issue-prescription` e `issue-consent`). Se verificó: receta y consentimiento descargan 200 con `application/pdf` para el odontólogo; asistente y recepción reciben 403; invitado redirige a login. Commit `e8e4fe9` (test `PdfDownloadTest`, 4 casos). No se crearon plantillas nuevas: las plantillas por defecto ya traen clínica, paciente, documento, profesional, CIE-10, fecha, firma y texto de consentimiento.
+- **M03 Inicio**: `routes/web.php` sirve `pages/home/index` en vez de la vista vacía. Citas de hoy (zona Lima, solo `visibleTo`), próximas 5 citas, botón de «Registrar atención» en citas en curso (con permiso clínico), saldo pendiente total de presupuestos aceptados (solo `payments.view`) y acciones rápidas por permiso. Commit `c4d2f6b`. Tests `DashboardTest` (5).
+- **Gate 5**: pint OK; `php artisan test` una sola corrida: **286 passed**; PHPStan exit 0; `npm run build` OK.
+- **Pendiente**: revisión visual a 390 y 1440 px en navegador (no hecha en esta ronda). El saldo del inicio es la suma de presupuestos aceptados menos lo abonado, sin pasar por `PatientBalance` por paciente (equivale, pero no lo reutiliza).
