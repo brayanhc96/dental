@@ -116,6 +116,14 @@ test('las notas que exceden 2000 caracteres no se guardan', function () {
     expect($patient->activeOdontogram()?->observations)->toBeNull();
 });
 
+test('el gráfico expone contenedor con desplazamiento horizontal', function () {
+    $patient = Patient::factory()->create(['birth_date' => '1990-01-01']);
+
+    Volt::test('pages.patients.odontogram', ['patient' => $patient])
+        ->call('openInitial')
+        ->assertSee('data-testid="odo-scroll"', false);
+});
+
 test('el resumen cuenta caries, ausentes y pendientes en rojo, agrupados por pieza', function () {
     $patient = Patient::factory()->create(['birth_date' => '1990-01-01']);
     $service = app(OdontogramService::class);

@@ -1200,7 +1200,7 @@ new #[Layout('layouts.app')] class extends Component
 
                         <p class="odo-caption mt-3 text-center">Derecha del paciente &larr; &middot; &rarr; Izquierda del paciente</p>
 
-                        <div class="odo-scroll mt-3 overflow-x-auto pb-2">
+                        <div class="odo-scroll mt-3 overflow-x-auto pb-2" data-testid="odo-scroll">
                             <div class="mx-auto w-max">
                                 @foreach ($rows as $index => $row)
                                     @if ($index > 0 && $rows[$index - 1]['arch'] !== $row['arch'])
@@ -1396,7 +1396,12 @@ new #[Layout('layouts.app')] class extends Component
                             @endforelse
                         </div>
 
-                        <button type="button" wire:click="setTab('presupuesto')" class="btn-primary w-full text-sm" @disabled($summary['rojos'] === 0)>Crear presupuesto</button>
+                        <div class="flex flex-col gap-2">
+                            <button type="button" wire:click="setTab('presupuesto')" class="btn-primary w-full text-sm" @disabled($summary['rojos'] === 0)>Crear presupuesto</button>
+                            @if ($formalBudget !== null)
+                                <a href="{{ $formalBudget['plan_url'] }}" wire:navigate class="btn-outline w-full text-center text-sm" data-testid="resumen-plan-formal">Abrir plan y presupuesto</a>
+                            @endif
+                        </div>
                     @else
                         <header class="flex items-start justify-between gap-3">
                             <div class="min-w-0">

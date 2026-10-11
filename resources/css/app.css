@@ -84,7 +84,7 @@
     color: var(--odo-ink);
 }
 .odo-caption { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--odo-mute); text-align: center; }
-.odo-scroll { scrollbar-width: thin; scrollbar-color: var(--odo-line) transparent; }
+.odo-scroll { scrollbar-width: thin; scrollbar-color: var(--odo-line) transparent; -webkit-overflow-scrolling: touch; }
 .odo-midline { position: relative; flex-shrink: 0; }
 .odo-midline::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px dashed var(--odo-line); }
 .odo-plane { height: 1px; background: var(--odo-line); }
@@ -93,7 +93,11 @@
 .odo-box.has-siglas { border: 1px solid var(--odo-stroke); }
 .odo-sigla-good { color: var(--odonto-blue); }
 .odo-sigla-bad { color: var(--odonto-red); }
-.odo-num { display: inline-flex; height: 16px; min-width: 24px; align-items: center; justify-content: center; padding: 0 5px; border-radius: 9999px; font-size: 11px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--odo-ink); background: transparent; transition: background-color .15s ease, box-shadow .15s ease; }
+.odo-num { position: relative; display: inline-flex; height: 16px; min-width: 24px; align-items: center; justify-content: center; padding: 0 5px; border-radius: 9999px; font-size: 11px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--odo-ink); background: transparent; transition: background-color .15s ease, box-shadow .15s ease; }
+.odo-num::before { content: ''; position: absolute; inset: -14px -10px; }
+@media (pointer: coarse) {
+  .odo-face { stroke-width: 1.2; }
+}
 .odo-num:hover { background: var(--odo-accent-50); }
 .odo-num[aria-pressed='true'] { background: var(--odo-ink); color: #FFFFFF; }
 .odo-num.is-ring-good { box-shadow: 0 0 0 1.5px var(--odonto-blue); }

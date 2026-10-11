@@ -8,9 +8,9 @@ use App\Models\User;
 use App\Services\ClinicalNoteService;
 use App\Services\OdontogramService;
 use App\Services\TreatmentPlanService;
-use Database\Seeders\ServiceCatalogSeeder;
 use Database\Seeders\CatalogoMinsaSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Database\Seeders\ServiceCatalogSeeder;
 use Livewire\Volt\Volt;
 
 beforeEach(function () {
@@ -69,4 +69,18 @@ test('la pestaña presupuesto enlaza al plan formal del paciente', function () {
         ->assertSee('data-testid="presupuesto-plan-formal"', false)
         ->assertSee('Abrir plan y presupuesto', false)
         ->assertSee('tab=plan', false);
+});
+
+test('el resumen enlaza al plan formal si existe', function () {
+    $this->seed(ServiceCatalogSeeder::class);
+
+    $patient = Patient::factory()->create(['birth_date' => '1990-01-01']);
+    $dentist = auth()->user();
+
+    app(TreatmentPlanService::class)->create($patient, 'Plan resumen', $dentist);
+
+    Volt::test('pages.patients.odontogram', ['patient' => $patient])
+        ->call('openInitial')
+        ->assertSee('data-testid="resumen-plan-formal"', false)
+        ->assertSee('Abrir plan y presupuesto', false);
 });
