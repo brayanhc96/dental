@@ -35,8 +35,9 @@ new class extends Component
         ];
 
         $requestsCount = $user === null ? 0 : \App\Models\Appointment::query()->visibleTo($user)->where('status', \App\Enums\AppointmentStatus::Requested->value)->count();
+        $recallsCount = ($user !== null && $user->can('recalls.view')) ? app(\App\Services\RecallSequence::class)->dueCount() : 0;
 
-        return ['requestsCount' => $requestsCount, 'items' => array_values(array_filter($items, function (array $item) use ($user): bool {
+        return ['requestsCount' => $requestsCount, 'recallsCount' => $recallsCount, 'items' => array_values(array_filter($items, function (array $item) use ($user): bool {
             [$route, , , , $permissions] = $item;
 
             // Placeholder (ruta inexistente): visible como «próximamente» en escritorio.
@@ -77,6 +78,9 @@ new class extends Component
                     <span aria-label="{{ $label }} (próximamente)" aria-disabled="true" class="grid size-11 place-items-center rounded-lg text-xl text-white/25">
                         <i class="ph-duotone {{ $icon }}" aria-hidden="true"></i>
                     </span>
+                @endif
+                @if ($route === 'recalls.index' && $recallsCount > 0)
+                    <span class="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-white" aria-label="{{ $recallsCount }} pacientes por contactar">{{ $recallsCount }}</span>
                 @endif
                 @if ($route === 'appointments.requests' && $requestsCount > 0)
                     <span class="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-white" aria-label="{{ $requestsCount }} solicitudes pendientes">{{ $requestsCount }}</span>

@@ -59,3 +59,14 @@ Registro breve. Actualizar cuando se tome una decisión relevante.
 - **Permisos nuevos**: recalls.view (lista), recalls.manage (registrar contacto, ya existía), reports.view (pantalla y CSV), payments.view (ingresos en reportes; no estaba sembrado). Catálogo 42 → 45. Recepción recibe recalls.view; odontólogo y asistente no acceden a seguimiento ni reportes.
 - **Reportes** (App\Reports\MonthlySummary, una sola fuente para pantalla y CSV reports.export): ingresos vigentes por paid_at (fechas Lima, fin exclusivo), citas por estado (starts_at), presupuestos enviados (sent_at) y aceptados (accepted_at). CSV con fputcsv; sin maatwebsite.
 - **Límites**: 300 pacientes evaluados por lista; sin envío automático ni job diario.
+
+## 2026-10-14 - Oleada 9 (notificaciones): plantillas, badge y limpieza pendiente
+
+- **Plantillas de mensaje** (message_templates, migración 2026_10_14_110000): por clínica, clave única, categoría (recordatorio, seguimiento, reactivacion, cobro), texto y activo/inactivo. No se borran: se desactivan. Variables permitidas: {paciente} {clinica} {cuando} {servicio} {doctor} {enlace}; el guardado rechaza cualquier otra.
+- **Permiso**: se usa settings.manage (no se creó messages.manage) para no cambiar el catálogo (sigue en 45).
+- **Predeterminadas**: recall_notice_1..3, reactivacion, appointment_reminder, payment_reminder. Se crean si faltan; no pisan lo que la clínica edite. Si una plantilla está desactivada, el seguimiento no ofrece enviar.
+- **Badge de Seguimiento** en el rail: mismo criterio que la pestaña Por contactar (RecallSequence::dueCount). Solo con recalls.view.
+- **Eficiencia**: RecallSequence::candidates carga los envíos en una sola consulta (antes una por paciente).
+- **Navegación**: recalls.index y reports.index ya estaban activos desde la oleada 8; no quedaba placeholder.
+- **Huérfano sin tocar**: resources/views/dashboard.blade.php (plantilla por defecto de Breeze, sin referencias en la aplicación). No se eliminó: no hay autorización explícita para borrar.
+- **Riesgo conocido**: DashboardTest depende de la fecha de hoy en Lima; si la suite cruza medianoche, puede fallar. Pasa al correrlo aislado.

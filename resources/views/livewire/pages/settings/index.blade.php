@@ -35,6 +35,12 @@ new #[Layout('layouts.app')] class extends Component
                 <p class="mt-1 text-sm text-mute">Horario de la clínica, sillones, feriados y horario por profesional.</p>
             </a>
         @endcan
+        @can('settings.manage')
+            <a href="{{ route('settings.messages.index') }}" wire:navigate class="card p-5 hover:border-accent">
+                <h2 class="font-bold text-ink">Mensajes</h2>
+                <p class="mt-1 text-sm text-mute">Textos de WhatsApp para recordatorios, controles y reactivación.</p>
+            </a>
+        @endcan
         @can('users.manage')
             <a href="{{ route('settings.team.index') }}" wire:navigate class="card p-5 hover:border-accent">
                 <h2 class="font-bold text-ink">Equipo</h2>

@@ -458,3 +458,11 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - **Permisos**: catálogo 42 → 45 (recalls.view, reports.view, payments.view); RolesAndPermissionsTest actualizado al nuevo conteo.
 - **Tests**: tests/Feature/Crm/RecallsTest.php (secuencia, WhatsApp, permisos, clinic_id) y ReportsTest.php (permisos, ingresos, CSV, rango invertido).
 - **Supuestos**: sin proximo_control ni tabla recalls (ver DECISIONES 2026-10-14). Odontograma y OdontogramBudgetPreview sin tocar.
+## 2026-10-14 (Lima) - Oleada 9 en feat/integration: plantillas de mensaje, badge de seguimiento (F1-NOTIF)
+
+- **Plantillas**: migración message_templates, enum MessageTemplateCategory, modelo MessageTemplate, MessageRenderer (variables, render, predeterminadas). Pantalla /configuracion/mensajes (settings.messages.index, permiso settings.manage): crear, editar, activar/desactivar, insertar variables, vista previa. Sin borrado físico.
+- **Seguimiento**: el texto del aviso y del reactivar sale de la plantilla de la clínica; el clic registra la plantilla usada (recall_notice_N o reactivacion). Badge numérico en el rail con el conteo de Por contactar.
+- **RecallSequence**: carga de envíos por lote (una consulta) y dueCount/clinicMonths compartidos con el badge.
+- **Huérfano**: resources/views/dashboard.blade.php no se elimina (sin autorización).
+- **Tests**: tests/Feature/Notif/MessageTemplatesTest.php (renderer, defaults, permisos, guardado con variables válidas e inválidas, aislamiento por clínica, plantilla desactivada, texto de plantilla en seguimiento, badge). Ajuste de RecallsTest: logContact recibe la clave de plantilla.
+- **Suite**: 339 passed (antes 330). PHPStan OK. Build OK. Odontograma y OdontogramBudgetPreview sin tocar.

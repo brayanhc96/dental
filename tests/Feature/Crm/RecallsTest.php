@@ -99,7 +99,7 @@ test('recepción ve la lista por contactar y puede registrar el contacto', funct
         ->assertSee('wa.me/51987654321', false);
 
     Volt::test('pages.recalls.index')
-        ->call('logContact', $patient->id, 1)
+        ->call('logContact', $patient->id, 'recall_notice_1')
         ->assertHasNoErrors();
 
     expect(ContactLog::query()->where('patient_id', $patient->id)->where('template_key', 'recall_notice_1')->count())->toBe(1);

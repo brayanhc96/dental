@@ -2,14 +2,16 @@
 
 namespace App\Services;
 
+use App\Models\Clinic;
 use App\Models\ContactLog;
 use App\Models\Patient;
 use App\Support\ClinicClock;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * Secuencia de seguimiento 0 / 20 / 65 días (CRM, F1-CRM).
+ * Secuencia de seguimiento 0 / 20 / 65 días (CRM, F1-CRM; criterio compartido con el badge de F1-NOTIF).
  *
  * Supuestos (ver DECISIONES.md, 2026-10-14):
  * - No existe proximo_control: la fecha base es patients.last_visit_on (se fija al completar una cita)
@@ -25,11 +27,14 @@ final class RecallSequence
 
     public const TEMPLATE_PREFIX = 'recall_notice_';
 
+    /** Tope de pacientes evaluados por consulta (badge y listas). */
+    public const LIMIT = 300;
+
     /**
+     * @param  Collection<int, Carbon>|null  $noticeTimes  envíos del paciente (precargados)
      * @return array{patient: Patient, due_on: CarbonImmutable, days_overdue: int, notices_sent: int, notice: int, status: string}|null
-     *                                                                                                                                  status: due (toca avisar), waiting (aún no), exhausted (reactivar)
      */
-    public function evaluate(Patient $patient, int $recallMonths, CarbonImmutable $today): ?array
+    public function evaluate(Patient $patient, int $recallMonths, CarbonImmutable $today, ?Collection $noticeTimes = null): ?array
     {
         if ($patient->last_visit_on === null) {
             return null;
@@ -39,11 +44,13 @@ final class RecallSequence
         $dueOn = $base->addMonthsNoOverflow($recallMonths);
         $daysOverdue = (int) $dueOn->diffInDays($today, false);
 
-        $noticesSent = ContactLog::query()
-            ->where('patient_id', $patient->id)
-            ->where('template_key', 'like', self::TEMPLATE_PREFIX.'%')
-            ->where('contacted_at', '>=', $base->utc()->toDateTimeString())
-            ->count();
+        $noticesSent = $noticeTimes !== null
+            ? $noticeTimes->filter(fn ($at) => CarbonImmutable::instance($at)->gte($base->utc()))->count()
+            : ContactLog::query()
+                ->where('patient_id', $patient->id)
+                ->where('template_key', 'like', self::TEMPLATE_PREFIX.'%')
+                ->where('contacted_at', '>=', $base->utc()->toDateTimeString())
+                ->count();
 
         if ($noticesSent >= count(self::NOTICE_DAYS)) {
             $status = 'exhausted';
@@ -63,8 +70,18 @@ final class RecallSequence
         ];
     }
 
+    /** Meses de recall del consultorio del usuario actual (por defecto 6). */
+    public function clinicMonths(): int
+    {
+        $clinicId = auth()->user()?->clinic_id;
+
+        $clinic = $clinicId === null ? null : Clinic::query()->find($clinicId);
+
+        return (int) ($clinic->default_recall_months ?? 6);
+    }
+
     /**
-     * Pacientes con vencimiento alcanzado o secuencia agotada. Límite de 300 filas.
+     * Pacientes con vencimiento alcanzado o secuencia agotada. Dos consultas: pacientes y envíos.
      *
      * @return Collection<int, array{patient: Patient, due_on: CarbonImmutable, days_overdue: int, notices_sent: int, notice: int, status: string}>
      */
@@ -73,15 +90,37 @@ final class RecallSequence
         // Margen de 3 días: el filtro exacto lo hace evaluate() con addMonthsNoOverflow.
         $cutoff = $today->subMonthsNoOverflow($recallMonths)->addDays(3)->toDateString();
 
-        return Patient::query()
+        $patients = Patient::query()
             ->whereNull('archived_at')
             ->whereNotNull('last_visit_on')
             ->where('last_visit_on', '<=', $cutoff)
             ->orderBy('last_visit_on')
-            ->limit(300)
-            ->get()
-            ->map(fn (Patient $patient) => $this->evaluate($patient, $recallMonths, $today))
+            ->limit(self::LIMIT)
+            ->get();
+
+        $times = ContactLog::query()
+            ->whereIn('patient_id', $patients->modelKeys())
+            ->where('template_key', 'like', self::TEMPLATE_PREFIX.'%')
+            ->get(['patient_id', 'contacted_at'])
+            ->groupBy('patient_id')
+            ->map(fn (Collection $logs) => $logs->pluck('contacted_at'));
+
+        return $patients
+            ->map(fn (Patient $patient) => $this->evaluate(
+                $patient,
+                $recallMonths,
+                $today,
+                $times->get($patient->id, collect()),
+            ))
             ->filter()
             ->values();
+    }
+
+    /** Cantidad de pacientes "Por contactar" (mismo criterio que la pestaña de /seguimiento). */
+    public function dueCount(): int
+    {
+        return $this->candidates($this->clinicMonths(), ClinicClock::today())
+            ->where('status', 'due')
+            ->count();
     }
 }
