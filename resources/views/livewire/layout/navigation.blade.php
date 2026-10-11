@@ -24,12 +24,13 @@ new class extends Component
         $items = [
             ['dashboard', 'Inicio', 'ph-house', true, null],
             ['appointments.index', 'Agenda', 'ph-calendar-dots', true, ['appointments.view_own', 'appointments.view_all']],
+            ['waiting-room.panel', 'Sala de espera', 'ph-bell', false, ['appointments.manage']],
             ['patients.index', 'Pacientes', 'ph-users', true, ['patients.view']],
             ['recalls.index', 'Seguimiento', 'ph-chat-circle-dots', false, ['recalls.manage']],
             ['cash.session', 'Caja', 'ph-cash-register', true, ['cash.open_close']],
             ['sales-documents.index', 'Comprobantes', 'ph-receipt', false, ['sales_documents.issue']],
             ['reports.index', 'Reportes', 'ph-chart-bar', false, ['reports.view_own', 'reports.view_all']],
-            ['settings.index', 'Configuración', 'ph-gear-six', true, ['users.manage', 'audit.view', 'services.manage', 'settings.manage']],
+            ['settings.index', 'Configuración', 'ph-gear-six', true, ['users.manage', 'audit.view', 'services.manage', 'settings.manage', 'display_screens.manage']],
         ];
 
         return ['items' => array_values(array_filter($items, function (array $item) use ($user): bool {

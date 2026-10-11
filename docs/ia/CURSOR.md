@@ -378,3 +378,10 @@
   - La caducidad se revertía al lanzar excepción dentro de la transacción; ahora se devuelve el presupuesto con estado Caducado.
 - **Verificación**: `pint` limpio. `php artisan test`: **225 passed** (antes 209). `phpstan analyse --memory-limit=1G`: exit 0. `npm run build`: OK.
 - **Pendientes / riesgos**: PDF del presupuesto (F1-18); ítems de plan sin tratamiento de catálogo (solo catálogo); el plan no se completa por cobro total, solo por ítems hechos; el cierre del plan cancela presupuestos abiertos sin confirmación extra; la lista de servicios del panel no muestra precio; no se probó la vista a 390 px ni como recepción en navegador.
+
+## 2026-10-12 (America/Lima) — Integrar sala de espera (TV) en feat/integration → main
+
+- **Causa desaparición nav/TV:** módulo vivía solo en `feat/waiting-room` (`6930b4a`); `feat/integration` no tenía `routes/modules/waiting-room.php` ni ítem campana en nav.
+- **Qué se integró:** rutas `/sala-espera`, `/tv/{code}?token=`, admin pantallas-TV, rediseño 1920×1080, `display_screens.manage`, `rooms.short_code`, `WaitingRoomDemoSeeder`, comando `waiting-room:tv-url`, doc `docs/modulos/pantalla-sala-espera.md`.
+- **Tests:** `tests/Feature/WaitingRoom/*`, `TvDisplayNameTest`, permisos 41.
+- **Merge:** commit en `feat/integration` y merge a `main` (humanos: `git push` cuando toque).

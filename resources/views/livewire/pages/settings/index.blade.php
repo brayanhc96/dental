@@ -8,7 +8,14 @@ new #[Layout('layouts.app')] class extends Component
     public function mount(): void
     {
         $user = auth()->user();
-        abort_unless($user?->can('users.manage') || $user?->can('audit.view'), 403);
+        abort_unless(
+            $user?->can('users.manage')
+            || $user?->can('audit.view')
+            || $user?->can('services.manage')
+            || $user?->can('settings.manage')
+            || $user?->can('display_screens.manage'),
+            403
+        );
     }
 }; ?>
 
@@ -38,6 +45,12 @@ new #[Layout('layouts.app')] class extends Component
             <a href="{{ route('settings.audit.index') }}" wire:navigate class="card p-5 hover:border-accent">
                 <h2 class="font-bold text-ink">Auditoría</h2>
                 <p class="mt-1 text-sm text-mute">Quién hizo qué, en hora de Lima.</p>
+            </a>
+        @endcan
+        @can('display_screens.manage')
+            <a href="{{ route('settings.display-screens.index') }}" wire:navigate class="card p-5 hover:border-accent">
+                <h2 class="font-bold text-ink">Sala de espera (TV)</h2>
+                <p class="mt-1 text-sm text-mute">Pantallas del televisor, multimedia y enlace con token.</p>
             </a>
         @endcan
     </div>

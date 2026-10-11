@@ -94,6 +94,14 @@ class Appointment extends Model
         return $this->belongsTo(Room::class);
     }
 
+    /**
+     * @return BelongsTo<Service, $this>
+     */
+    public function service(): BelongsTo
+    {
+        return $this->belongsTo(Service::class);
+    }
+
     public function startsAtUtc(): CarbonImmutable
     {
         return CarbonImmutable::parse($this->starts_at)->utc();
