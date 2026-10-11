@@ -77,6 +77,9 @@ new #[Layout('layouts.app')] class extends Component
 
     public ?int $voidFindingId = null;
 
+    /** En tablet/celular (viewport menor a xl): hoja inferior del panel de registro expandida. */
+    public bool $mobileSheetExpanded = false;
+
     /** @var array<string, MinsaFinding|null> */
     private array $catalogCache = [];
 
@@ -235,6 +238,7 @@ new #[Layout('layouts.app')] class extends Component
         $this->tooth = $number;
         $this->toothTo = null;
         $this->surfaces = [];
+        $this->mobileSheetExpanded = true;
 
         if ($this->findingCode === null) {
             $this->group = 'tooth';
@@ -290,6 +294,7 @@ new #[Layout('layouts.app')] class extends Component
         }
 
         $this->findingCode = $code;
+        $this->mobileSheetExpanded = true;
         $this->rememberRecent($code);
         $this->condition = null;
         $this->arch = null;
@@ -454,6 +459,7 @@ new #[Layout('layouts.app')] class extends Component
     {
         $this->resetMarking();
         $this->tooth = null;
+        $this->mobileSheetExpanded = false;
     }
 
     public function openVoid(int $findingId): void
@@ -1174,8 +1180,14 @@ new #[Layout('layouts.app')] class extends Component
                 @endcan
             </section>
         @else
-            <div class="grid gap-4 xl:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] xl:items-start">
-                <div class="min-w-0 space-y-4">
+            <div
+                class="grid gap-4 xl:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] xl:items-start"
+                x-data="{ sheetOpen: @entangle('mobileSheetExpanded').live }"
+            >
+                <div
+                    class="min-w-0 space-y-4 max-xl:pb-20 max-xl:transition-[padding] duration-300"
+                    :class="{ 'max-xl:pb-[min(72vh,28rem)]': sheetOpen }"
+                >
                     <section class="odo-board rounded-xl border border-line p-4 md:p-5" aria-label="Odontograma">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div class="inline-flex gap-1 rounded-xl border border-line bg-card p-1" role="group" aria-label="Dentición mostrada">
@@ -1333,7 +1345,30 @@ new #[Layout('layouts.app')] class extends Component
                     </section>
                 </div>
 
-                <aside class="card flex min-w-0 flex-col gap-4 p-4 xl:sticky xl:top-4" aria-labelledby="odo-panel-title">
+                <aside
+                    class="card odo-mobile-sheet-padding flex min-w-0 flex-col gap-4 p-4 xl:sticky xl:top-4 max-xl:fixed max-xl:inset-x-0 max-xl:bottom-0 max-xl:z-30 max-xl:rounded-t-2xl max-xl:border-t max-xl:border-line max-xl:bg-card max-xl:shadow-[0_-10px_40px_rgba(15,23,42,0.12)] max-xl:transition-[max-height] max-xl:duration-300 max-xl:ease-out"
+                    data-testid="odo-mobile-sheet"
+                    :class="sheetOpen ? 'max-xl:max-h-[min(72vh,560px)] max-xl:overflow-y-auto' : 'max-xl:max-h-[4.75rem] max-xl:overflow-hidden'"
+                    aria-labelledby="odo-panel-title"
+                >
+                    <button
+                        type="button"
+                        class="odo-sheet-handle xl:hidden flex w-full min-h-11 shrink-0 flex-col items-center justify-center gap-1 border-b border-line px-4 py-2 touch-manipulation"
+                        @click="sheetOpen = !sheetOpen"
+                        :aria-expanded="sheetOpen ? 'true' : 'false'"
+                        aria-controls="odo-panel-body"
+                    >
+                        <span class="h-1 w-10 rounded-full bg-line" aria-hidden="true"></span>
+                        <span class="text-xs font-semibold text-ink">
+                            @if ($tooth !== null)
+                                Pieza {{ $tooth }} · Registro
+                            @else
+                                Resumen de la boca{{ $summary['rojos'] > 0 ? ' · '.$summary['rojos'].' en rojo' : '' }}
+                            @endif
+                        </span>
+                    </button>
+
+                    <div id="odo-panel-body" class="flex min-h-0 flex-col gap-4 max-xl:px-0">
                     @if ($tooth === null && $surfaces === [] && $findingCode === null)
                         <header>
                             <p class="text-[11px] font-semibold uppercase tracking-wider text-mute">Resumen</p>
@@ -1512,8 +1547,9 @@ new #[Layout('layouts.app')] class extends Component
                                                     type="button"
                                                     wire:click="toggleSurface('{{ $face }}')"
                                                     aria-pressed="{{ in_array($face, $surfaces, true) ? 'true' : 'false' }}"
+                                                    data-testid="odo-face-{{ $face }}"
                                                     @class([
-                                                        'rounded-md border px-2.5 py-1.5 text-xs font-semibold',
+                                                        'odo-face-chip rounded-md border px-3 py-2 text-xs font-semibold min-h-11 min-w-11 touch-manipulation',
                                                         'border-accent bg-accent text-white' => in_array($face, $surfaces, true),
                                                         'border-line bg-card text-ink-2 hover:border-accent' => ! in_array($face, $surfaces, true),
                                                     ])
@@ -1643,6 +1679,7 @@ new #[Layout('layouts.app')] class extends Component
                             </div>
                         </details>
                     @endunless
+                    </div>
                 </aside>
             </div>
         @endif

@@ -411,6 +411,13 @@
 - Tests: `TreatmentItemOdontogramEvolutionTest`; suites Odontogram + `TreatmentBudgetFlowTest` verdes.
 - Pendiente: `performed_procedures`, atención por cita, propuesta editable de hallazgo; panel tablet.
 
+## 2026-10-10 23:10 (America/Lima) — F1-11 odontograma: panel tablet (hoja inferior)
+
+- Rama: `feat/integration`.
+- Qué hice: bajo `xl` el panel derecho pasa a **hoja fija inferior** (`odo-mobile-sheet`): asa deslizable, `mobileSheetExpanded` con `@entangle`, se abre al elegir pieza o hallazgo; padding inferior en el gráfico; chips de caras `min-h-11` + `touch-manipulation`; safe-area en CSS.
+- Tests: `OdontogramHeaderTabsTest` (tablet expande al `pickTooth`); suite Odontogram 45 passed.
+- Pendiente: comparación visual historial; modal de caras solo en móvil muy estrecho (opcional).
+
 ## 2026-10-12 (America/Lima) — F1-TV-01 pantalla sala de espera (TV)
 
 - Rama: `feat/cursor-waiting-room-tv` (sugerida).

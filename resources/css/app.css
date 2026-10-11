@@ -85,6 +85,10 @@
 }
 .odo-caption { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--odo-mute); text-align: center; }
 .odo-scroll { scrollbar-width: thin; scrollbar-color: var(--odo-line) transparent; -webkit-overflow-scrolling: touch; }
+.odo-sheet-handle { padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 1279px) {
+  .odo-mobile-sheet-padding { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
 .odo-midline { position: relative; flex-shrink: 0; }
 .odo-midline::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px dashed var(--odo-line); }
 .odo-plane { height: 1px; background: var(--odo-line); }

@@ -116,6 +116,21 @@ test('las notas que exceden 2000 caracteres no se guardan', function () {
     expect($patient->activeOdontogram()?->observations)->toBeNull();
 });
 
+test('en tablet el panel inferior se expande al elegir una pieza', function () {
+    $patient = Patient::factory()->create(['birth_date' => '1990-01-01']);
+
+    Volt::test('pages.patients.odontogram', ['patient' => $patient])
+        ->call('openInitial')
+        ->assertSee('data-testid="odo-mobile-sheet"', false)
+        ->assertSet('mobileSheetExpanded', false)
+        ->call('pickTooth', 16)
+        ->assertSet('mobileSheetExpanded', true)
+        ->assertSee('Pieza 16 · Registro', false)
+        ->assertSee('id="odo-panel-body"', false)
+        ->call('closeTooth')
+        ->assertSet('mobileSheetExpanded', false);
+});
+
 test('el gráfico expone contenedor con desplazamiento horizontal', function () {
     $patient = Patient::factory()->create(['birth_date' => '1990-01-01']);
 
