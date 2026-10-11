@@ -378,3 +378,11 @@
   - La caducidad se revertía al lanzar excepción dentro de la transacción; ahora se devuelve el presupuesto con estado Caducado.
 - **Verificación**: `pint` limpio. `php artisan test`: **225 passed** (antes 209). `phpstan analyse --memory-limit=1G`: exit 0. `npm run build`: OK.
 - **Pendientes / riesgos**: PDF del presupuesto (F1-18); ítems de plan sin tratamiento de catálogo (solo catálogo); el plan no se completa por cobro total, solo por ítems hechos; el cierre del plan cancela presupuestos abiertos sin confirmación extra; la lista de servicios del panel no muestra precio; no se probó la vista a 390 px ni como recepción en navegador.
+
+## 2026-10-10 21:15 (America/Lima) — F1-11 odontograma parte (e): historial + evolución (MVP)
+
+- Rama: `feat/integration` (oleada integración).
+- Qué hice: pestaña **Historial** con línea de tiempo de versiones (hallazgos y rojos), comparación resumen inicial vs vigente, botón «Ver gráfico» (`openVersionFromHistory`). Pestaña **Evolución**: listado de notas `ClinicalNoteKind::Evolution` (CIE-10, firma, extracto) + enlace a Historia clínica; aviso del odontograma vigente.
+- Archivos: `odontogram.blade.php`, `OdontogramHistoryEvolutionTest.php` (nuevo), ajuste `OdontogramHeaderTabsTest.php`.
+- Tests: Pest `tests/Feature/Odontogram` 36 passed.
+- Pendiente (partes siguientes del rediseño): presupuesto formal F1-18/19 (plan ya en ficha paciente), PDF MINSA, responsive, comparación visual lado a lado de dos lienzos SVG.

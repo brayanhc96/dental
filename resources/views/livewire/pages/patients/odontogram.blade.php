@@ -1,8 +1,11 @@
 <?php
 
+use App\Enums\ClinicalNoteKind;
 use App\Enums\Dentition;
 use App\Enums\FindingCondition;
+use App\Enums\OdontogramStatus;
 use App\Enums\OdontogramType;
+use App\Models\ClinicalNote;
 use App\Models\MinsaFinding;
 use App\Models\Odontogram;
 use App\Models\OdontogramFinding;
@@ -140,6 +143,10 @@ new #[Layout('layouts.app')] class extends Component
             'toothLabel' => $this->tooth !== null ? OdontogramCanvas::describe($this->tooth) : null,
             'budgetLines' => $budgetLines,
             'budgetTotal' => OdontogramBudgetPreview::total($budgetLines),
+            'historyTimeline' => $this->historyTimeline($shown),
+            'historyCompare' => $this->historyCompare($shown),
+            'evolutionNotes' => $this->evolutionNotes(),
+            'shownLabel' => $shown ? $this->versionLabel($shown) : null,
         ];
     }
 
@@ -168,6 +175,13 @@ new #[Layout('layouts.app')] class extends Component
         if (in_array($tab, ['odontograma', 'presupuesto', 'evolucion', 'historial'], true)) {
             $this->tab = $tab;
         }
+    }
+
+    /** Abre una versión del historial y vuelve al gráfico. */
+    public function openVersionFromHistory(string $id): void
+    {
+        $this->setVersion($id);
+        $this->tab = 'odontograma';
     }
 
     /** Cambia la versión mostrada. Las anteriores se ven en solo lectura. */
@@ -629,13 +643,88 @@ new #[Layout('layouts.app')] class extends Component
             ->get()
             ->map(fn (Odontogram $chart) => [
                 'id' => $chart->id,
-                'label' => ($chart->type === OdontogramType::Initial
-                    ? 'Inicial'
-                    : 'Evolución '.($chart->version - 1))
-                    .' · '.$chart->recorded_on?->format('d/m/Y'),
+                'label' => $this->versionLabel($chart),
             ])
             ->values()
             ->all();
+    }
+
+    private function versionLabel(Odontogram $chart): string
+    {
+        $title = $chart->type === OdontogramType::Initial
+            ? 'Inicial'
+            : 'Evolución '.($chart->version - 1);
+
+        return $title.' · '.$chart->recorded_on?->format('d/m/Y');
+    }
+
+    /**
+     * @return list<array{id: int, version: int, label: string, recorded_on: ?string, status: string, is_active: bool, is_shown: bool, findings_count: int, summary: array{caries: int, ausentes: int, restauraciones: int, rojos: int}}>
+     */
+    private function historyTimeline(?Odontogram $shown): array
+    {
+        return $this->patient->odontograms()
+            ->orderByDesc('version')
+            ->with(['findings' => fn ($q) => $q->whereNull('voided_at')])
+            ->get()
+            ->map(function (Odontogram $chart) use ($shown): array {
+                $findings = $chart->findings;
+
+                return [
+                    'id' => $chart->id,
+                    'version' => $chart->version,
+                    'label' => $this->versionLabel($chart),
+                    'recorded_on' => $chart->recorded_on?->format('d/m/Y'),
+                    'status' => $chart->status->label(),
+                    'is_active' => $chart->status === OdontogramStatus::Active,
+                    'is_shown' => $shown !== null && $shown->id === $chart->id,
+                    'findings_count' => $findings->count(),
+                    'summary' => $this->summary($findings),
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return array{initial: array{label: string, summary: array{caries: int, ausentes: int, restauraciones: int, rojos: int}, findings_count: int}, current: array{label: string, summary: array{caries: int, ausentes: int, restauraciones: int, rojos: int}, findings_count: int}}|null
+     */
+    private function historyCompare(?Odontogram $shown): ?array
+    {
+        $initial = $this->patient->odontograms()->where('version', 1)->with(['findings' => fn ($q) => $q->whereNull('voided_at')])->first();
+        $current = $this->patient->activeOdontogram() ?? $shown;
+
+        if ($initial === null || $current === null || $initial->id === $current->id) {
+            return null;
+        }
+
+        $initialFindings = $initial->findings;
+        $currentFindings = $current->findings()->whereNull('voided_at')->get();
+
+        return [
+            'initial' => [
+                'label' => $this->versionLabel($initial),
+                'summary' => $this->summary($initialFindings),
+                'findings_count' => $initialFindings->count(),
+            ],
+            'current' => [
+                'label' => $this->versionLabel($current),
+                'summary' => $this->summary($currentFindings),
+                'findings_count' => $currentFindings->count(),
+            ],
+        ];
+    }
+
+    /** @return \Illuminate\Support\Collection<int, ClinicalNote> */
+    private function evolutionNotes(): Collection
+    {
+        return ClinicalNote::query()
+            ->where('patient_id', $this->patient->id)
+            ->where('kind', ClinicalNoteKind::Evolution)
+            ->with(['author', 'diagnoses'])
+            ->latest()
+            ->limit(8)
+            ->get();
     }
 
     /** @return array{caries: int, ausentes: int, restauraciones: int, rojos: int} */
@@ -903,16 +992,113 @@ new #[Layout('layouts.app')] class extends Component
                     <p class="mt-3 text-xs text-mute">Versión formal del presupuesto (aceptación, descuentos y PDF) llegará en F1-18.</p>
                 @endif
             </section>
-        @elseif ($tab !== 'odontograma')
-            @php
-                $pending = [
-                    'evolucion' => ['Evolución', 'La nota del día con CIE-10, los procedimientos realizados y la firma del odontólogo.'],
-                    'historial' => ['Historial', 'La línea de tiempo de las versiones y la comparación entre la inicial y la actual.'],
-                ];
-            @endphp
-            <section class="card p-8 text-center">
-                <p class="text-base font-semibold text-ink">{{ $pending[$tab][0] }}</p>
-                <p class="mx-auto mt-1 max-w-md text-sm text-mute">{{ $pending[$tab][1] }} Disponible próximamente.</p>
+        @elseif ($tab === 'historial')
+            <section class="card p-4 md:p-6" aria-labelledby="odo-history-title" data-testid="odo-historial">
+                <header>
+                    <h2 id="odo-history-title" class="text-base font-bold text-ink">Historial de versiones</h2>
+                    <p class="mt-1 text-sm text-mute">La línea de tiempo de las versiones y la comparación entre la inicial y la vigente.</p>
+                </header>
+
+                @if ($historyCompare !== null)
+                    <div class="mt-6 grid gap-4 md:grid-cols-2" data-testid="odo-historial-comparacion">
+                        @foreach (['initial' => 'Inicial', 'current' => 'Vigente'] as $key => $heading)
+                            <div class="rounded-lg border border-line bg-accent-50/40 p-4">
+                                <p class="text-xs font-semibold uppercase tracking-wide text-mute">{{ $heading }}</p>
+                                <p class="mt-1 text-sm font-semibold text-ink">{{ $historyCompare[$key]['label'] }}</p>
+                                <ul class="mt-3 grid grid-cols-2 gap-2 text-xs text-ink-2" role="list">
+                                    <li>Hallazgos: <span class="font-semibold text-ink">{{ $historyCompare[$key]['findings_count'] }}</span></li>
+                                    <li>En rojo: <span class="font-semibold text-ink">{{ $historyCompare[$key]['summary']['rojos'] }}</span></li>
+                                    <li>Caries: <span class="font-semibold text-ink">{{ $historyCompare[$key]['summary']['caries'] }}</span></li>
+                                    <li>Ausentes: <span class="font-semibold text-ink">{{ $historyCompare[$key]['summary']['ausentes'] }}</span></li>
+                                </ul>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+                @if ($historyTimeline === [])
+                    <p class="mt-6 text-sm text-mute">Aún no hay odontogramas registrados.</p>
+                @else
+                    <ol class="mt-6 space-y-3" data-testid="odo-historial-timeline" role="list">
+                        @foreach ($historyTimeline as $entry)
+                            <li
+                                wire:key="history-{{ $entry['id'] }}"
+                                @class([
+                                    'flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3',
+                                    'border-accent bg-accent-50' => $entry['is_shown'],
+                                    'border-line bg-card' => ! $entry['is_shown'],
+                                ])
+                            >
+                                <div class="min-w-0">
+                                    <p class="text-sm font-semibold text-ink">{{ $entry['label'] }}</p>
+                                    <p class="text-xs text-mute">
+                                        {{ $entry['status'] }}
+                                        @if ($entry['is_active'])
+                                            · versión activa
+                                        @endif
+                                        · {{ $entry['findings_count'] }} hallazgo{{ $entry['findings_count'] === 1 ? '' : 's' }}
+                                        · {{ $entry['summary']['rojos'] }} en rojo
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    wire:click="openVersionFromHistory('{{ $entry['id'] }}')"
+                                    class="btn-outline text-xs"
+                                >
+                                    Ver gráfico
+                                </button>
+                            </li>
+                        @endforeach
+                    </ol>
+                @endif
+            </section>
+        @elseif ($tab === 'evolucion')
+            <section class="card p-4 md:p-6" aria-labelledby="odo-evolution-title" data-testid="odo-evolucion">
+                <header class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h2 id="odo-evolution-title" class="text-base font-bold text-ink">Evolución clínica</h2>
+                        <p class="mt-1 max-w-xl text-sm text-mute">Notas de evolución con CIE-10 y firma del odontólogo. Al cerrar una evolución del odontograma se abre una versión nueva; los procedimientos realizados se documentan en historia clínica.</p>
+                    </div>
+                    <a href="{{ route('patients.clinical', $patient) }}" wire:navigate class="btn-outline text-sm">Historia clínica</a>
+                </header>
+
+                @if ($chart !== null && ! $readOnly && $shown?->status === \App\Enums\OdontogramStatus::Active)
+                    <p class="mt-4 rounded-lg border border-line bg-accent-50 px-3 py-2 text-sm text-ink-2">
+                        Odontograma vigente: <span class="font-semibold text-ink">{{ $shownLabel ?? '—' }}</span>.
+                        Usa <span class="font-semibold">Nueva evolución</span> en la cabecera cuando registres hallazgos de una nueva atención.
+                    </p>
+                @endif
+
+                @if ($evolutionNotes->isEmpty())
+                    <p class="mt-6 text-sm text-mute" data-testid="odo-evolucion-vacio">Sin notas de evolución. Regístralas en Historia clínica (CIE-10 y firma).</p>
+                @else
+                    <ul class="mt-4 divide-y divide-line rounded-lg border border-line" data-testid="odo-evolucion-notas" role="list">
+                        @foreach ($evolutionNotes as $note)
+                            <li class="px-4 py-3" wire:key="evo-note-{{ $note->id }}">
+                                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                                    <p class="text-sm font-semibold text-ink">
+                                        {{ $note->created_at?->timezone(config('app.display_timezone', 'America/Lima'))->format('d/m/Y H:i') }}
+                                        @if ($note->signed_at)
+                                            <span class="ml-1 text-xs font-medium text-odonto-blue">Firmada</span>
+                                        @else
+                                            <span class="ml-1 text-xs font-medium text-mute">Borrador</span>
+                                        @endif
+                                    </p>
+                                    <p class="text-xs text-mute">{{ $note->author?->name }}</p>
+                                </div>
+                                @if ($note->diagnoses->isNotEmpty())
+                                    <p class="mt-1 text-xs text-ink-2">
+                                        CIE-10:
+                                        @foreach ($note->diagnoses as $dx)
+                                            <span class="font-semibold">{{ $dx->icd10_code }}</span>@if (! $loop->last), @endif
+                                        @endforeach
+                                    </p>
+                                @endif
+                                <p class="mt-2 text-sm text-ink-2 line-clamp-3">{{ \Illuminate\Support\Str::limit(strip_tags((string) $note->body), 200) }}</p>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
             </section>
         @elseif ($chart === null)
             <section class="card p-8 text-center">

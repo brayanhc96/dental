@@ -45,6 +45,7 @@ test('el odontograma es la pestaña por defecto y las demás muestran su secció
         ->call('setTab', 'historial')
         ->assertSet('tab', 'historial')
         ->assertSee('La línea de tiempo de las versiones')
+        ->assertSee('data-testid="odo-historial-timeline"', false)
         ->assertDontSee('aria-label="Odontograma"', false)
         ->call('setTab', 'inexistente')
         ->assertSet('tab', 'historial');
