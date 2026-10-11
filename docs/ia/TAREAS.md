@@ -49,3 +49,4 @@
 - [2026-10-14 Cursor] Oleada 8 (feat/integration): F1-CRM seguimiento (0/20/65 dias desde ultima visita, WhatsApp wa.me con contact_logs) y F1-REP reportes (ingresos, citas, presupuestos, CSV). Permisos recalls.view/reports.view/payments.view. Odontograma sin tocar.
 - [2026-10-14 Cursor] Oleada 9 (feat/integration): F1-NOTIF plantillas de mensaje (/configuracion/mensajes, variables, activar/desactivar), badge de Seguimiento en el rail, seguimiento usa plantillas. Suite 339 OK, PHPStan OK, build OK. Odontograma sin tocar.
 - [2026-10-11 Cursor] Modelo réplica: Composer 2.5 (no Haiku). Oleada 10 M12B portal MVP en feat/integration (guard patient, OTP asistido, PortalTest). Ver docs/ia/CURSOR.md.
+- [2026-10-11 Cursor] **PAUSA** (humano duerme): Oleada 10 cerrada `3a706cc` + gate 349 tests. Sin oleada 11 ni merge. Retomar: INICIO-SESION Estado vivo + resumen réplica.

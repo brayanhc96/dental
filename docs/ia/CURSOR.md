@@ -473,3 +473,10 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - **Oleada 10 (M12B MVP):** guard `patient`, `PatientPortal`, migración `patient_login_challenges`, rutas `/portal` (identificar + OTP asistido WhatsApp), inicio con citas/presupuestos enviados/pagos/contacto; bandeja `/configuracion/portal-codigos` (`portal_codes.deliver` solo admin). Middleware `EnsureStaffWebGuard` (paciente no entra al panel). Sin odontograma ni datos clínicos.
 - **Pendiente M12B completo (spec):** email/magic link, agendar/reprogramar desde portal, comprobantes PDF, `patient_update_requests`, config portal en M2, rate limits documento, HMAC código según spec, F1-SEC-07.
 - **Gate 10:** pint OK; `php artisan test` una corrida **349 passed** (10 `Portal/PortalTest`); PHPStan exit 0; `npm run build` OK. Commit `3a706cc`.
+
+## 2026-10-11 (Lima) — PAUSA nocturna tras Oleada 10 (Composer 2.5)
+
+- **Estado:** Oleada 10 **cerrada** (M12B MVP en `3a706cc`). Spec M12B completa **no** — ver gaps en entrada anterior. **No** iniciar oleada 11, merge `main` ni features nuevas hasta que el humano retome.
+- **Gate revalidado (subagente cierre):** pint OK; suite **349** passed (tras `migrate:fresh --env=testing` si MySQL test quedó inconsistente); PHPStan OK; `npm run build` OK. Rama `feat/integration`, sin push.
+- **Handoff docs:** `INICIO-SESION.md` Estado vivo = PAUSA; kanban M12B en revisión (MVP hecho).
+- **Copiar para retomar mañana:** `ESTE CHAT SOLO: feat/integration — leer INICIO-SESION Estado vivo + CURSOR.md; resumen réplica DentalPin vs entregado (oleadas 0–10); gaps M12B y F1-SEC-07; sin código salvo que pida merge/smoke o M12B completo.`

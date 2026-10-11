@@ -26,14 +26,15 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 | Campo | Valor |
 |-------|--------|
-| **Actualizado** | 2026-10-11 (America/Lima) — Oleada 10 portal M12B en `feat/integration` (Composer 2.5; no Haiku en oleadas réplica). Ver commit en bitácora `docs/ia/CURSOR.md`. |
-| **Modelo réplica (oleadas 9–10)** | **Composer 2.5** (pedido humano 2026-10-11). La fila F1-18 citaba «Haiku» por error de routing; corregido en kanban. |
-| **Oleada 0 (2026-10-10, worker)** | rama `feat/integration` desde `329ade9`: backup verificado en local (F1-SEC-03 en revisión), nav `cash.session`, README seeders. **GATE-0 BLOQUEADO** por PHPStan (11 errores fuera del carril; ver `docs/ia/CURSOR.md`). ODO congelado hasta GATE-O |
-| **Rama de trabajo** | `feat/cursor-seguridad` (Oleada 0 en `feat/integration`) |
-| **Último commit** | `7293b62` (docs); bloque seguridad 10 commits hasta `f8ed1f2`; odontograma previo `e0a8430` |
-| **Kanban en curso** | F1-11 rediseño odontograma (partes b–f pendientes; esperar «sigue») |
-| **Kanban en revisión** | F1-01…F1-13 + parche seguridad |
-| **Working tree** | fuera de seguridad: `.cursor/rules/*`, `AGENTS.md`, WIP presupuesto odontograma (sin commit) |
+| **Actualizado** | 2026-10-11 (America/Lima) — **PAUSA** (humano duerme). Réplica oleadas 0–10 cerradas en `feat/integration`. Composer 2.5 en oleadas réplica (no Haiku). |
+| **Modelo réplica (oleadas 9–10)** | **Composer 2.5** (pedido humano 2026-10-11). F1-18 en kanban solo histórico «Haiku Oleada 3a»; corregido. |
+| **Rama de trabajo** | `feat/integration` (sin push) |
+| **Último commit** | `3a706cc` portal M12B MVP; docs gate `b290906`. Oleada 9: `ed853c9`. |
+| **Gate réplica** | **349** tests, PHPStan OK, build OK (ver `docs/ia/CURSOR.md` 2026-10-11). |
+| **Kanban en curso** | — (pausa) |
+| **Kanban en revisión** | M12B portal MVP; oleadas réplica 0–10 |
+| **Working tree** | limpio en `feat/integration` al cierre gate 10 |
+| **Retomar mañana** | Resumen réplica DentalPin vs entregado; gaps M12B (email, agendar portal, PDF, F1-SEC-07); merge/smoke `main` (humano); odontograma otro chat |
 
 ### Ya hecho (no rehacer)
 
@@ -55,11 +56,11 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 - F1-11 UI: `/patients/{patient}/clinical` (notas, firma, CIE-10) y `/pacientes/{patient}/odontograma` (grilla FDI, catálogo MINSA, colores `--odonto-blue`/`--odonto-red`). Sin SVG NTS completo ni presupuesto.
 - Zip DentalPin fuera de git; no `laravel new` otra vez
 
-### Siguiente bloque recomendado
+### Siguiente bloque recomendado (tras pausa 2026-10-11)
 
-1. **Revisión humana F1-01…F1-11** antes de merge a `main`. Probar en navegador: ficha paciente → Historia clínica / Odontograma (`admin@consultorio.test`).
-2. **Kanban siguiente:** F1-12 backend caja (Claude) o pulido odontograma (SVG 6A, modos 6C) si priorizas UX clínica.
-3. **Pendientes de agenda (backend, Claude):** método de servicio para editar motivo y notas; guard de estado en `reschedule`; cambio simultáneo de hora y profesional; `slots()`; DayBoard.
+1. Chat nuevo: leer **Estado vivo** + última entrada `docs/ia/CURSOR.md`. Pedir **resumen réplica** (hecho vs DentalPin + prompts v2) sin nueva oleada salvo que el humano pida.
+2. Revisión humana navegador: `/portal`, staff `/configuracion/portal-codigos`, `/seguimiento`, `/reservar`.
+3. Merge a `main` / backup prod F1-SEC-03 solo con OK explícito del humano.
 
 ### Handoff — siguiente chat (2026-10-10)
 
