@@ -108,6 +108,58 @@ class Patient extends Model
     /**
      * @return list<string>
      */
+    /**
+     * Banner de alertas para recepción y asistente (permiso clinical.alerts.view, Ley 29733: mínimo necesario).
+     * Solo categorías de riesgo: nombre de alergias, anticoagulantes, embarazo y tres enfermedades de riesgo.
+     * Nunca diagnósticos, condiciones de texto libre, notas ni historia clínica.
+     *
+     * @return list<string>
+     */
+    public function alertBanner(): array
+    {
+        $history = $this->relationLoaded('medicalHistory')
+            ? $this->medicalHistory
+            : $this->medicalHistory()->first();
+
+        if ($history === null) {
+            return [];
+        }
+
+        $alerts = [];
+
+        if ($history->has_allergies === true) {
+            $alerts[] = filled($history->allergies) ? 'Alergia: '.trim((string) $history->allergies) : 'Alergias';
+        }
+
+        if ($history->takes_anticoagulants === true) {
+            $alerts[] = 'Anticoagulantes';
+        }
+
+        if ($history->is_pregnant === true) {
+            $alerts[] = 'Embarazo';
+        }
+
+        foreach ($history->conditions ?? [] as $condition) {
+            $label = match ($condition) {
+                'diabetes' => 'Diabetes',
+                'cardiovascular' => 'Cardiopatía',
+                'hypertension' => 'Hipertensión',
+                default => null,
+            };
+
+            if ($label !== null) {
+                $alerts[] = $label;
+            }
+        }
+
+        return $alerts;
+    }
+
+    /**
+     * Alertas completas para quien tiene clinical.view; sin ese permiso devuelve solo el banner de riesgo.
+     *
+     * @return list<string>
+     */
     public function medicalAlerts(?User $viewer = null): array
     {
         $viewer ??= auth()->user();
@@ -134,7 +186,8 @@ class Patient extends Model
         }
 
         if ($limited) {
-            return $alerts;
+            // Sin clinical.view solo el banner (clinical.alerts.view): nada de diagnósticos ni texto libre.
+            return $this->alertBanner();
         }
 
         if ($history->is_pregnant === true) {

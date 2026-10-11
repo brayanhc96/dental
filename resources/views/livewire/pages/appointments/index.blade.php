@@ -223,7 +223,7 @@ new #[Layout('layouts.app')] class extends Component
         $to = CarbonImmutable::parse($end)->utc();
         $dentistId = $this->dentistFilterId();
         $roomId = $this->filterRoom !== '' ? (int) $this->filterRoom : null;
-        $canSeeClinical = $viewer->can('clinical.view');
+        $canSeeAlerts = $viewer->can('clinical.alerts.view') || $viewer->can('clinical.view');
 
         $appointments = Appointment::query()
             ->visibleTo($viewer)
@@ -235,7 +235,7 @@ new #[Layout('layouts.app')] class extends Component
             ->get();
 
         $events = $appointments
-            ->map(fn (Appointment $appointment) => $this->appointmentEvent($appointment, $canSeeClinical))
+            ->map(fn (Appointment $appointment) => $this->appointmentEvent($appointment, $canSeeAlerts))
             ->concat($this->closureEvents($from, $to, $dentistId))
             ->values()
             ->all();
@@ -527,7 +527,7 @@ new #[Layout('layouts.app')] class extends Component
     }
 
     /** @return array<string, mixed> */
-    private function appointmentEvent(Appointment $appointment, bool $canSeeClinical): array
+    private function appointmentEvent(Appointment $appointment, bool $canSeeAlerts): array
     {
         $color = $appointment->dentist?->agenda_color ?: self::DEFAULT_COLOR;
 
@@ -544,8 +544,8 @@ new #[Layout('layouts.app')] class extends Component
                 'status' => $appointment->status->label(),
                 'professional' => $appointment->dentist?->name,
                 'room' => $appointment->room?->name,
-                // Alergias, anticoagulantes, etc. son clínicos: solo con clinical.view.
-                'alert' => $canSeeClinical && ($appointment->patient?->medicalAlerts() ?? []) !== [],
+                // Banner de riesgo: con clinical.view el detalle completo; con clinical.alerts.view solo el banner.
+                'alert' => $canSeeAlerts && ($appointment->patient?->alertBanner() ?? []) !== [],
             ],
         ];
     }
