@@ -47,6 +47,31 @@ test('el odontograma enlaza el presupuesto y el descuento se ve antes de guardar
         ->assertSee('Aprobado');
 });
 
+test('enviar, nueva versión y firma en consultorio desde la pantalla', function () {
+    $dentist = User::factory()->create()->assignRole(UserRole::Dentist->value);
+    $this->actingAs($dentist);
+    $patient = Patient::factory()->create(['birth_date' => '1990-01-01']);
+    $chart = app(OdontogramService::class)->openInitial($patient, Dentition::Adult);
+    app(OdontogramService::class)->recordFinding($chart, [
+        'finding_code' => 'lesion_caries',
+        'tooth' => 16,
+        'surfaces' => ['O'],
+        'abbreviation' => 'CE',
+    ]);
+
+    Volt::test('pages.patients.budget', ['patient' => $patient])
+        ->call('generate')
+        ->call('sendQuote')
+        ->assertSee('Enviado')
+        ->call('newVersion')
+        ->assertSee('v2')
+        ->assertSee('Borrador')
+        ->set('signerName', 'Luis Gómez')
+        ->call('acceptInClinic')
+        ->assertSee('Aprobado')
+        ->assertSee('Luis Gómez');
+});
+
 test('el asistente ve el presupuesto sin montos', function () {
     $dentist = User::factory()->create()->assignRole(UserRole::Dentist->value);
     $this->actingAs($dentist);

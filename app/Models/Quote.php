@@ -88,6 +88,32 @@ class Quote extends Model
         return $this->belongsTo(TreatmentPlan::class, 'plan_id');
     }
 
+    /**
+     * @return BelongsTo<Quote, $this>
+     */
+    public function parentQuote(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_quote_id');
+    }
+
+    /**
+     * @return HasMany<QuoteSignature, $this>
+     */
+    public function signatures(): HasMany
+    {
+        return $this->hasMany(QuoteSignature::class);
+    }
+
+    public function isSent(): bool
+    {
+        return $this->status === QuoteStatus::Sent;
+    }
+
+    public function documentHash(): string
+    {
+        return hash('sha256', $this->number.'|'.$this->version.'|'.(string) $this->total);
+    }
+
     public function balanceDue(): Money
     {
         return Money::of($this->total)->minus($this->paid_total);

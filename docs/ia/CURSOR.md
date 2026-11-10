@@ -496,3 +496,11 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - Decisiones: permisos Spatie existentes `recalls.view` / `recalls.manage` (sin tocar roles). `clinic_id` + scope. Auto-link con `clinics.recall_auto_link` (default true). Código DentalPin no copiado (BSL).
 - Pendientes: envío real email/WhatsApp (recall_reminders); firma explícita `recall_id` al agendar desde la fila; no se tocó odontograma MINSA ni colores.
 - Tests: `vendor/bin/pint` archivos tocados; `php artisan test tests/Feature/Crm/RecallsTest.php tests/Feature/Crm/RecallStateTest.php` → 19 passed. Sin push ni merge.
+
+## 2026-11-10 (America/Lima) · P2 port budget (`feat/port-budget`)
+
+- Qué hice: port de versiones y firma en consultorio sobre Quote/PlanQuote existentes (no se rehizo el flujo de plan ni caja). `parent_quote_id`, `accepted_via`, tabla `quote_signatures`. `QuoteService::createVersion` / `acceptInClinic`; `PlanQuoteService` marca `accepted_via=staff`. UI presupuesto: marcar enviado, nueva versión, firma (sin correo ni WhatsApp).
+- Archivos tocados: migración `2026_11_10_150000_add_quote_versions_and_signatures.php`, `Quote`, `QuoteSignature`, `QuotePolicy`, `QuoteService`, `PlanQuoteService`, `pages/patients/budget`, tests `QuoteServiceTest` y `BudgetPageTest`.
+- Decisiones: permisos Spatie existentes (`quotes.manage` / `send` / `accept`). Dinero decimal intacto. Firma = click + nombre, hash SHA-256 de número|versión|total. Código DentalPin no copiado (BSL). Odontograma MINSA y roles sin tocar.
+- Pendientes: firma desde portal paciente; PDF de presupuesto; envío real.
+- Tests: `vendor/bin/pint --dirty`; `php artisan test tests/Feature/Budget` → 29 passed. Sin push ni merge.

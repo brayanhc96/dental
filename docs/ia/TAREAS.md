@@ -53,3 +53,4 @@
 - [2026-10-14 Cursor] Oleada 10 (feat/integration): F1-PORTAL portal de pacientes v1 (guard patient, OTP asistido por WhatsApp, citas con cancelación 12 h, presupuestos y pagos en resumen, contacto editable). Suite 349 OK, PHPStan OK, build OK. Sin odontograma. Pendiente M12B: agendar/reprogramar, enlace mágico, email, recibos PDF, solicitudes de identidad.
 - [2026-11-10 Cursor] feat/port-recalls: estados, snooze, autoenlace cita, stats; RecallsTest+RecallStateTest 19 OK. Sin push.
 - [2026-11-10 Claude] R1 revisión recalls (feat/port-recalls): 8 arreglos (job no pisa snooze ni reabre cancelados, ClinicContext::run, N+1 job, recalls cerrados, enlace de cita validado, 422, orden prioridad) + 7 tests. Tests/pint/commit NO VERIFICADOS (Bash sin permiso) → ver CLAUDE-LOG.
+- [2026-11-10 Cursor] feat/port-budget: versiones + firma en consultorio; Budget Pest 29 OK. Sin push.

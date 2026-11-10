@@ -22,6 +22,8 @@ new #[Layout('layouts.app')] class extends Component
 
     public int $manualQuantity = 1;
 
+    public string $signerName = '';
+
     public function mount(Patient $patient): void
     {
         $this->authorize('viewOdontogram', $patient);
@@ -36,6 +38,7 @@ new #[Layout('layouts.app')] class extends Component
 
         return [
             'quote' => $quote,
+            'versions' => $this->versions($quote),
             'gaps' => app(QuoteService::class)->lineGaps($this->patient),
             'services' => Service::query()->where('is_active', true)->orderBy('name')->get(),
             'canSeeAmounts' => $canSeeAmounts,
@@ -113,12 +116,50 @@ new #[Layout('layouts.app')] class extends Component
         session()->flash('status', 'Presupuesto rechazado.');
     }
 
+    public function sendQuote(QuoteService $quotes): void
+    {
+        $quote = $this->currentQuote();
+
+        if ($quote === null) {
+            return;
+        }
+
+        $quotes->send($quote);
+        session()->flash('status', 'Presupuesto marcado como enviado. No se envió correo ni WhatsApp.');
+    }
+
+    public function newVersion(QuoteService $quotes): void
+    {
+        $quote = $this->currentQuote();
+
+        if ($quote === null) {
+            return;
+        }
+
+        $quotes->createVersion($quote);
+        $this->pullDiscount();
+        session()->flash('status', 'Nueva versión en borrador.');
+    }
+
+    public function acceptInClinic(QuoteService $quotes): void
+    {
+        $quote = $this->currentQuote();
+
+        if ($quote === null) {
+            return;
+        }
+
+        $quotes->acceptInClinic($quote, $this->signerName);
+        $this->signerName = '';
+        session()->flash('status', 'Presupuesto aceptado con firma en consultorio. Caja ya puede cobrarlo.');
+    }
+
     private function currentQuote(): ?Quote
     {
         $draft = Quote::query()
             ->where('patient_id', $this->patient->id)
             ->where('status', QuoteStatus::Draft)
-            ->with(['items.service'])
+            ->with(['items.service', 'signatures'])
             ->first();
 
         if ($draft !== null) {
@@ -128,8 +169,24 @@ new #[Layout('layouts.app')] class extends Component
         return Quote::query()
             ->where('patient_id', $this->patient->id)
             ->latest('id')
-            ->with(['items.service'])
+            ->with(['items.service', 'signatures'])
             ->first();
+    }
+
+    /**
+     * @return \Illuminate\Support\Collection<int, Quote>
+     */
+    private function versions(?Quote $quote): \Illuminate\Support\Collection
+    {
+        if ($quote === null) {
+            return collect();
+        }
+
+        return Quote::query()
+            ->where('patient_id', $this->patient->id)
+            ->where('number', $quote->number)
+            ->orderBy('version')
+            ->get(['id', 'version', 'status', 'number']);
     }
 
     private function pullDiscount(): void
@@ -214,6 +271,21 @@ new #[Layout('layouts.app')] class extends Component
                 <h2 class="text-lg font-semibold text-ink">{{ $quote->number }} · v{{ $quote->version }}</h2>
                 <span class="text-sm font-medium text-mute">{{ $quote->status->label() }}</span>
             </div>
+            @if ($versions->count() > 1)
+                <p class="mt-2 text-xs text-mute">
+                    Versiones:
+                    @foreach ($versions as $row)
+                        <span class="mr-2">v{{ $row->version }} {{ $row->status->label() }}</span>
+                    @endforeach
+                </p>
+            @endif
+            @if ($quote->signatures->isNotEmpty())
+                <p class="mt-2 text-xs text-mute">
+                    Firma:
+                    {{ $quote->signatures->last()->signer_name }}
+                    · {{ $quote->accepted_via === 'in_clinic' ? 'en consultorio' : $quote->accepted_via }}
+                </p>
+            @endif
 
             <ul class="mt-4 divide-y divide-line text-sm">
                 @forelse ($quote->items as $item)
@@ -324,12 +396,35 @@ new #[Layout('layouts.app')] class extends Component
         </section>
     @endcan
 
-    @if ($quote?->isDraft())
+    @if ($quote)
+        <div class="mt-4 flex flex-wrap gap-2">
+            @if ($quote->isDraft())
+                @can('send', $quote)
+                    <button type="button" wire:click="sendQuote" class="btn-outline">Marcar enviado</button>
+                @endcan
+                @can('accept', $quote)
+                    <button type="button" wire:click="acceptQuote" wire:confirm="¿Aprobar este presupuesto? Después caja podrá cobrarlo." class="btn-primary">Aprobar</button>
+                    <button type="button" wire:click="rejectQuote" wire:confirm="¿Rechazar este presupuesto?" class="btn-outline">Rechazar</button>
+                @endcan
+            @endif
+            @can('version', $quote)
+                <button type="button" wire:click="newVersion" class="btn-outline">Nueva versión</button>
+            @endcan
+        </div>
         @can('accept', $quote)
-            <div class="mt-4 flex gap-2">
-                <button type="button" wire:click="acceptQuote" wire:confirm="¿Aprobar este presupuesto? Después caja podrá cobrarlo." class="btn-primary">Aprobar</button>
-                <button type="button" wire:click="rejectQuote" wire:confirm="¿Rechazar este presupuesto?" class="btn-outline">Rechazar</button>
-            </div>
+            @if (in_array($quote->status, [\App\Enums\QuoteStatus::Draft, \App\Enums\QuoteStatus::Sent], true))
+                <section class="card mt-4 p-4">
+                    <h2 class="text-sm font-semibold uppercase tracking-wide text-mute">Firma en consultorio</h2>
+                    <p class="mt-1 text-xs text-mute">No envía correo ni WhatsApp. Queda constancia del nombre.</p>
+                    <div class="mt-3 flex flex-wrap items-end gap-3">
+                        <label class="block text-sm">
+                            <span class="text-mute">Nombre de quien acepta</span>
+                            <input wire:model="signerName" class="input mt-1 w-64" maxlength="200" />
+                        </label>
+                        <button type="button" wire:click="acceptInClinic" class="btn-primary">Aceptar y firmar</button>
+                    </div>
+                </section>
+            @endif
         @endcan
     @endif
 </div>

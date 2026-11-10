@@ -44,6 +44,7 @@ final class PlanQuoteService
             'plan_id' => $plan->id,
             'number' => $number,
             'version' => $version,
+            'parent_quote_id' => $previous?->id,
             'status' => QuoteStatus::Draft,
             'total' => '0.00',
             'discount_total' => '0.00',
@@ -118,6 +119,7 @@ final class PlanQuoteService
             $quote->update([
                 'status' => QuoteStatus::Accepted,
                 'accepted_at' => ClinicClock::now()->utc(),
+                'accepted_via' => 'staff',
             ]);
 
             $plan = TreatmentPlan::query()->whereKey($quote->plan_id)->lockForUpdate()->firstOrFail();

@@ -166,3 +166,30 @@ test('el asistente no administra presupuestos', function () {
     expect($assistant->can('quotes.manage'))->toBeFalse()
         ->and($assistant->can('quotes.accept'))->toBeFalse();
 });
+
+test('nueva versión copia ítems y deja el enviado cancelado', function () {
+    $patient = budgetPatientWithCaries(budgetDentist());
+    $quotes = app(QuoteService::class);
+    $sent = $quotes->send($quotes->openDraft($patient));
+    $draft = $quotes->createVersion($sent);
+
+    expect($draft->status)->toBe(QuoteStatus::Draft)
+        ->and($draft->version)->toBe(2)
+        ->and($draft->parent_quote_id)->toBe($sent->id)
+        ->and($draft->number)->toBe($sent->number)
+        ->and($draft->items)->toHaveCount(1)
+        ->and($sent->fresh()->status)->toBe(QuoteStatus::Cancelled);
+});
+
+test('firma en consultorio guarda hash y accepted_via', function () {
+    $patient = budgetPatientWithCaries(budgetDentist());
+    $quotes = app(QuoteService::class);
+    $quote = $quotes->acceptInClinic($quotes->openDraft($patient), 'Ana Pérez');
+
+    expect($quote->status)->toBe(QuoteStatus::Accepted)
+        ->and($quote->accepted_via)->toBe('in_clinic')
+        ->and($quote->signatures)->toHaveCount(1)
+        ->and($quote->signatures->first()->signer_name)->toBe('Ana Pérez')
+        ->and($quote->signatures->first()->document_hash)->toBe($quote->documentHash())
+        ->and($quote->signatures->first()->clinic_id)->toBe($quote->clinic_id);
+});

@@ -26,15 +26,15 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 | Campo | Valor |
 |-------|--------|
-| **Actualizado** | 2026-11-10 (America/Lima) — P1 recalls en `feat/port-recalls` (sin push). WIP previo en `feat/integration` `60ef6f8`. |
+| **Actualizado** | 2026-11-10 (America/Lima) — P2 budget en `feat/port-budget` (sin push). |
 | **Modelo réplica (oleadas 9–10)** | **Composer 2.5** (pedido humano 2026-10-11). F1-18 en kanban solo histórico «Haiku Oleada 3a»; corregido. |
-| **Rama de trabajo** | `feat/port-recalls` (desde `feat/integration`; sin push) |
-| **Último commit** | `bee0e88` PAUSA handoff; portal `3a706cc` (Oleada 10); oleada 9 `ed853c9`. |
-| **Gate réplica** | **349** tests, PHPStan OK, build OK (ver `docs/ia/CURSOR.md` 2026-10-11). |
-| **Kanban en curso** | — (pausa) |
-| **Kanban en revisión** | M12B portal MVP; oleadas réplica 0–10 |
-| **Working tree** | limpio en `feat/integration` al cierre gate 10 |
-| **Retomar mañana** | Resumen réplica DentalPin vs entregado; gaps M12B (email, agendar portal, PDF, F1-SEC-07); merge/smoke `main` (humano); odontograma otro chat |
+| **Rama de trabajo** | `feat/port-budget` (desde `feat/port-recalls`; sin push) |
+| **Último commit** | P2 budget (este chat); P1 recalls en `feat/port-recalls`; portal `3a706cc`. |
+| **Gate réplica** | **349** tests (gate 10). Budget Pest **29** passed 2026-11-10. |
+| **Kanban en curso** | — |
+| **Kanban en revisión** | M12B portal MVP; oleadas réplica 0–10; P1 recalls; P2 budget |
+| **Working tree** | commit P2 en `feat/port-budget` |
+| **Retomar mañana** | P3 siguiente brief; merge/smoke `main` (humano); odontograma otro chat |
 
 ### Ya hecho (no rehacer)
 

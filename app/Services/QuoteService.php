@@ -181,18 +181,108 @@ final class QuoteService
         return DB::transaction(fn (): Quote => $this->recalculate($quote->fresh(), $discount));
     }
 
-    public function accept(Quote $quote): Quote
+    public function send(Quote $quote): Quote
     {
-        Gate::authorize('accept', $quote);
+        Gate::authorize('send', $quote);
         $this->guardDraft($quote);
 
         if ($quote->items()->doesntExist()) {
             throw new DomainRuleException('El presupuesto no tiene ítems.', 'status');
         }
 
+        $now = ClinicClock::now()->utc();
+
+        $quote->forceFill([
+            'status' => QuoteStatus::Sent,
+            'sent_at' => $now,
+            'expires_at' => $now->addDays(PlanQuoteService::VALIDITY_DAYS),
+        ])->save();
+
+        $this->audit->log('quotes.sent', $quote, [], [
+            'number' => $quote->number,
+            'status' => QuoteStatus::Sent->value,
+        ]);
+
+        return $quote->fresh();
+    }
+
+    public function createVersion(Quote $quote): Quote
+    {
+        Gate::authorize('version', $quote);
+
+        if ($quote->isDraft()) {
+            throw new DomainRuleException('El borrador ya es la versión editable.', 'status');
+        }
+
+        $existingDraft = Quote::query()
+            ->where('patient_id', $quote->patient_id)
+            ->where('number', $quote->number)
+            ->where('status', QuoteStatus::Draft)
+            ->first();
+
+        if ($existingDraft !== null) {
+            return $existingDraft->load('items');
+        }
+
+        return DB::transaction(function () use ($quote): Quote {
+            $source = Quote::query()->whereKey($quote->id)->lockForUpdate()->firstOrFail();
+
+            if ($source->status === QuoteStatus::Sent) {
+                $source->forceFill([
+                    'status' => QuoteStatus::Cancelled,
+                    'decision_reason' => 'Nueva versión',
+                ])->save();
+            }
+
+            $nextVersion = (int) Quote::query()
+                ->where('clinic_id', $source->clinic_id)
+                ->where('number', $source->number)
+                ->max('version') + 1;
+
+            $copy = Quote::query()->create([
+                'clinic_id' => $source->clinic_id,
+                'patient_id' => $source->patient_id,
+                'odontogram_id' => $source->odontogram_id,
+                'plan_id' => $source->plan_id,
+                'number' => $source->number,
+                'version' => $nextVersion,
+                'parent_quote_id' => $source->id,
+                'status' => QuoteStatus::Draft,
+                'total' => '0.00',
+                'discount_total' => '0.00',
+                'paid_total' => '0.00',
+                'created_by' => auth()->id(),
+            ]);
+
+            foreach ($source->items()->orderBy('sort_order')->orderBy('id')->get() as $item) {
+                $copy->items()->create([
+                    'clinic_id' => $copy->clinic_id,
+                    'odontogram_finding_id' => $item->odontogram_finding_id,
+                    'plan_item_id' => $item->plan_item_id,
+                    'service_id' => $item->service_id,
+                    'description' => $item->description,
+                    'tooth' => $item->tooth,
+                    'quantity' => $item->quantity,
+                    'unit_price' => (string) $item->unit_price,
+                    'discount_amount' => (string) $item->discount_amount,
+                    'line_total' => (string) $item->line_total,
+                    'sort_order' => $item->sort_order,
+                ]);
+            }
+
+            return $this->recalculate($copy->fresh(), Money::of($source->discount_total));
+        });
+    }
+
+    public function accept(Quote $quote): Quote
+    {
+        Gate::authorize('accept', $quote);
+        $this->guardAcceptable($quote);
+
         $quote->forceFill([
             'status' => QuoteStatus::Accepted,
-            'accepted_at' => now(),
+            'accepted_at' => ClinicClock::now()->utc(),
+            'accepted_via' => 'manual',
         ])->save();
 
         $this->audit->log('quotes.accepted', $quote, [], [
@@ -203,14 +293,59 @@ final class QuoteService
         return $quote->fresh();
     }
 
+    public function acceptInClinic(Quote $quote, string $signerName): Quote
+    {
+        Gate::authorize('accept', $quote);
+        $this->guardAcceptable($quote);
+
+        $name = trim($signerName);
+
+        if (mb_strlen($name) < 3) {
+            throw ValidationException::withMessages([
+                'signer_name' => 'Escribe el nombre de quien firma (mínimo 3 caracteres).',
+            ]);
+        }
+
+        return DB::transaction(function () use ($quote, $name): Quote {
+            $now = ClinicClock::now()->utc();
+            $quote->forceFill([
+                'status' => QuoteStatus::Accepted,
+                'accepted_at' => $now,
+                'accepted_via' => 'in_clinic',
+            ])->save();
+
+            $quote->signatures()->create([
+                'clinic_id' => $quote->clinic_id,
+                'kind' => 'full_acceptance',
+                'signer_name' => mb_substr($name, 0, 200),
+                'relationship' => 'patient',
+                'method' => 'click_accept',
+                'document_hash' => $quote->documentHash(),
+                'signed_at' => $now,
+            ]);
+
+            $this->audit->log('quotes.accepted', $quote, [], [
+                'number' => $quote->number,
+                'status' => QuoteStatus::Accepted->value,
+                'via' => 'in_clinic',
+            ]);
+
+            return $quote->fresh('signatures');
+        });
+    }
+
     public function reject(Quote $quote): Quote
     {
         Gate::authorize('accept', $quote);
-        $this->guardDraft($quote);
+
+        if (! in_array($quote->status, [QuoteStatus::Draft, QuoteStatus::Sent], true)) {
+            throw new DomainRuleException('Solo se rechaza un presupuesto en borrador o enviado.', 'status');
+        }
 
         $quote->forceFill([
             'status' => QuoteStatus::Rejected,
             'accepted_at' => null,
+            'accepted_via' => null,
         ])->save();
 
         $this->audit->log('quotes.rejected', $quote, [], [
@@ -436,6 +571,17 @@ final class QuoteService
     {
         if (! $quote->isDraft()) {
             throw new DomainRuleException('Solo se edita un presupuesto en borrador.', 'status');
+        }
+    }
+
+    private function guardAcceptable(Quote $quote): void
+    {
+        if (! in_array($quote->status, [QuoteStatus::Draft, QuoteStatus::Sent], true)) {
+            throw new DomainRuleException('Solo se aprueba un presupuesto en borrador o enviado.', 'status');
+        }
+
+        if ($quote->items()->doesntExist()) {
+            throw new DomainRuleException('El presupuesto no tiene ítems.', 'status');
         }
     }
 
