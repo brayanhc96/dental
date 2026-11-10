@@ -1,23 +1,22 @@
 ---
-description: Elegir modelo antes de ejecutar — Composer por defecto, Grok si basta, Ultra solo si hace falta
+description: Composer default, Grok 4.6 Low si hace falta — sin Auto/Ultra/Opus
 alwaysApply: true
 ---
 
-Antes de ejecutar una tarea no trivial, di en 1–2 líneas qué modelo usar y por qué. Luego espera confirmación solo si vas a subir de Composer a Grok o Ultra/Max; para trabajo rutinario con Composer, sigue.
+Antes de tarea no trivial: **Composer 2.5** salvo que el slice pida Grok (ver escalera).
 
-## Escalera (barata → cara)
-1. **Composer 2.5** (default, Fast OFF): editar código, bugs locales, UI con shadcn, refactors chicos, tests, commits, Graphify/query, casi todo el día a día.
-2. **Grok 4.6**: arquitectura multi-archivo, specs difíciles, diseño visual ambicioso, debug cruzado, cuando Composer se queda corto o alucina.
-3. **Ultra / Max Mode / Opus u otros frontier**: solo inicio de proyecto grande, migración crítica, seguridad seria, o tras fallar Composer+Grok. Nunca por defecto.
+## Escalera (solo estos dos)
 
-## No hacer
-- No actives Max Mode ni Fast por costumbre (Fast gasta más).
-- No uses Ultra para typos, renames, CSS, o "añade un botón".
-- No cambies de modelo a mitad sin decir por qué.
+1. **Composer 2.5** (default, Fast OFF): rutina, 1–2 archivos, CSS, triaje, tests.
+2. **Grok 4.6 Low**: import Excel, reconcile, descansos híbridos, MODAM, UI+API+servicio, PDF, migrate, `app.js` multi-pantalla.
 
-## Formato al recomendar
-"Modelo: Composer 2.5 — tarea rutinaria de implementación."
-o
-"Modelo: Grok 4.6 — hay que diseñar arquitectura en varios módulos; Composer probablemente se queda corto."
-o
-"Modelo: Ultra/Max — greenfield grande / fallo previo; si prefieres, empezamos en Grok."
+## Prohibido
+
+Auto, Ultra/Max, Fast por costumbre, Opus en Cursor, Opus en `/consultar` por defecto.
+
+## Formato
+
+- `Composer 2.5 — [motivo]. Sigue.`
+- `Cambia a Grok 4.6 Low y responde «listo» — [motivo].` (antes de editar lo pesado)
+
+Política: `composer-grok.mdc`.

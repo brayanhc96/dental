@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Odontogram;
+use App\Models\Patient;
+use App\Services\OdontogramMinsaPdfService;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
+
+class OdontogramMinsaPdfController extends Controller
+{
+    public function __invoke(Patient $patient, Odontogram $odontogram, OdontogramMinsaPdfService $pdf): Response
+    {
+        abort_unless((int) $odontogram->patient_id === (int) $patient->id, 404);
+
+        Gate::authorize('view', $odontogram);
+
+        return $pdf->download($odontogram);
+    }
+}

@@ -8,8 +8,7 @@ Aplica el stack liviano en este proyecto:
 1) Ponytail full + YAGNI.
 2) Open/Closed solo al añadir una 3.ª variante o cuando un switch estable se reescribe otra vez.
 3) Usa Agent Skills por etapa (/spec /plan /build /test /review /ship).
-4) **Graphify:** con `graphify-out/` → `graphify query|path|explain` antes de Grep/Glob amplios; tras cambios de código → `graphify update .` (AST, sin LLM). Sin grafo → `graphify update .` en la raíz del repo.
-5) **RTK:** shell del agente filtrado por hook Cursor (`rtk.mdc`); no pegar salidas crudas enormes en el chat si el comando pudo ir por terminal.
-6) UI con shadcn cuando aplique; evita estética de plantilla IA.
-7) Minimiza contexto: pocos archivos, Context7 para docs, sin dumps.
-8) Modelo: Composer 2.5 por defecto; Grok si hace falta más razonamiento; Ultra/Max solo si es imprescindible. Antes de subir de nivel, dilo.
+4) Si el repo no es trivial y no hay graphify-out/, sugiere `/graphify .`; si ya existe, consulta el grafo antes de explorar a ciegas.
+5) UI con shadcn cuando aplique; evita estética de plantilla IA.
+6) Minimiza contexto: pocos archivos, Context7 para docs, sin dumps.
+7) Modelo: Composer 2.5 default; Grok 4.6 Low si pesa (`composer-grok.mdc`); sin Auto/Ultra/Opus.

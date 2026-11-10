@@ -1,0 +1,33 @@
+---
+description: Cursor — Composer 2.5 default + Grok 4.6 Low; sin Auto, Ultra, Opus, Fast
+alwaysApply: true
+---
+
+# Composer + Grok (todos los proyectos)
+
+En **Cursor** Brayan usa solo estos dos:
+
+1. **Composer 2.5** — default (Fast OFF).
+2. **Grok 4.6 Low** — si el slice es mediano/pesado; el agente lo pide antes de implementar.
+
+## Prohibido en Cursor
+
+Auto, Ultra/Max Mode, Fast, Opus vía Cursor, frontier, modelos random del selector.
+
+- **No** `/consultar` → Claude Code salvo pedido explícito fuera de Cursor.
+- `Task` con otro slug: no, salvo `composer-2.5` o `grok-4.7-medium` (Grok Low) y solo si el agente lo justifica.
+
+## UI
+
+Selector: **Composer 2.5** fijo, **Auto OFF**. Cambio manual a **Grok 4.6 Low** solo cuando el agente lo diga.
+
+## Pool
+
+Composer y Grok comparten pool Cursor (`md/MODELOS-CURSOR.md` en EMO).
+
+## No usar (quota rara)
+
+- **Grok Bot** (`grok-bot-default` / `grok-bot-automation`): producto aparte; desactivar rutinas. EMO: `md/DESACTIVAR-CURSOR-EXTRA.md`.
+- **Bugbot** y Automations «From Cursor» en cursor.com/agents.
+- **composer-2.5-fast**.
+- Subagente **Bugbot** salvo pedido explícito.

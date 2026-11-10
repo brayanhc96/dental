@@ -86,3 +86,11 @@ Estimación honesta: M0–M6 son el núcleo de la pasada; M7–M9 y PDFs según 
 - Decisiones tomadas y por qué: las del humano (respuestas F1-00 §1–§11). F1-00 queda en **revisión** hasta su «aprobado» explícito del ERD.
 - Pendientes / dudas: abrir una terminal nueva para que tome el PATH; Laragon no arranca solo con Windows (abrir `C:\laragon\laragon.exe` y «Iniciar todo» antes de trabajar); fuentes oficiales CIE-10 (MINSA) e INEI se buscan y documentan al llegar a M4/M8.
 - Tests: `php -m` (en terminal nueva) lista gd, intl, zip, bcmath, pdo_mysql; `composer --version` → 2.10.2; `mysql -uroot -e "SELECT VERSION()"` → 8.4.3.
+
+## 2026-11-10 (America/Lima) · Brief H0 — Mapa DentalPin -> Laravel
+
+- Qué hice: análisis comparativo de los 63 módulos de DentalPin (solo resumen del manifest en `__init__.py` + nombres de archivos) contra routes/Models/Services/migrations/páginas Livewire de este repo. Creé `docs/MAPA-DENTALPIN.md` (tabla en 4 partes + orden sugerido de port, 10 primeros). Marcados «no aplica en Perú»: india_gst, razorpay, sdi_it, verifactu, nav_online, sistema_ts.
+- Archivos tocados: `docs/MAPA-DENTALPIN.md` (nuevo), `docs/ia/CLAUDE-LOG.md` (append). Sin borrados; sin código, migraciones, tests ni config; sin commit/push; sin servidores ni MySQL.
+- Decisiones tomadas y por qué: el estado tengo/a medias/falta sale de nombres de archivos y resúmenes, no de leer código; por eso hay que confirmar cada «tengo» al portar.
+- Pendientes / dudas: 9 módulos con `summary` multilínea (clinical_notes, leads, inventory, documents, medical_reference, migration_import, schedules, payments, recalls) clasificados por nombre/CLAUDE.md de recalls; revisar al portar.
+- Tests: n/a (solo documentación).
