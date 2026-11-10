@@ -23,6 +23,7 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Validation\ValidationException;
 use Livewire\Volt\Volt;
 
 beforeEach(function () {
@@ -205,6 +206,126 @@ test('el job diario abre un recall para un vencido de secuencia', function () {
     OpenDueRecallsJob::dispatch((int) $this->reception->clinic_id);
 
     expect(Recall::query()->where('patient_id', $patient->id)->count())->toBe(1);
+});
+
+test('el job diario no deshace un snooze', function () {
+    $today = ClinicClock::today();
+    $patient = Patient::factory()->create([
+        'last_visit_on' => $today->subMonthsNoOverflow(6)->toDateString(),
+        'do_not_contact' => false,
+    ]);
+    $svc = app(RecallService::class);
+    $svc->openDueForClinic((int) $this->reception->clinic_id);
+    $recall = Recall::query()->where('patient_id', $patient->id)->sole();
+    $svc->snooze($recall, 2, null, $this->reception->id);
+    $snoozedTo = $recall->refresh()->due_month->toDateString();
+
+    $created = $svc->openDueForClinic((int) $this->reception->clinic_id);
+
+    expect($created)->toBe(0)
+        ->and(Recall::query()->where('patient_id', $patient->id)->count())->toBe(1)
+        ->and($recall->refresh()->due_month->toDateString())->toBe($snoozedTo);
+});
+
+test('el job diario no reabre un recall cancelado ni rechazado del mismo ciclo', function () {
+    $today = ClinicClock::today();
+    $cancelled = Patient::factory()->create([
+        'last_visit_on' => $today->subMonthsNoOverflow(6)->toDateString(),
+        'do_not_contact' => false,
+    ]);
+    $declined = Patient::factory()->create([
+        'last_visit_on' => $today->subMonthsNoOverflow(6)->toDateString(),
+        'do_not_contact' => false,
+    ]);
+    $svc = app(RecallService::class);
+    expect($svc->openDueForClinic((int) $this->reception->clinic_id))->toBe(2);
+
+    $svc->cancel(Recall::query()->where('patient_id', $cancelled->id)->sole(), 'ya no viene');
+    $svc->logAttempt(Recall::query()->where('patient_id', $declined->id)->sole(), [
+        'channel' => RecallChannel::Phone->value,
+        'outcome' => RecallOutcome::Declined->value,
+    ], $this->reception->id);
+
+    expect($svc->openDueForClinic((int) $this->reception->clinic_id))->toBe(0)
+        ->and(Recall::query()->whereIn('patient_id', [$cancelled->id, $declined->id])->count())->toBe(2);
+});
+
+test('openDueForClinic no deja el contexto de clinica cambiado', function () {
+    ClinicContext::clear();
+
+    app(RecallService::class)->openDueForClinic((int) $this->reception->clinic_id);
+
+    expect(ClinicContext::id())->toBeNull();
+});
+
+test('no se registran intentos ni se pospone un recall cerrado', function (RecallStatus $closed) {
+    $patient = Patient::factory()->create();
+    $svc = app(RecallService::class);
+    $recall = $svc->create([
+        'patient_id' => $patient->id,
+        'due_month' => ClinicClock::today()->startOfMonth()->toDateString(),
+        'reason' => RecallReason::Checkup->value,
+    ]);
+    $recall->forceFill(['status' => $closed])->save();
+
+    expect(fn () => $svc->logAttempt($recall, [
+        'channel' => RecallChannel::Whatsapp->value,
+        'outcome' => RecallOutcome::Scheduled->value,
+    ], $this->reception->id))->toThrow(ValidationException::class)
+        ->and(fn () => $svc->snooze($recall, 1))->toThrow(ValidationException::class)
+        ->and($recall->refresh()->status)->toBe($closed)
+        ->and($recall->contact_attempt_count)->toBe(0);
+})->with([
+    'hecho' => [RecallStatus::Done],
+    'cancelado' => [RecallStatus::Cancelled],
+]);
+
+test('el intento agendado solo enlaza citas del mismo paciente', function () {
+    $patient = Patient::factory()->create();
+    $other = Patient::factory()->create();
+    $svc = app(RecallService::class);
+    $recall = $svc->create([
+        'patient_id' => $patient->id,
+        'due_month' => ClinicClock::today()->startOfMonth()->toDateString(),
+        'reason' => RecallReason::Checkup->value,
+    ]);
+    $foreign = makeAppointment($other, $this->reception);
+
+    expect(fn () => $svc->logAttempt($recall, [
+        'channel' => RecallChannel::Phone->value,
+        'outcome' => RecallOutcome::Scheduled->value,
+        'linked_appointment_id' => $foreign->id,
+    ], $this->reception->id))->toThrow(ValidationException::class)
+        ->and($recall->refresh()->linked_appointment_id)->toBeNull();
+});
+
+test('la lista mensual ordena por prioridad alta, normal, baja', function () {
+    $svc = app(RecallService::class);
+    $month = ClinicClock::today()->startOfMonth()->toDateString();
+    foreach (['low' => 'PrioBaja', 'high' => 'PrioAlta', 'normal' => 'PrioNormal'] as $priority => $surname) {
+        $svc->create([
+            'patient_id' => Patient::factory()->create(['paternal_surname' => $surname])->id,
+            'due_month' => $month,
+            'reason' => RecallReason::Checkup->value,
+            'priority' => $priority,
+        ]);
+    }
+
+    Volt::test('pages.recalls.index', ['tab' => 'lista'])
+        ->assertSeeInOrder(['PrioAlta', 'PrioNormal', 'PrioBaja']);
+});
+
+test('la lista rechaza canal o resultado inválido con 422', function () {
+    $patient = Patient::factory()->create();
+    $recall = app(RecallService::class)->create([
+        'patient_id' => $patient->id,
+        'due_month' => ClinicClock::today()->startOfMonth()->toDateString(),
+        'reason' => RecallReason::Checkup->value,
+    ]);
+
+    Volt::test('pages.recalls.index', ['tab' => 'lista'])
+        ->call('logAttempt', $recall->id, 'paloma', 'scheduled')
+        ->assertStatus(422);
 });
 
 test('recalls:open-due encola el job por clinica', function () {

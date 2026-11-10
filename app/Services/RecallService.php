@@ -63,6 +63,7 @@ final class RecallService
         if ($months < 1 || $months > 24) {
             throw ValidationException::withMessages(['months' => 'Posponer entre 1 y 24 meses.']);
         }
+        $this->assertOpen($recall);
 
         $due = CarbonImmutable::parse($recall->due_month->toDateString())->addMonthsNoOverflow($months)->startOfMonth();
         $stamp = ClinicClock::today()->toDateString().' ('.($byUser ?? 'sistema').'): pospuesto +'.$months.' mes(es)';
@@ -73,9 +74,7 @@ final class RecallService
         $recall->forceFill([
             'due_month' => $due->toDateString(),
             'reason_note' => trim((string) $recall->reason_note."\n".$stamp),
-            'status' => in_array($recall->status, [RecallStatus::Done, RecallStatus::Cancelled], true)
-                ? $recall->status
-                : RecallStatus::Pending,
+            'status' => RecallStatus::Pending,
         ])->save();
 
         return $recall->refresh();
@@ -110,6 +109,19 @@ final class RecallService
     {
         $outcome = RecallOutcome::from($data['outcome']);
         $channel = RecallChannel::from($data['channel']);
+        $this->assertOpen($recall);
+
+        $linkedAppointmentId = null;
+        if ($outcome === RecallOutcome::Scheduled && isset($data['linked_appointment_id'])) {
+            // Scope de clínica (BelongsToClinic) + mismo paciente: no se enlaza una cita ajena.
+            $linkedAppointmentId = Appointment::query()
+                ->whereKey($data['linked_appointment_id'])
+                ->where('patient_id', $recall->patient_id)
+                ->value('id');
+            if ($linkedAppointmentId === null) {
+                throw ValidationException::withMessages(['linked_appointment_id' => 'La cita no pertenece a este paciente.']);
+            }
+        }
 
         $attempt = RecallContactAttempt::query()->create([
             'recall_id' => $recall->id,
@@ -134,8 +146,8 @@ final class RecallService
             'last_contact_attempt_at' => now(),
             'status' => $status,
         ];
-        if ($outcome === RecallOutcome::Scheduled && isset($data['linked_appointment_id'])) {
-            $fill['linked_appointment_id'] = $data['linked_appointment_id'];
+        if ($linkedAppointmentId !== null) {
+            $fill['linked_appointment_id'] = (int) $linkedAppointmentId;
         }
         $recall->forceFill($fill)->save();
 
@@ -213,31 +225,52 @@ final class RecallService
 
     public function openDueForClinic(int $clinicId): int
     {
-        ClinicContext::set($clinicId);
-        $sequence = app(RecallSequence::class);
-        $today = ClinicClock::today();
-        $months = (int) (Clinic::query()->find($clinicId)?->default_recall_months ?? 6);
-        $created = 0;
+        // run() restaura el contexto previo: no se filtra la clínica a lo que venga después.
+        return ClinicContext::run($clinicId, function () use ($clinicId): int {
+            $sequence = app(RecallSequence::class);
+            $today = ClinicClock::today();
+            $months = (int) (Clinic::query()->find($clinicId)?->default_recall_months ?? 6);
+            $active = array_map(fn (RecallStatus $s) => $s->value, RecallStatus::active());
 
-        foreach ($sequence->candidates($months, $today)->where('status', 'due') as $row) {
-            /** @var Patient $patient */
-            $patient = $row['patient'];
-            if ($patient->do_not_contact) {
-                continue;
-            }
-            $before = Recall::query()->where('patient_id', $patient->id)->count();
-            $this->create([
-                'patient_id' => $patient->id,
-                'due_month' => $row['due_on']->startOfMonth()->toDateString(),
-                'due_date' => $row['due_on']->toDateString(),
-                'reason' => RecallReason::Checkup->value,
-            ]);
-            if (Recall::query()->where('patient_id', $patient->id)->count() > $before) {
-                $created++;
-            }
-        }
+            $due = $sequence->candidates($months, $today)
+                ->where('status', 'due')
+                ->reject(fn (array $row) => (bool) $row['patient']->do_not_contact);
 
-        return $created;
+            // Recalls de control existentes, en una sola consulta (sin N+1).
+            $existing = Recall::query()
+                ->whereIn('patient_id', $due->map(fn (array $row) => $row['patient']->id)->all())
+                ->where('reason', RecallReason::Checkup->value)
+                ->get(['patient_id', 'status', 'created_at'])
+                ->groupBy('patient_id');
+
+            $created = 0;
+            foreach ($due as $row) {
+                /** @var Patient $patient */
+                $patient = $row['patient'];
+                $since = CarbonImmutable::parse((string) $patient->last_visit_on, ClinicClock::timezone())->utc();
+
+                // Si ya hay uno activo (p. ej. pospuesto) o uno cerrado de este ciclo (cancelado, rechazado),
+                // no se toca: si no, el job diario deshace el snooze o reabre lo cancelado.
+                $handled = $existing->get($patient->id, collect())->contains(
+                    fn (Recall $r) => in_array($r->status->value, $active, true) || $r->created_at?->gte($since)
+                );
+                if ($handled) {
+                    continue;
+                }
+
+                $recall = $this->create([
+                    'patient_id' => $patient->id,
+                    'due_month' => $row['due_on']->startOfMonth()->toDateString(),
+                    'due_date' => $row['due_on']->toDateString(),
+                    'reason' => RecallReason::Checkup->value,
+                ]);
+                if ($recall->wasRecentlyCreated) {
+                    $created++;
+                }
+            }
+
+            return $created;
+        });
     }
 
     /**
@@ -287,6 +320,14 @@ final class RecallService
             'completed_this_month' => $completed,
             'conversion_rate' => round($completed / $touched, 2),
         ];
+    }
+
+    /** Hecho y cancelado son finales: no admiten intentos ni posponer. */
+    private function assertOpen(Recall $recall): void
+    {
+        if (in_array($recall->status, [RecallStatus::Done, RecallStatus::Cancelled], true)) {
+            throw ValidationException::withMessages(['recall' => 'Este recall ya está cerrado.']);
+        }
     }
 
     private function normalizeDueMonth(CarbonImmutable $date): CarbonImmutable

@@ -94,3 +94,26 @@ Estimación honesta: M0–M6 son el núcleo de la pasada; M7–M9 y PDFs según 
 - Decisiones tomadas y por qué: el estado tengo/a medias/falta sale de nombres de archivos y resúmenes, no de leer código; por eso hay que confirmar cada «tengo» al portar.
 - Pendientes / dudas: 9 módulos con `summary` multilínea (clinical_notes, leads, inventory, documents, medical_reference, migration_import, schedules, payments, recalls) clasificados por nombre/CLAUDE.md de recalls; revisar al portar.
 - Tests: n/a (solo documentación).
+
+## 2026-11-10 (America/Lima) · Brief R1 — Revisión recalls (`feat/port-recalls`, diff 60ef6f8..5a001df)
+
+- Qué hice: revisión del port de recalls (Cursor) leyendo el código; arreglos mínimos + tests que los cubren.
+- Hallazgos corregidos:
+  1. **Job diario deshacía el snooze** (alto): `openDueForClinic` llamaba `create()`, que actualiza el recall activo y pisaba `due_month` con el vencimiento de la secuencia al día siguiente de posponer. Ahora se salta al paciente si ya tiene un recall de control activo.
+  2. **Job diario reabría cancelados/rechazados** (alto): cancelado y `contacted_declined` no son activos, así que al día siguiente se creaba otro pendiente. Ahora se salta si existe un recall de control creado después de `last_visit_on` (mismo ciclo), sea cual sea su estado.
+  3. **Fuga de tenancy**: `openDueForClinic` hacía `ClinicContext::set()` sin restaurar. Ahora usa `ClinicContext::run()`.
+  4. **N+1 en el job**: 2 `count()` por paciente para saber si se creó. Ahora una consulta de recalls existentes por lote y `wasRecentlyCreated`.
+  5. **Transiciones**: `logAttempt` sobre un recall hecho/cancelado lo reabría (p. ej. a `contacted_scheduled`); `snooze` sobre hecho/cancelado movía `due_month` en silencio. Ambos lanzan `ValidationException` (`assertOpen`).
+  6. **Validación de enlace**: `logAttempt` guardaba `linked_appointment_id` sin comprobar; ahora debe ser una cita del mismo paciente (y de la clínica, por el scope).
+  7. **Volt `logAttempt`**: canal/resultado inválido daba 500 (`ValueError` de `from`); ahora 422 con `tryFrom`.
+  8. **Orden de la lista mensual**: `orderBy('priority')` es alfabético (high, low, normal); ahora CASE alta → normal → baja.
+- Revisado sin cambios: policy y permisos `recalls.view`/`recalls.manage` en ruta y acciones Volt (con chequeo de `clinic_id`); jobs con `ApplyClinicContext` y solo ints en el payload (cola database OK); `DB::afterCommit` en `AppointmentBookingService`; migración reversible.
+- Archivos tocados: `app/Services/RecallService.php`, `resources/views/livewire/pages/recalls/index.blade.php`, `tests/Feature/Crm/RecallStateTest.php` (+7 tests, uno con dataset de 2), `docs/ia/CLAUDE-LOG.md`, `docs/ia/TAREAS.md`. Sin borrados. Odontograma, colores/diseño y roles sin tocar.
+- Pendientes / dudas (fuera del diff o de decisión humana, no tocados):
+  - Métrica «Agendaron tras contactar» en la vista hace una consulta por paciente contactado (N+1 preexistente de F1-CRM).
+  - Un recall activo de un ciclo anterior (visita completada sin cita enlazada) no se cierra solo; el job ya no lo pisa, queda «atrasado» para gestión manual.
+  - Recalls en `needs_review` no vuelven a activo al desarchivar al paciente.
+  - Los botones de la lista se muestran también en recalls cerrados; el servidor ya los rechaza, pero la UI no muestra el error (tarea de Cursor si se quiere ocultar).
+  - `dashboardStats`: `$monthEnd` sin usar; «citas enlazadas (mes)» se basa en `updated_at`, aproximado.
+- Tests: **NO VERIFICADO**. En esta sesión Bash quedó sin permiso (cada comando pedía aprobación en modo no interactivo); no pude correr pint, tests ni commit. Comandos pendientes, en orden:
+  `vendor/bin/pint app/Services/RecallService.php resources/views/livewire/pages/recalls/index.blade.php tests/Feature/Crm/RecallStateTest.php` → `php artisan test tests/Feature/Crm/RecallsTest.php tests/Feature/Crm/RecallStateTest.php` → `git add` de esos archivos + bitácoras → `git commit -m "fix(recalls): revision Claude"` (sin push ni merge).

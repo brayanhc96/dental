@@ -79,9 +79,12 @@ new #[Layout('layouts.app')] class extends Component
         abort_unless(auth()->user()?->can('recalls.manage'), 403);
         $recall = Recall::query()->findOrFail($recallId);
         abort_unless((int) $recall->clinic_id === (int) auth()->user()->clinic_id, 403);
+        $channelEnum = RecallChannel::tryFrom($channel);
+        $outcomeEnum = RecallOutcome::tryFrom($outcome);
+        abort_if($channelEnum === null || $outcomeEnum === null, 422);
         app(RecallService::class)->logAttempt($recall, [
-            'channel' => RecallChannel::from($channel)->value,
-            'outcome' => RecallOutcome::from($outcome)->value,
+            'channel' => $channelEnum->value,
+            'outcome' => $outcomeEnum->value,
         ], auth()->id());
     }
 
@@ -153,7 +156,8 @@ new #[Layout('layouts.app')] class extends Component
             $list = Recall::query()
                 ->with('patient:id,first_names,paternal_surname,phone_e164')
                 ->where('due_month', $dueMonth)
-                ->orderBy('priority')
+                // priority es texto: orderBy alfabético pondría «low» antes que «normal».
+                ->orderByRaw("CASE priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END")
                 ->orderBy('id')
                 ->limit(200)
                 ->get();
