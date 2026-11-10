@@ -496,3 +496,11 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - Decisiones: permisos Spatie existentes `recalls.view` / `recalls.manage` (sin tocar roles). `clinic_id` + scope. Auto-link con `clinics.recall_auto_link` (default true). Código DentalPin no copiado (BSL).
 - Pendientes: envío real email/WhatsApp (recall_reminders); firma explícita `recall_id` al agendar desde la fila; no se tocó odontograma MINSA ni colores.
 - Tests: `vendor/bin/pint` archivos tocados; `php artisan test tests/Feature/Crm/RecallsTest.php tests/Feature/Crm/RecallStateTest.php` → 19 passed. Sin push ni merge.
+
+## 2026-11-10 (America/Lima) · O1 odontograma 100 % (`feat/odontograma-100`)
+
+- Qué hice: inventario `docs/ia/ODONTOGRAMA-PENDIENTES.md`; pestañas Historial (comparación + timeline + leyenda), Evolución (notas), enlaces plan formal; ruta PDF MINSA y botón imprimir; cable `TreatmentOdontogramSync` en `setItemStatus(Done)`; helpers `findingCodesForService` / `resultFindingForService`; `tests/CreatesApplication.php`; PDF exige `viewClinical`.
+- Archivos tocados: `odontogram.blade.php`, `legend.blade.php`, `routes/modules/pdf.php`, `TreatmentPlanService`, `OdontogramBudgetPreview`, `OdontogramMinsaPdfController`, `tests/Pest.php`, `tests/TestCase.php`, `composer.json` (autoload Pest), docs ia.
+- Decisiones: norma MINSA/colores/roles sin cambio; asistente ve odontograma; PDF solo con historia clínica.
+- Pendientes: 6C/6D/6F, QA visual; en Windows correr Pest desde `subst X:` (ruta `D:\dev` rompe Pest).
+- Tests: con MySQL + `subst X:` → `vendor/bin/pest tests/Feature/Odontogram/OdontogramHistoryEvolutionTest.php` **4 passed**. Suite completa odontograma **NO VERIFICADA** en batch (Pest/Windows). `pint` OK.
