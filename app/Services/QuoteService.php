@@ -214,18 +214,29 @@ final class QuoteService
             throw new DomainRuleException('El borrador ya es la versión editable.', 'status');
         }
 
-        $existingDraft = Quote::query()
-            ->where('patient_id', $quote->patient_id)
-            ->where('number', $quote->number)
-            ->where('status', QuoteStatus::Draft)
-            ->first();
-
-        if ($existingDraft !== null) {
-            return $existingDraft->load('items');
-        }
-
         return DB::transaction(function () use ($quote): Quote {
-            $source = Quote::query()->whereKey($quote->id)->lockForUpdate()->firstOrFail();
+            // Bloquea todas las versiones del número: evita dos borradores por doble clic
+            // y ramas paralelas (versionar una versión vieja mientras otra sigue viva).
+            $siblings = Quote::query()
+                ->where('clinic_id', $quote->clinic_id)
+                ->where('number', $quote->number)
+                ->orderByDesc('version')
+                ->lockForUpdate()
+                ->get();
+
+            $existingDraft = $siblings->first(fn (Quote $row): bool => $row->isDraft());
+
+            if ($existingDraft !== null) {
+                return $existingDraft->load('items');
+            }
+
+            $source = $siblings->first();
+
+            if ($source === null || $source->id !== $quote->id) {
+                throw new DomainRuleException('Solo se crea una versión desde la última versión del presupuesto.', 'status');
+            }
+
+            Gate::authorize('version', $source);
 
             if ($source->status === QuoteStatus::Sent) {
                 $source->forceFill([
@@ -234,10 +245,7 @@ final class QuoteService
                 ])->save();
             }
 
-            $nextVersion = (int) Quote::query()
-                ->where('clinic_id', $source->clinic_id)
-                ->where('number', $source->number)
-                ->max('version') + 1;
+            $nextVersion = $source->version + 1;
 
             $copy = Quote::query()->create([
                 'clinic_id' => $source->clinic_id,
@@ -282,7 +290,7 @@ final class QuoteService
         $quote->forceFill([
             'status' => QuoteStatus::Accepted,
             'accepted_at' => ClinicClock::now()->utc(),
-            'accepted_via' => 'manual',
+            'accepted_via' => 'staff',
         ])->save();
 
         $this->audit->log('quotes.accepted', $quote, [], [
@@ -578,6 +586,10 @@ final class QuoteService
     {
         if (! in_array($quote->status, [QuoteStatus::Draft, QuoteStatus::Sent], true)) {
             throw new DomainRuleException('Solo se aprueba un presupuesto en borrador o enviado.', 'status');
+        }
+
+        if ($quote->status === QuoteStatus::Sent && $quote->expires_at !== null && ! $quote->expires_at->isFuture()) {
+            throw new DomainRuleException('El presupuesto caducó. Crea una nueva versión.', 'status');
         }
 
         if ($quote->items()->doesntExist()) {

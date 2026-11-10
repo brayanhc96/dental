@@ -3,6 +3,7 @@
 use App\Enums\Dentition;
 use App\Enums\QuoteStatus;
 use App\Enums\UserRole;
+use App\Exceptions\DomainRuleException;
 use App\Models\Patient;
 use App\Models\Quote;
 use App\Models\Service;
@@ -16,6 +17,7 @@ use Database\Seeders\CatalogoMinsaSeeder;
 use Database\Seeders\Permissions\BudgetPermissionsSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\ServiceCatalogSeeder;
+use Illuminate\Auth\Access\AuthorizationException;
 
 beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);
@@ -192,4 +194,46 @@ test('firma en consultorio guarda hash y accepted_via', function () {
         ->and($quote->signatures->first()->signer_name)->toBe('Ana Pérez')
         ->and($quote->signatures->first()->document_hash)->toBe($quote->documentHash())
         ->and($quote->signatures->first()->clinic_id)->toBe($quote->clinic_id);
+});
+
+test('un presupuesto aprobado no se versiona', function () {
+    $patient = budgetPatientWithCaries(budgetDentist());
+    $quotes = app(QuoteService::class);
+    $accepted = $quotes->accept($quotes->openDraft($patient));
+
+    expect($accepted->accepted_via)->toBe('staff')
+        ->and(fn () => $quotes->createVersion($accepted))->toThrow(AuthorizationException::class)
+        ->and(Quote::query()->where('number', $accepted->number)->count())->toBe(1);
+});
+
+test('solo se versiona la última versión del número', function () {
+    $patient = budgetPatientWithCaries(budgetDentist());
+    $quotes = app(QuoteService::class);
+    $v1 = $quotes->reject($quotes->send($quotes->openDraft($patient)));
+    $v2 = $quotes->send($quotes->createVersion($v1));
+
+    expect($v2->version)->toBe(2)
+        ->and(fn () => $quotes->createVersion($v1->fresh()))->toThrow(DomainRuleException::class)
+        ->and(Quote::query()->where('number', $v1->number)->count())->toBe(2);
+});
+
+test('un enviado caducado no se acepta ni se firma', function () {
+    $patient = budgetPatientWithCaries(budgetDentist());
+    $quotes = app(QuoteService::class);
+    $sent = $quotes->send($quotes->openDraft($patient));
+    $sent->forceFill(['expires_at' => now()->subDay()])->save();
+
+    expect(fn () => $quotes->acceptInClinic($sent->fresh(), 'Ana Pérez'))->toThrow(DomainRuleException::class)
+        ->and(fn () => $quotes->accept($sent->fresh()))->toThrow(DomainRuleException::class)
+        ->and($sent->fresh()->status)->toBe(QuoteStatus::Sent)
+        ->and($sent->fresh()->signatures()->count())->toBe(0);
+});
+
+test('un presupuesto de plan no se acepta ni versiona desde esta pantalla', function () {
+    $dentist = budgetDentist();
+    $planQuote = (new Quote)->forceFill(['plan_id' => 1, 'status' => QuoteStatus::Sent]);
+
+    expect($dentist->can('accept', $planQuote))->toBeFalse()
+        ->and($dentist->can('send', $planQuote->forceFill(['status' => QuoteStatus::Draft])))->toBeFalse()
+        ->and($dentist->can('version', $planQuote->forceFill(['status' => QuoteStatus::Sent])))->toBeFalse();
 });
