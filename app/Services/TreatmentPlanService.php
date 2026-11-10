@@ -164,6 +164,10 @@ final class TreatmentPlanService
 
             $this->audit->log('plan.item_status', $item, ['status' => $before], ['status' => $status->value]);
         });
+
+        if ($status === TreatmentItemStatus::Done) {
+            app(TreatmentOdontogramSync::class)->afterItemMarkedDone($item->fresh(['plan.patient', 'service']), $actor);
+        }
     }
 
     public function close(TreatmentPlan $plan, string $reason, User $actor): void

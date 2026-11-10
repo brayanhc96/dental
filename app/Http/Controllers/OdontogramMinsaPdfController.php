@@ -14,6 +14,7 @@ class OdontogramMinsaPdfController extends Controller
     {
         abort_unless((int) $odontogram->patient_id === (int) $patient->id, 404);
 
+        Gate::authorize('viewClinical', $patient);
         Gate::authorize('view', $odontogram);
 
         return $pdf->download($odontogram);

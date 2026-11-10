@@ -1,9 +1,12 @@
 <?php
 
+use App\Enums\ClinicalNoteKind;
 use App\Enums\Dentition;
 use App\Enums\FindingCondition;
 use App\Enums\OdontogramType;
+use App\Models\ClinicalNote;
 use App\Models\MinsaFinding;
+use App\Models\TreatmentPlan;
 use App\Models\Odontogram;
 use App\Models\OdontogramFinding;
 use App\Models\Patient;
@@ -140,6 +143,18 @@ new #[Layout('layouts.app')] class extends Component
             'toothLabel' => $this->tooth !== null ? OdontogramCanvas::describe($this->tooth) : null,
             'budgetLines' => $budgetLines,
             'budgetTotal' => OdontogramBudgetPreview::total($budgetLines),
+            'historyCompare' => $this->historyCompare(),
+            'historyTimeline' => $this->versions(),
+            'evolutionNotes' => ClinicalNote::query()
+                ->where('patient_id', $this->patient->id)
+                ->where('kind', ClinicalNoteKind::Evolution)
+                ->orderByDesc('id')
+                ->limit(20)
+                ->get(),
+            'latestPlan' => TreatmentPlan::query()
+                ->where('patient_id', $this->patient->id)
+                ->orderByDesc('id')
+                ->first(),
         ];
     }
 
@@ -168,6 +183,12 @@ new #[Layout('layouts.app')] class extends Component
         if (in_array($tab, ['odontograma', 'presupuesto', 'evolucion', 'historial'], true)) {
             $this->tab = $tab;
         }
+    }
+
+    public function openVersionFromHistory(string $id): void
+    {
+        $this->setVersion($id);
+        $this->tab = 'odontograma';
     }
 
     /** Cambia la versión mostrada. Las anteriores se ven en solo lectura. */
@@ -638,6 +659,45 @@ new #[Layout('layouts.app')] class extends Component
             ->all();
     }
 
+    /**
+     * @return array{initial: array{label: string, rows: array, paint: array}, current: array{label: string, rows: array, paint: array}}|null
+     */
+    private function historyCompare(): ?array
+    {
+        if ($this->chart === null) {
+            return null;
+        }
+
+        $initial = $this->patient->odontograms()->orderBy('version')->first();
+
+        if ($initial === null) {
+            return null;
+        }
+
+        $dentition = $initial->dentition;
+
+        $initialFindings = $initial->findings()->whereNull('voided_at')->with('catalog')->orderBy('id')->get();
+        $currentFindings = $this->chart->findings()->whereNull('voided_at')->with('catalog')->orderBy('id')->get();
+        $initialPaint = OdontogramCanvas::paint($initialFindings);
+        $currentPaint = OdontogramCanvas::paint($currentFindings);
+
+        return [
+            'initial' => [
+                'label' => 'Inicial · '.$initial->recorded_on?->format('d/m/Y'),
+                'rows' => OdontogramCanvas::rows($dentition, $initialPaint['spans']),
+                'paint' => $initialPaint['teeth'],
+            ],
+            'current' => [
+                'label' => ($this->chart->type === OdontogramType::Initial
+                    ? 'Inicial'
+                    : 'Evolución '.($this->chart->version - 1))
+                    .' · '.$this->chart->recorded_on?->format('d/m/Y'),
+                'rows' => OdontogramCanvas::rows($dentition, $currentPaint['spans']),
+                'paint' => $currentPaint['teeth'],
+            ],
+        ];
+    }
+
     /** @return array{caries: int, ausentes: int, restauraciones: int, rojos: int} */
     private function summary(Collection $findings): array
     {
@@ -829,7 +889,15 @@ new #[Layout('layouts.app')] class extends Component
                 @can('viewClinical', $patient)
                     <a href="{{ route('patients.clinical', $patient) }}" wire:navigate class="btn-outline text-sm">Historia clínica</a>
                 @endcan
-                <button type="button" class="btn-outline text-sm" disabled title="Disponible próximamente">Imprimir MINSA</button>
+                @if ($shown)
+                    <a
+                        href="{{ route('patients.odontogram.minsa-pdf', ['patient' => $patient, 'odontogram' => $shown]) }}"
+                        class="btn-outline text-sm"
+                        data-testid="imprimir-minsa"
+                        target="_blank"
+                        rel="noopener"
+                    >Imprimir MINSA</a>
+                @endif
                 @if ($chart && auth()->user()?->can('close', $chart))
                     <button type="button" wire:click="evolve" wire:confirm="¿Archivar este odontograma y abrir una evolución?" class="btn-primary text-sm">Nueva evolución</button>
                 @endif
@@ -900,19 +968,80 @@ new #[Layout('layouts.app')] class extends Component
                             </li>
                         @endforeach
                     </ul>
-                    <p class="mt-3 text-xs text-mute">Versión formal del presupuesto (aceptación, descuentos y PDF) llegará en F1-18.</p>
+                @endif
+
+                @if ($latestPlan)
+                    <div class="mt-6 rounded-lg border border-line bg-accent-50 p-4" data-testid="presupuesto-plan-formal">
+                        <p class="text-sm text-ink-2">Plan formal del paciente: <span class="font-semibold text-ink">{{ $latestPlan->title }}</span></p>
+                        <a href="{{ route('patients.show', ['patient' => $patient, 'tab' => 'plan']) }}" wire:navigate class="btn-outline mt-3 text-sm">Abrir plan y presupuesto</a>
+                    </div>
                 @endif
             </section>
-        @elseif ($tab !== 'odontograma')
-            @php
-                $pending = [
-                    'evolucion' => ['Evolución', 'La nota del día con CIE-10, los procedimientos realizados y la firma del odontólogo.'],
-                    'historial' => ['Historial', 'La línea de tiempo de las versiones y la comparación entre la inicial y la actual.'],
-                ];
-            @endphp
-            <section class="card p-8 text-center">
-                <p class="text-base font-semibold text-ink">{{ $pending[$tab][0] }}</p>
-                <p class="mx-auto mt-1 max-w-md text-sm text-mute">{{ $pending[$tab][1] }} Disponible próximamente.</p>
+        @elseif ($tab === 'evolucion')
+            <section class="card p-4 md:p-6" aria-labelledby="odo-evolucion-title">
+                <header class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-mute">Evolución</p>
+                        <h2 id="odo-evolucion-title" class="text-base font-bold text-ink">Notas de evolución</h2>
+                        <p class="mt-1 max-w-xl text-sm text-mute">La nota del día con CIE-10, los procedimientos realizados y la firma del odontólogo.</p>
+                    </div>
+                    @can('viewClinical', $patient)
+                        <a href="{{ route('patients.clinical', $patient) }}" wire:navigate class="btn-outline text-sm">Historia clínica</a>
+                    @endcan
+                </header>
+
+                @if ($evolutionNotes->isEmpty())
+                    <p class="mt-6 text-sm text-mute">Sin notas de evolución registradas.</p>
+                @else
+                    <ul class="mt-4 divide-y divide-line rounded-lg border border-line" data-testid="odo-evolucion-notas">
+                        @foreach ($evolutionNotes as $note)
+                            <li class="px-4 py-3 text-sm" wire:key="evo-note-{{ $note->id }}">
+                                <p class="font-semibold text-ink">{{ $note->created_at?->format('d/m/Y H:i') }}</p>
+                                <p class="mt-1 whitespace-pre-wrap text-ink-2">{{ $note->body }}</p>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
+        @elseif ($tab === 'historial')
+            <section class="card p-4 md:p-6" aria-labelledby="odo-historial-title" data-testid="odo-historial-comparacion">
+                <header>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-mute">Historial</p>
+                    <h2 id="odo-historial-title" class="text-base font-bold text-ink">Versiones y comparación</h2>
+                    <p class="mt-1 max-w-2xl text-sm text-mute">La línea de tiempo de las versiones y la comparación entre la inicial y la actual.</p>
+                </header>
+
+                @if ($chart === null)
+                    <p class="mt-6 text-sm text-mute">Abre un odontograma para ver el historial.</p>
+                @else
+                    @if ($historyCompare)
+                        <div class="mt-6 space-y-6" data-testid="odo-historial-comparacion-visual">
+                            <div class="grid gap-4 lg:grid-cols-2">
+                                <div>
+                                    <p class="mb-2 text-xs font-semibold uppercase text-mute">{{ $historyCompare['initial']['label'] }}</p>
+                                    <x-odontogram.mini-board :rows="$historyCompare['initial']['rows']" :paint="$historyCompare['initial']['paint']" uid="hist-init" />
+                                </div>
+                                <div>
+                                    <p class="mb-2 text-xs font-semibold uppercase text-mute">{{ $historyCompare['current']['label'] }}</p>
+                                    <x-odontogram.mini-board :rows="$historyCompare['current']['rows']" :paint="$historyCompare['current']['paint']" uid="hist-curr" />
+                                </div>
+                            </div>
+                            <x-odontogram.legend :embedded="true" />
+                        </div>
+                    @endif
+
+                    <ol class="mt-6 space-y-2" data-testid="odo-historial-timeline">
+                        @foreach ($historyTimeline as $entry)
+                            <li wire:key="hist-ver-{{ $entry['id'] }}">
+                                <button
+                                    type="button"
+                                    wire:click="openVersionFromHistory('{{ $entry['id'] }}')"
+                                    class="w-full rounded-lg border border-line px-4 py-2 text-left text-sm font-medium text-ink hover:bg-accent-50"
+                                >{{ $entry['label'] }}</button>
+                            </li>
+                        @endforeach
+                    </ol>
+                @endif
             </section>
         @elseif ($chart === null)
             <section class="card p-8 text-center">
@@ -1111,6 +1240,13 @@ new #[Layout('layouts.app')] class extends Component
                                 ]) data-testid="resumen-rojos">{{ $summary['rojos'] }}</dd>
                             </div>
                         </dl>
+
+                        @if ($latestPlan)
+                            <div class="rounded-lg border border-line bg-accent-50 p-3" data-testid="resumen-plan-formal">
+                                <p class="text-xs text-mute">Plan: <span class="font-semibold text-ink">{{ $latestPlan->title }}</span></p>
+                                <a href="{{ route('patients.show', ['patient' => $patient, 'tab' => 'plan']) }}" wire:navigate class="btn-outline mt-2 w-full text-sm">Abrir plan y presupuesto</a>
+                            </div>
+                        @endif
 
                         <div class="space-y-3">
                             <p class="field-label">Hallazgos por pieza</p>

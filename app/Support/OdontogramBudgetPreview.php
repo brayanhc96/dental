@@ -95,4 +95,39 @@ final class OdontogramBudgetPreview
 
         return $finding->catalog?->color_rule === 'siempre_rojo';
     }
+
+    /** @return list<string> */
+    public static function findingCodesForService(Service $service): array
+    {
+        $codes = [];
+
+        foreach (self::SERVICE_FOR_FINDING as $findingCode => $serviceCode) {
+            if ($serviceCode === $service->code) {
+                $codes[] = $findingCode;
+            }
+        }
+
+        return $codes;
+    }
+
+    /**
+     * Hallazgo azul a registrar al cerrar un ítem del plan (sync con odontograma).
+     *
+     * @return array{finding_code: string, abbreviation: string}|null
+     */
+    public static function resultFindingForService(?Service $service): ?array
+    {
+        if ($service === null) {
+            return null;
+        }
+
+        return match ($service->code) {
+            'OPE-RC', 'OPE-CAMB' => ['finding_code' => 'restauracion_definitiva', 'abbreviation' => 'R'],
+            'CIR-EXO', 'CIR-EXO-RR' => ['finding_code' => 'pieza_ausente', 'abbreviation' => 'DEX'],
+            'END-GEN', 'END-PUL' => ['finding_code' => 'tratamiento_conductos', 'abbreviation' => 'TC'],
+            'PRO-COR' => ['finding_code' => 'corona', 'abbreviation' => 'CM'],
+            'PRE-SEL' => ['finding_code' => 'sellantes', 'abbreviation' => 'S'],
+            default => null,
+        };
+    }
 }

@@ -14,7 +14,14 @@
     ];
 @endphp
 
-<div class="mt-5 border-t border-line pt-4" role="group" aria-label="Leyenda del odontograma">
+@props(['embedded' => false])
+
+<div
+    @class(['mt-5 border-t border-line pt-4' => ! $embedded])
+    @if ($embedded) data-testid="odo-historial-leyenda" @endif
+    role="group"
+    aria-label="Leyenda del odontograma"
+>
     <ul class="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-ink-2" role="list">
         <li class="inline-flex items-center gap-2"><span class="size-3 rounded-sm bg-odonto-blue" aria-hidden="true"></span>Azul: bueno o realizado</li>
         <li class="inline-flex items-center gap-2"><span class="size-3 rounded-sm bg-odonto-red" aria-hidden="true"></span>Rojo: malo o pendiente</li>
