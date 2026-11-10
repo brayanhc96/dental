@@ -20,6 +20,7 @@ class Clinic extends Model
             'online_booking_enabled' => 'boolean',
             'portal_enabled' => 'boolean',
             'portal_booking_auto_confirm' => 'boolean',
+            'recall_auto_link' => 'boolean',
             'portal_channels' => 'array',
             'settings' => 'array',
         ];

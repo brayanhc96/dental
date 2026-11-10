@@ -26,9 +26,9 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 | Campo | Valor |
 |-------|--------|
-| **Actualizado** | 2026-10-11 (America/Lima) — **PAUSA** (humano duerme). Réplica oleadas 0–10 cerradas en `feat/integration`. Composer 2.5 en oleadas réplica (no Haiku). |
+| **Actualizado** | 2026-11-10 (America/Lima) — P1 recalls en `feat/port-recalls` (sin push). WIP previo en `feat/integration` `60ef6f8`. |
 | **Modelo réplica (oleadas 9–10)** | **Composer 2.5** (pedido humano 2026-10-11). F1-18 en kanban solo histórico «Haiku Oleada 3a»; corregido. |
-| **Rama de trabajo** | `feat/integration` (sin push) |
+| **Rama de trabajo** | `feat/port-recalls` (desde `feat/integration`; sin push) |
 | **Último commit** | `bee0e88` PAUSA handoff; portal `3a706cc` (Oleada 10); oleada 9 `ed853c9`. |
 | **Gate réplica** | **349** tests, PHPStan OK, build OK (ver `docs/ia/CURSOR.md` 2026-10-11). |
 | **Kanban en curso** | — (pausa) |

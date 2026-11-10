@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\AppointmentSource;
 use App\Enums\AppointmentStatus;
 use App\Enums\PatientStatus;
+use App\Jobs\SyncRecallFromAppointment;
 use App\Models\Appointment;
 use App\Models\Patient;
 use App\Models\Room;
@@ -76,6 +77,14 @@ final class AppointmentBookingService
                 'starts_at' => $start->toDateTimeString(),
                 'dentist_id' => $dentist->id,
             ]);
+
+            if (in_array($appointment->status, [AppointmentStatus::Scheduled, AppointmentStatus::Confirmed, AppointmentStatus::Requested], true)) {
+                DB::afterCommit(fn () => SyncRecallFromAppointment::dispatch(
+                    (int) $appointment->clinic_id,
+                    (int) $appointment->id,
+                    'scheduled',
+                ));
+            }
 
             return $appointment;
         }, 3);
@@ -193,6 +202,18 @@ final class AppointmentBookingService
 
             $appointment->forceFill($fill)->save();
             $this->audit->log('appointments.transitioned', $appointment, $before, ['status' => $to->value]);
+
+            $action = match ($to) {
+                AppointmentStatus::Completed => 'completed',
+                AppointmentStatus::Cancelled => 'cancelled',
+                AppointmentStatus::Scheduled, AppointmentStatus::Confirmed => 'scheduled',
+                default => null,
+            };
+            if ($action !== null) {
+                $clinicId = (int) $appointment->clinic_id;
+                $appointmentId = (int) $appointment->id;
+                DB::afterCommit(fn () => SyncRecallFromAppointment::dispatch($clinicId, $appointmentId, $action));
+            }
 
             return $appointment->refresh();
         }, 3);

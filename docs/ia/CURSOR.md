@@ -488,3 +488,11 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - **Tests**: tests/Feature/Portal/PortalTest.php (10): guard separado, portal apagado (503), mensaje genérico, flujo OTP, bloqueo por intentos y por desafíos, citas propias y 404 ajeno (IDOR), 12 h, idle, sin datos clínicos, bandeja de códigos con permiso.
 - **Suite**: 349 passed. PHPStan OK. Build OK. Pint OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - **Entorno**: el suite se corrió en la base aislada clinica_dental_test_o10 (la base de tests compartida tenía otras corridas concurrentes que causaban bloqueos). Una corrida previa de migrate sin override apuntó a la base de desarrollo y se detuvo en el conflicto conocido de quote_items.
+
+## 2026-11-10 (America/Lima) · P1 port recalls (`feat/port-recalls`)
+
+- Qué hice: port de recalls sobre F1-CRM (no se rehizo la secuencia 0/20/65 ni wa.me). Tabla `recalls` + intentos, estados, snooze 1–24 meses, autoenlace conservador a la cita (uno solo; si hay dos no enlaza), stats simples, job diario `recalls:open-due` por cola database. Interfaz de canales lista; no envía correo ni WhatsApp.
+- Archivos tocados: migración `2026_11_10_140000_create_recalls_tables.php`, `RecallService`, jobs `SyncRecallFromAppointment` / `OpenDueRecallsJob` / `FlagRecallsOnPatientArchived`, Volt `pages/recalls/index` (pestaña Lista mensual), `AppointmentBookingService`, `ArchivePatient`, tests `tests/Feature/Crm/RecallStateTest.php`.
+- Decisiones: permisos Spatie existentes `recalls.view` / `recalls.manage` (sin tocar roles). `clinic_id` + scope. Auto-link con `clinics.recall_auto_link` (default true). Código DentalPin no copiado (BSL).
+- Pendientes: envío real email/WhatsApp (recall_reminders); firma explícita `recall_id` al agendar desde la fila; no se tocó odontograma MINSA ni colores.
+- Tests: `vendor/bin/pint` archivos tocados; `php artisan test tests/Feature/Crm/RecallsTest.php tests/Feature/Crm/RecallStateTest.php` → 19 passed. Sin push ni merge.

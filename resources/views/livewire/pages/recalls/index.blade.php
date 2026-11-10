@@ -1,12 +1,15 @@
 <?php
 
+use App\Enums\RecallChannel;
+use App\Enums\RecallOutcome;
 use App\Models\Appointment;
 use App\Models\Clinic;
 use App\Models\ContactLog;
-use App\Models\Patient;
 use App\Models\Quote;
+use App\Models\Recall;
 use App\Services\MessageRenderer;
 use App\Services\RecallSequence;
+use App\Services\RecallService;
 use App\Support\ClinicClock;
 use App\Support\WhatsAppLink;
 use Carbon\CarbonImmutable;
@@ -16,10 +19,11 @@ use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component
 {
-    /** Pestañas: por_contactar, reactivar, presupuestos, post_atencion. */
+    /** Pestañas: por_contactar, reactivar, lista, presupuestos, post_atencion. */
     public const TABS = [
         'por_contactar' => 'Por contactar',
         'reactivar' => 'Reactivar (6+ meses)',
+        'lista' => 'Lista mensual',
         'presupuestos' => 'Presupuestos no aceptados',
         'post_atencion' => 'Post-atención',
     ];
@@ -27,11 +31,17 @@ new #[Layout('layouts.app')] class extends Component
     #[Url(as: 'tab', history: true)]
     public string $tab = 'por_contactar';
 
+    #[Url(as: 'mes')]
+    public string $month = '';
+
     public function mount(MessageRenderer $renderer): void
     {
         abort_unless(auth()->user()?->can('recalls.view'), 403);
         $renderer->ensureDefaults();
         $this->tab = array_key_exists($this->tab, self::TABS) ? $this->tab : 'por_contactar';
+        if ($this->month === '') {
+            $this->month = ClinicClock::today()->format('Y-m');
+        }
     }
 
     public function selectTab(string $tab): void
@@ -56,7 +66,26 @@ new #[Layout('layouts.app')] class extends Component
         ]);
     }
 
-    public function with(MessageRenderer $renderer, RecallSequence $sequence): array
+    public function snoozeRecall(int $recallId, int $months = 1): void
+    {
+        abort_unless(auth()->user()?->can('recalls.manage'), 403);
+        $recall = Recall::query()->findOrFail($recallId);
+        abort_unless((int) $recall->clinic_id === (int) auth()->user()->clinic_id, 403);
+        app(RecallService::class)->snooze($recall, $months, null, auth()->id());
+    }
+
+    public function logAttempt(int $recallId, string $channel, string $outcome): void
+    {
+        abort_unless(auth()->user()?->can('recalls.manage'), 403);
+        $recall = Recall::query()->findOrFail($recallId);
+        abort_unless((int) $recall->clinic_id === (int) auth()->user()->clinic_id, 403);
+        app(RecallService::class)->logAttempt($recall, [
+            'channel' => RecallChannel::from($channel)->value,
+            'outcome' => RecallOutcome::from($outcome)->value,
+        ], auth()->id());
+    }
+
+    public function with(MessageRenderer $renderer, RecallSequence $sequence, RecallService $recalls): array
     {
         $today = ClinicClock::today();
         $months = $sequence->clinicMonths();
@@ -118,16 +147,32 @@ new #[Layout('layouts.app')] class extends Component
             ->exists()
         )->count();
 
+        $list = collect();
+        if ($this->tab === 'lista') {
+            $dueMonth = CarbonImmutable::parse($this->month.'-01')->startOfMonth()->toDateString();
+            $list = Recall::query()
+                ->with('patient:id,first_names,paternal_surname,phone_e164')
+                ->where('due_month', $dueMonth)
+                ->orderBy('priority')
+                ->orderBy('id')
+                ->limit(200)
+                ->get();
+        }
+
+        $dashboard = $recalls->dashboardStats();
+
         return [
             'tabs' => self::TABS,
             'rows' => $rows,
             'quotes' => $quotes,
+            'list' => $list,
             'canManage' => $canManage,
             'months' => $months,
             'metrics' => [
                 'contacted' => $firstContacts->count(),
                 'scheduled' => $scheduled,
             ],
+            'dashboard' => $dashboard,
         ];
     }
 }; ?>
@@ -141,9 +186,13 @@ new #[Layout('layouts.app')] class extends Component
         <a href="{{ route('settings.messages.index') }}" wire:navigate class="btn-outline text-sm">Editar mensajes</a>
     </header>
 
-    <dl class="grid grid-cols-2 gap-3 lg:max-w-xl">
+    <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:max-w-4xl">
         <div class="card p-4"><dt class="text-xs text-mute">Contactados este mes</dt><dd class="text-2xl font-semibold tabular-nums text-ink">{{ $metrics['contacted'] }}</dd></div>
         <div class="card p-4"><dt class="text-xs text-mute">Agendaron tras contactar</dt><dd class="text-2xl font-semibold tabular-nums text-ink">{{ $metrics['scheduled'] }}</dd></div>
+        <div class="card p-4"><dt class="text-xs text-mute">Vencen este mes</dt><dd class="text-2xl font-semibold tabular-nums text-ink">{{ $dashboard['due_this_month'] }}</dd></div>
+        <div class="card p-4"><dt class="text-xs text-mute">Atrasados</dt><dd class="text-2xl font-semibold tabular-nums text-ink">{{ $dashboard['overdue'] }}</dd></div>
+        <div class="card p-4"><dt class="text-xs text-mute">Citas enlazadas (mes)</dt><dd class="text-2xl font-semibold tabular-nums text-ink">{{ $dashboard['scheduled_this_month'] }}</dd></div>
+        <div class="card p-4"><dt class="text-xs text-mute">Hechos (mes)</dt><dd class="text-2xl font-semibold tabular-nums text-ink">{{ $dashboard['completed_this_month'] }}</dd></div>
     </dl>
 
     <nav class="flex flex-wrap gap-2" role="tablist" aria-label="Secciones de seguimiento">
@@ -220,6 +269,56 @@ new #[Layout('layouts.app')] class extends Component
                     </li>
                 @endforeach
             </ul>
+        @endif
+    @endif
+
+    @if ($tab === 'lista')
+        <div class="flex flex-wrap items-end gap-3">
+            <label class="text-sm text-ink-2">Mes
+                <input type="month" wire:model.live="month" class="ml-2 rounded-md border border-line px-2 py-1 text-ink">
+            </label>
+            <p class="text-xs text-mute">Sin envío automático de correo ni WhatsApp. El canal queda registrado para cuando se active.</p>
+        </div>
+        @if ($list->isEmpty())
+            <x-empty-state icon="ph-bell" title="No hay recalls este mes">
+                Aparecen aquí los controles abiertos para el mes elegido. El job diario abre los vencidos; también se crean al registrar un control.
+            </x-empty-state>
+        @else
+            <div class="card overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <caption class="sr-only">Lista mensual de recalls</caption>
+                    <thead class="text-xs uppercase text-mute">
+                        <tr>
+                            <th scope="col" class="px-4 py-3">Paciente</th>
+                            <th scope="col" class="px-4 py-3">Motivo</th>
+                            <th scope="col" class="px-4 py-3">Estado</th>
+                            <th scope="col" class="px-4 py-3">Intentos</th>
+                            <th scope="col" class="px-4 py-3">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($list as $recall)
+                            <tr class="border-t border-line">
+                                <td class="px-4 py-3 text-ink">{{ $recall->patient?->first_names }} {{ $recall->patient?->paternal_surname }}</td>
+                                <td class="px-4 py-3 text-ink-2">{{ $recall->reason->label() }}</td>
+                                <td class="px-4 py-3 text-ink-2">{{ $recall->status->label() }}</td>
+                                <td class="px-4 py-3 tabular-nums text-ink-2">{{ $recall->contact_attempt_count }}</td>
+                                <td class="px-4 py-3">
+                                    @if ($canManage)
+                                        <div class="flex flex-wrap gap-2">
+                                            <button type="button" class="btn-outline text-sm" wire:click="snoozeRecall({{ $recall->id }}, 1)">Posponer 1 mes</button>
+                                            <button type="button" class="btn-outline text-sm" wire:click="logAttempt({{ $recall->id }}, 'phone', 'no_answer')">Sin respuesta</button>
+                                            <button type="button" class="btn-outline text-sm" wire:click="logAttempt({{ $recall->id }}, 'whatsapp', 'scheduled')">Marcar agendado</button>
+                                        </div>
+                                    @else
+                                        <span class="text-xs text-mute">Solo lectura</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         @endif
     @endif
 

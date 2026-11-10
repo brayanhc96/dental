@@ -60,6 +60,12 @@ Registro breve. Actualizar cuando se tome una decisión relevante.
 - **Reportes** (App\Reports\MonthlySummary, una sola fuente para pantalla y CSV reports.export): ingresos vigentes por paid_at (fechas Lima, fin exclusivo), citas por estado (starts_at), presupuestos enviados (sent_at) y aceptados (accepted_at). CSV con fputcsv; sin maatwebsite.
 - **Límites**: 300 pacientes evaluados por lista; sin envío automático ni job diario.
 
+## 2026-11-10 — Port recalls (P1): tabla recalls y máquina de estados
+
+- **Hay tabla `recalls`** (más `recall_contact_attempts`). La secuencia 0/20/65 (`RecallSequence` + `contact_logs`) sigue. El job `recalls:open-due` (schedule daily, cola `database`) abre un recall `checkup` por paciente due.
+- Estados: pending / contacted_no_answer / contacted_scheduled / contacted_declined / done / cancelled / needs_review. Snooze 1–24 meses. Autoeenlace al agendar: exactamente un recall activo sin cita y `due_month` ≤ mes de la cita; si hay 0 o 2+ no enlaza. Completar cita → done; cancelar → desenlaza a pending; archivar paciente → needs_review.
+- `clinics.recall_auto_link` default true. Sin correo/WhatsApp saliente. Permisos sin cambio de roles.
+
 ## 2026-10-14 - Oleada 9 (notificaciones): plantillas, badge y limpieza pendiente
 
 - **Plantillas de mensaje** (message_templates, migración 2026_10_14_110000): por clínica, clave única, categoría (recordatorio, seguimiento, reactivacion, cobro), texto y activo/inactivo. No se borran: se desactivan. Variables permitidas: {paciente} {clinica} {cuando} {servicio} {doctor} {enlace}; el guardado rechaza cualquier otra.
