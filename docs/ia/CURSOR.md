@@ -513,3 +513,11 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - Decisiones: norma MINSA/colores/roles sin cambio; asistente ve odontograma; PDF solo con historia clínica.
 - Pendientes: 6C/6D/6F, QA visual; en Windows correr Pest desde `subst X:` (ruta `D:\dev` rompe Pest).
 - Tests: con MySQL + `subst X:` → `vendor/bin/pest tests/Feature/Odontogram/OdontogramHistoryEvolutionTest.php` **4 passed**. Suite completa odontograma **NO VERIFICADA** en batch (Pest/Windows). `pint` OK.
+
+## 2026-11-10 (America/Lima) · BRIEF G DemoSeeder (`feat/demo-seeder`)
+
+- Qué hice: `DemoSeeder` + `DemoPatientCatalog` (14 pacientes DNI `9999*`, tel `900000*`, `@demo.test`) con odontograma vía `OdontogramService`, anamnesis, notas firmadas + CIE-10, citas, planes/presupuestos (flujos accepted/sent/rejected_v2/draft), pagos, recalls; odontólogos demo Quispe/Salazar; solo `local` en `DatabaseSeeder`; quitado `WithoutModelEvents` en `DatabaseSeeder` (rompía Spatie en `migrate:fresh --seed`).
+- Archivos: `database/seeders/DemoSeeder.php`, `database/seeders/Demo/DemoPatientProvisioner.php`, `database/seeders/Demo/DemoPatientCatalog.php`, `database/seeders/DatabaseSeeder.php`, `tests/Feature/Seeders/DemoSeederTest.php`.
+- Migraciones/permisos nuevos: ninguno. MINSA/colores/roles intactos.
+- Probar: `php artisan migrate:fresh --seed` (local); `php artisan test tests/Feature/Seeders/DemoSeederTest.php`.
+- Pendientes: ampliar demo (más pacientes); sala-espera opcional `WaitingRoomDemoSeeder`; bitácora CLAUDE-LOG la lleva Claude si aplica.

@@ -26,10 +26,10 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 | Campo | Valor |
 |-------|--------|
-| **Actualizado** | 2026-11-10 (America/Lima) — P2 budget en `feat/port-budget` (sin push). |
+| **Actualizado** | 2026-11-10 (America/Lima) — BRIEF G DemoSeeder en `feat/demo-seeder` (sin push). |
 | **Modelo réplica (oleadas 9–10)** | **Composer 2.5** (pedido humano 2026-10-11). F1-18 en kanban solo histórico «Haiku Oleada 3a»; corregido. |
-| **Rama de trabajo** | `feat/port-budget` (desde `feat/port-recalls`; sin push) |
-| **Último commit** | P2 budget (este chat); P1 recalls en `feat/port-recalls`; portal `3a706cc`. |
+| **Rama de trabajo** | `feat/demo-seeder` (sin push) |
+| **Último commit** | BRIEF G DemoSeeder (pendiente push humano). |
 | **Gate réplica** | **349** tests (gate 10). Budget Pest **29** passed 2026-11-10. |
 | **Kanban en curso** | — |
 | **Kanban en revisión** | M12B portal MVP; oleadas réplica 0–10; P1 recalls; P2 budget |
