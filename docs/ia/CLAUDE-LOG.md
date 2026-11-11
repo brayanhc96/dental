@@ -226,3 +226,36 @@ Estimación honesta: M0–M6 son el núcleo de la pasada; M7–M9 y PDFs según 
   2. `vendor/bin/pest tests/Feature/Odontogram tests/Unit/OdontogramBudgetPreviewTest.php tests/Unit/OdontogramCanvasTest.php tests/Feature/Budget`
   3. `vendor/bin/phpstan analyse`
   4. `git add app/Services/TreatmentOdontogramSync.php tests/Feature/Odontogram/TreatmentItemOdontogramEvolutionTest.php docs/ia/CLAUDE-LOG.md docs/ia/TAREAS.md docs/ia/BRIEF-F1-ODONTOGRAMA.md` y luego `git commit -m "fix(odontograma): pasada Fable F1"`. Sin push ni merge.
+
+## 2026-11-10 (America/Lima) · Brief K — Inventario de insumos (`feat/port-inventory`)
+
+- Qué hice: módulo de inventario completo: insumos, movimientos (entrada/salida/ajuste con motivo y usuario), proveedores, vínculo servicio→insumos con descuento de stock al marcar un ítem de plan como hecho, alertas de stock bajo y sugerencia de reposición (consumo de 90 días). UI en `/inventario` (pestañas Insumos, Proveedores, Consumos por servicio, Reposición) y kardex por insumo.
+- Archivos creados:
+  - `database/migrations/2026_11_10_160000_create_inventory_tables.php` (nueva; tablas `suppliers`, `inventory_items`, `inventory_movements`, `service_consumables`)
+  - `app/Enums/InventoryMovementType.php`
+  - `app/Models/{Supplier,InventoryItem,InventoryMovement,ServiceConsumable}.php`
+  - `app/Services/InventoryService.php`
+  - `routes/modules/inventory.php`
+  - `resources/views/livewire/pages/inventory/{index,kardex}.blade.php`
+  - `tests/Feature/Inventory/InventoryTest.php`
+- Archivos modificados: `app/Services/TreatmentPlanService.php` (gancho en `setItemStatus`), `database/seeders/RolesAndPermissionsSeeder.php`, `tests/Feature/RolesAndPermissionsTest.php` (45 → 47 permisos), `routes/web.php` (require del módulo), `resources/views/livewire/layout/navigation.blade.php` (ítem Inventario). Sin borrados. Odontograma/MINSA, colores y roles existentes sin tocar. `composer.json` sin tocar.
+- Permisos nuevos: `inventory.view`, `inventory.manage`. Admin: todos (Gate::before). Asistente: view + manage. Odontólogo: view. Recepción: ninguno.
+- Decisiones:
+  - El kardex es append-only; el stock solo cambia por `InventoryService::apply` (transacción con `lockForUpdate`).
+  - Ajuste: se ingresa el stock contado y se guarda la diferencia (cantidad con signo).
+  - Descuento por tratamiento idempotente por (ítem de plan, insumo): marcar «hecho» dos veces descuenta una vez; reabrir devuelve el stock. Si no alcanza el stock, descuenta lo disponible, audita `inventory.shortage` y NO bloquea el trabajo clínico.
+  - Reposición: consumo 90 d / 90 = diario; objetivo = diario×30 + mínimo; sugerido = ceil(objetivo − stock).
+  - Cantidades decimal(12,3), costo decimal(12,2) con `Money`; sin floats.
+- Cómo probar (en orden, desde la raíz):
+  1. `php artisan migrate`
+  2. `vendor/bin/pint`
+  3. `php artisan test tests/Feature/Inventory tests/Feature/RolesAndPermissionsTest.php` (luego `php artisan test` completo)
+  4. `vendor/bin/phpstan analyse`
+  5. Navegador: `php artisan db:seed --class=RolesAndPermissionsSeeder` si hace falta, entrar como `admin@consultorio.test` y abrir `/inventario`.
+- Pendientes / dudas:
+  - **NO VERIFICADO** nada de lo anterior: Bash sin permiso en esta sesión (el brief también reserva migraciones/pest/pint al coordinador). Ni tests, ni pint, ni phpstan, ni navegador.
+  - Sin test multi-clínica (el scope `BelongsToClinic` y el chequeo en kardex están, falta el test).
+  - La configuración servicio→insumos vive en la pestaña «Consumos» de Inventario, no en Configuración → Servicios.
+  - Sin órdenes de compra ni lotes/vencimientos.
+  - `docs/ia/BRIEF-K-INVENTORY.md` aparece sin trackear; no es mío para commitear.
+  - Antes de mergear conviene `composer dump-autoload` si el autoload apunta a otra carpeta (ver Brief R2b).

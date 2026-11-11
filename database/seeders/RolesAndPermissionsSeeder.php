@@ -26,6 +26,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'portal.manage', 'patient_update_requests.review', 'portal_codes.deliver',
         'users.manage', 'audit.view',
         'display_screens.manage',
+        'inventory.view', 'inventory.manage',
     ];
 
     public function run(): void
@@ -44,6 +45,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'plans.view', 'plans.manage', 'quotes.view', 'quotes.manage', 'quotes.send', 'quotes.accept',
             'appointments.view_own', 'appointments.manage',
             'reports.view_own',
+            'inventory.view',
         ]);
         $this->role(UserRole::Receptionist, [
             'patients.view', 'patients.create', 'patients.update',
@@ -59,6 +61,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'clinical.alerts.view',
             'odontogram.view', // solo lectura del odontograma (decisión 2026-10-10); sin odontogram.edit
             'appointments.view_own', 'appointments.view_all', 'appointments.manage',
+            'inventory.view', 'inventory.manage', // la asistente repone y controla insumos
         ]);
 
         $admin = User::query()

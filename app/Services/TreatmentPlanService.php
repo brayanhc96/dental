@@ -164,6 +164,14 @@ final class TreatmentPlanService
 
             $this->audit->log('plan.item_status', $item, ['status' => $before], ['status' => $status->value]);
 
+            // Insumos del servicio: se descuentan al pasar a hecho y se devuelven si el ítem se reabre (idempotente).
+            $inventory = app(InventoryService::class);
+            if ($status === TreatmentItemStatus::Done && $before !== TreatmentItemStatus::Done->value) {
+                $inventory->consumeForPlanItem($item, $actor);
+            } elseif ($status !== TreatmentItemStatus::Done && $before === TreatmentItemStatus::Done->value) {
+                $inventory->restoreForPlanItem($item, $actor);
+            }
+
             // Solo en la transición a hecho y dentro de la misma transacción: si el odontograma falla, el ítem no queda hecho a medias.
             if ($status === TreatmentItemStatus::Done && $before !== TreatmentItemStatus::Done->value) {
                 app(TreatmentOdontogramSync::class)->afterItemMarkedDone($item->fresh(['plan.patient', 'service']), $actor);
