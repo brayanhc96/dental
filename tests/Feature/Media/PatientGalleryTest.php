@@ -27,7 +27,7 @@ function storedFile(object $test, string $name = 'radiografia.jpg'): PatientFile
     $file = (new PatientFile)->forceFill([
         'clinic_id' => 1,
         'patient_id' => $test->patient->id,
-        'category' => 'radiograph',
+        'category' => 'radiograph_periapical',
         'disk' => 'local',
         'path' => $path,
         'original_name' => $name,
@@ -44,15 +44,15 @@ test('el odontólogo sube una imagen válida a la ficha del paciente', function 
     $this->actingAs($this->dentist);
 
     Volt::test('patients.gallery', ['patientId' => $this->patient->id])
-        ->set('file', UploadedFile::fake()->image('frente.jpg', 400, 300))
-        ->set('category', 'photo')
+        ->set('pendingUploads', [UploadedFile::fake()->image('frente.jpg', 400, 300)])
+        ->set('category', 'photo_extraoral')
         ->set('teeth', '16, 17')
         ->call('upload')
         ->assertHasNoErrors()
         ->assertSee('frente.jpg');
 
     $saved = PatientFile::query()->where('patient_id', $this->patient->id)->firstOrFail();
-    expect($saved->category->value)->toBe('photo')
+    expect($saved->category->value)->toBe('photo_extraoral')
         ->and($saved->disk)->toBe('local')
         ->and($saved->path)->toStartWith('patients/'.$this->patient->id.'/files/')
         ->and($saved->teeth)->toBe([16, 17])
@@ -61,18 +61,33 @@ test('el odontólogo sube una imagen válida a la ficha del paciente', function 
     Storage::disk('local')->assertExists($saved->path);
 });
 
+test('permite subir varios archivos en un solo envío', function () {
+    $this->actingAs($this->dentist);
+
+    Volt::test('patients.gallery', ['patientId' => $this->patient->id])
+        ->set('pendingUploads', [
+            UploadedFile::fake()->image('uno.jpg'),
+            UploadedFile::fake()->image('dos.jpg'),
+        ])
+        ->set('category', 'radiograph_panoramic')
+        ->call('upload')
+        ->assertHasNoErrors();
+
+    expect(PatientFile::query()->where('patient_id', $this->patient->id)->count())->toBe(2);
+});
+
 test('rechaza archivos fuera de los tipos permitidos o de más de 10 MB', function () {
     $this->actingAs($this->dentist);
 
     Volt::test('patients.gallery', ['patientId' => $this->patient->id])
-        ->set('file', UploadedFile::fake()->create('script.exe', 10))
+        ->set('pendingUploads', [UploadedFile::fake()->create('script.exe', 10)])
         ->call('upload')
-        ->assertHasErrors(['file']);
+        ->assertHasErrors(['pendingUploads.0']);
 
     Volt::test('patients.gallery', ['patientId' => $this->patient->id])
-        ->set('file', UploadedFile::fake()->create('grande.pdf', 11000, 'application/pdf'))
+        ->set('pendingUploads', [UploadedFile::fake()->create('grande.pdf', 11000, 'application/pdf')])
         ->call('upload')
-        ->assertHasErrors(['file']);
+        ->assertHasErrors(['pendingUploads.0']);
 
     expect(PatientFile::query()->count())->toBe(0);
 });
@@ -89,14 +104,27 @@ test('la recepción y la asistente no tienen permiso clínico sobre la galería'
     }
 });
 
-test('el odontólogo lista y descarga los archivos del paciente', function () {
+test('el odontólogo lista, previsualiza y descarga los archivos del paciente', function () {
     $file = storedFile($this);
     $this->actingAs($this->dentist);
 
     Volt::test('patients.gallery', ['patientId' => $this->patient->id])
         ->assertSee('radiografia.jpg');
 
+    $this->get(route('patients.files.preview', [$this->patient, $file]))->assertOk();
     $this->get(route('patients.files.download', [$this->patient, $file]))->assertOk();
+});
+
+test('el odontólogo puede eliminar un archivo con permiso patient_files.delete', function () {
+    $file = storedFile($this);
+    $this->actingAs($this->dentist);
+
+    Volt::test('patients.gallery', ['patientId' => $this->patient->id])
+        ->call('deleteFile', $file->id)
+        ->assertHasNoErrors();
+
+    expect(PatientFile::withTrashed()->find($file->id)?->trashed())->toBeTrue();
+    Storage::disk('local')->assertMissing($file->path);
 });
 
 test('no se descarga un archivo que pertenece a otro paciente', function () {

@@ -34,7 +34,7 @@ beforeEach(function () {
     $file = (new PatientFile)->forceFill([
         'clinic_id' => 1,
         'patient_id' => $this->patient->id,
-        'category' => 'radiograph',
+        'category' => 'radiograph_periapical',
         'disk' => 'local',
         'path' => 'patients/'.$this->patient->id.'/files/secreto.jpg',
         'original_name' => 'nombre-interno-secreto.jpg',

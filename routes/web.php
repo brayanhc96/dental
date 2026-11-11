@@ -50,6 +50,7 @@ Volt::route('pacientes/{patient}/odontograma', 'pages.patients.odontogram')
 
 // Archivos clínicos (Oleada 7): descarga con historia clínica y clínica del paciente.
 Route::get('pacientes/{patient}/archivos/{file}', [PatientFileController::class, 'download'])->middleware('auth')->name('patients.files.download');
+Route::get('pacientes/{patient}/archivos/{file}/vista', [PatientFileController::class, 'preview'])->middleware('auth')->name('patients.files.preview');
 
 // Registrar atención (F1-20): solo odontólogo/admin escriben (ClinicalNoteService y viewClinical).
 Volt::route('citas/{appointment}/atencion', 'pages.appointments.attend')->middleware('auth')->name('appointments.attend');

@@ -513,3 +513,11 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - Decisiones: norma MINSA/colores/roles sin cambio; asistente ve odontograma; PDF solo con historia clínica.
 - Pendientes: 6C/6D/6F, QA visual; en Windows correr Pest desde `subst X:` (ruta `D:\dev` rompe Pest).
 - Tests: con MySQL + `subst X:` → `vendor/bin/pest tests/Feature/Odontogram/OdontogramHistoryEvolutionTest.php` **4 passed**. Suite completa odontograma **NO VERIFICADA** en batch (Pest/Windows). `pint` OK.
+
+## 2026-11-10 (America/Lima) · P3 port media (`feat/port-media`, Brief E)
+
+- Qué hice: galería clínica sobre `PatientFile`/`PatientFileController` (sin rehacer CRUD paciente). Categorías DentalPin-lite: intraoral, extraoral, periapical, panorámica, documento (+ consentimiento/otro). Miniaturas GD en disco privado `local`, subida múltiple con arrastre, filtro por categoría, ruta `patients.files.preview`, visor Alpine zoom/rotar/comparar lado a lado (`patient-imaging-viewer.js`). Borrado con permiso `patient_files.delete` (admin + odontólogo). `PatientMediaService` centraliza store/thumbnail/purge.
+- Archivos tocados: migración `2026_11_10_160000_extend_patient_files_for_media.php`, `FileCategory`, `PatientMediaService`, `PatientFileController`, `gallery.blade.php`, `RolesAndPermissionsSeeder`, tests `PatientGalleryTest` / `PatientTimelineTest`, `app.js`.
+- Decisiones: subida sigue en `clinical.edit`; vista/descarga `viewClinical`; código DentalPin no copiado (BSL). Odontograma MINSA y roles base sin cambio. Sin DICOM (`imaging_viewer` completo pendiente).
+- Pendientes: QA visual 1440/390; regenerar thumbs en archivos viejos (solo nuevos); pantalla global de media fuera de ficha; build falló hasta `npm ci` (node_modules corrupto en worktree).
+- Tests: `vendor/bin/pint --dirty`; `vendor/bin/pest tests/Feature/Media` → **12 passed**; `RolesAndPermissionsTest` → 46 permisos; `npm run build` OK tras `npm ci`. `php artisan migrate --force` OK. Sin push ni merge.

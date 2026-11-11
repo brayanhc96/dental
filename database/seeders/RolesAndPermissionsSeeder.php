@@ -15,6 +15,7 @@ class RolesAndPermissionsSeeder extends Seeder
     private const PERMISSIONS = [
         'patients.view', 'patients.create', 'patients.update', 'patients.archive', 'patients.merge',
         'clinical.view', 'clinical.edit', 'clinical.alerts.view',
+        'patient_files.delete',
         'odontogram.view', 'odontogram.edit', 'odontogram.void_finding', 'odontogram.close',
         'plans.view', 'plans.manage', 'quotes.view', 'quotes.manage', 'quotes.send', 'quotes.accept', 'prices.override',
         'appointments.view_own', 'appointments.view_all', 'appointments.manage', 'online_bookings.decide',
@@ -39,7 +40,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $this->role(UserRole::Admin, self::PERMISSIONS);
         $this->role(UserRole::Dentist, [
             'patients.view', 'patients.update',
-            'clinical.view', 'clinical.edit',
+            'clinical.view', 'clinical.edit', 'patient_files.delete',
             'odontogram.edit', 'odontogram.void_finding', 'odontogram.close',
             'plans.view', 'plans.manage', 'quotes.view', 'quotes.manage', 'quotes.send', 'quotes.accept',
             'appointments.view_own', 'appointments.manage',

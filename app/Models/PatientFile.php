@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * @property FileCategory $category
+ * @property string|null $thumbnail_path
  * @property list<int>|null $teeth
  */
 class PatientFile extends Model

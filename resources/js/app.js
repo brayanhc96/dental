@@ -1,5 +1,6 @@
 import './bootstrap';
 import '@phosphor-icons/web/duotone';
+import './patient-imaging-viewer';
 
 // Agenda (F1-08): FullCalendar se descarga solo al abrir la pantalla de agenda (chunk aparte).
 window.agendaCalendar = (el, wire, options) => import('./agenda.js').then(({ mountAgenda }) => mountAgenda(el, wire, options));

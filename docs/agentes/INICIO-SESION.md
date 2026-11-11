@@ -26,15 +26,15 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 | Campo | Valor |
 |-------|--------|
-| **Actualizado** | 2026-11-10 (America/Lima) — P2 budget en `feat/port-budget` (sin push). |
+| **Actualizado** | 2026-11-10 (America/Lima) — P3 media en `feat/port-media` (sin push). |
 | **Modelo réplica (oleadas 9–10)** | **Composer 2.5** (pedido humano 2026-10-11). F1-18 en kanban solo histórico «Haiku Oleada 3a»; corregido. |
-| **Rama de trabajo** | `feat/port-budget` (desde `feat/port-recalls`; sin push) |
-| **Último commit** | P2 budget (este chat); P1 recalls en `feat/port-recalls`; portal `3a706cc`. |
-| **Gate réplica** | **349** tests (gate 10). Budget Pest **29** passed 2026-11-10. |
+| **Rama de trabajo** | `feat/port-media` (worktree Brief E; sin push) |
+| **Último commit** | P3 media galería/visor (pendiente commit este chat); merge recalls+budget+odontograma `9320c19`. |
+| **Gate réplica** | Media Pest **12** passed 2026-11-10 (`tests/Feature/Media`). |
 | **Kanban en curso** | — |
-| **Kanban en revisión** | M12B portal MVP; oleadas réplica 0–10; P1 recalls; P2 budget |
-| **Working tree** | commit P2 en `feat/port-budget` |
-| **Retomar mañana** | P3 siguiente brief; merge/smoke `main` (humano); odontograma otro chat |
+| **Kanban en revisión** | M12B portal MVP; oleadas réplica 0–10; P1 recalls; P2 budget; P3 media |
+| **Working tree** | cambios media sin push |
+| **Retomar mañana** | siguiente brief réplica; merge/smoke `main` (humano) |
 
 ### Ya hecho (no rehacer)
 
