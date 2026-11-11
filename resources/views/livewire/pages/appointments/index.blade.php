@@ -36,6 +36,34 @@ new #[Layout('layouts.app')] class extends Component
 
     public string $filterRoom = '';
 
+    // Color de los eventos: 'professional' (color del odontólogo) o 'status' (por estado de la cita).
+    public string $colorBy = 'professional';
+
+    private const STATUS_COLORS = [
+        'requested' => '#0369A1',
+        'scheduled' => '#0E7490',
+        'confirmed' => '#15803D',
+        'waiting' => '#B45309',
+        'in_chair' => '#6D28D9',
+        'completed' => '#475569',
+        'no_show' => '#B91C1C',
+        'cancelled' => '#64748B',
+    ];
+
+    /** @return array<string, string> */
+    public function statusColors(): array
+    {
+        return self::STATUS_COLORS;
+    }
+
+    public function updatedColorBy(): void
+    {
+        if (! in_array($this->colorBy, ['professional', 'status'], true)) {
+            $this->colorBy = 'professional';
+        }
+        $this->dispatch('agenda-refresh');
+    }
+
     // Diálogo. appointmentId null = cita nueva.
     public bool $dialogOpen = false;
 
@@ -529,7 +557,9 @@ new #[Layout('layouts.app')] class extends Component
     /** @return array<string, mixed> */
     private function appointmentEvent(Appointment $appointment, bool $canSeeAlerts): array
     {
-        $color = $appointment->dentist?->agenda_color ?: self::DEFAULT_COLOR;
+        $color = $this->colorBy === 'status'
+            ? self::STATUS_COLORS[$appointment->status->value]
+            : ($appointment->dentist?->agenda_color ?: self::DEFAULT_COLOR);
 
         return [
             'id' => $appointment->id,
@@ -626,7 +656,24 @@ new #[Layout('layouts.app')] class extends Component
                 <option value="{{ $room->id }}">{{ $room->name }}</option>
             @endforeach
         </x-select>
+        <x-select name="color_by" label="Colorear por" wire:model.live="colorBy" class="min-w-[12rem]">
+            <option value="professional">Profesional</option>
+            <option value="status">Estado de la cita</option>
+        </x-select>
+        @can('agenda.feeds.manage')
+            <a href="{{ route('appointments.feeds') }}" class="btn-secondary">Calendarios externos (ICS)</a>
+        @endcan
     </div>
+
+    @if ($colorBy === 'status')
+        <ul class="mb-3 flex flex-wrap gap-3 text-xs" aria-label="Leyenda de estados">
+            @foreach (\App\Enums\AppointmentStatus::cases() as $status)
+                <li class="flex items-center gap-1">
+                    <span class="inline-block h-3 w-3 rounded-sm" style="background: {{ $this->statusColors()[$status->value] ?? '#64748B' }}"></span>{{ $status->label() }}
+                </li>
+            @endforeach
+        </ul>
+    @endif
 
     <section class="card p-3 nav:p-5" aria-label="Calendario de citas">
         {{-- wire:ignore: FullCalendar mantiene su DOM; los datos llegan por agendaFeed(). --}}
@@ -661,6 +708,13 @@ new #[Layout('layouts.app')] class extends Component
                         <i class="ph-duotone ph-x text-lg" aria-hidden="true"></i>
                     </button>
                 </header>
+
+                @if ($appointmentId !== null)
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <a href="{{ route('appointments.ics', $appointmentId) }}" class="btn-outline h-9 px-3 text-xs">Descargar .ics</a>
+                        <a href="{{ route('appointments.qr', $appointmentId) }}" class="btn-outline h-9 px-3 text-xs" target="_blank" rel="noopener">QR de check-in</a>
+                    </div>
+                @endif
 
                 @if ($this->transitions !== [])
                     <div class="mt-4">

@@ -26,6 +26,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'portal.manage', 'patient_update_requests.review', 'portal_codes.deliver',
         'users.manage', 'audit.view',
         'display_screens.manage',
+        'agenda.feeds.manage',
     ];
 
     public function run(): void
@@ -42,13 +43,13 @@ class RolesAndPermissionsSeeder extends Seeder
             'clinical.view', 'clinical.edit',
             'odontogram.edit', 'odontogram.void_finding', 'odontogram.close',
             'plans.view', 'plans.manage', 'quotes.view', 'quotes.manage', 'quotes.send', 'quotes.accept',
-            'appointments.view_own', 'appointments.manage',
+            'appointments.view_own', 'appointments.manage', 'agenda.feeds.manage',
             'reports.view_own',
         ]);
         $this->role(UserRole::Receptionist, [
             'patients.view', 'patients.create', 'patients.update',
             'clinical.alerts.view',
-            'appointments.view_own', 'appointments.view_all', 'appointments.manage', 'online_bookings.decide',
+            'appointments.view_own', 'appointments.view_all', 'appointments.manage', 'online_bookings.decide', 'agenda.feeds.manage',
             'payments.create', 'cash.open_close',
             'plans.view', 'quotes.view', 'quotes.send', 'quotes.accept',
             'sales_documents.issue',

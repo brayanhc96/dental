@@ -57,6 +57,7 @@ Volt::route('citas/{appointment}/atencion', 'pages.appointments.attend')->middle
 require __DIR__.'/modules/cashier.php';
 require __DIR__.'/modules/budget.php';
 require __DIR__.'/modules/waiting-room.php';
+require __DIR__.'/modules/agenda-ics.php';
 
 // Catálogo de componentes para desarrollo (referencia de UI para Cursor). Nunca en producción.
 if (app()->isLocal()) {

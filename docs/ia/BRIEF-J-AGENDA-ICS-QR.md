@@ -1,0 +1,12 @@
+# BRIEF J - Agenda: ICS y check-in por QR  [Claude Sonnet]
+Rama: feat/port-agenda-ics-qr. Modulo DentalPin: agenda (parte faltante).
+1) Exportar citas a ICS: descarga .ics por cita y feed ICS por profesional con token firmado revocable. 2) Check-in por QR: cada cita genera un QR firmado (URL temporal) que el paciente muestra en recepcion; al escanear marca llegada y lo pasa a la sala de espera existente (WaitingRoomService). 3) Vista de agenda: mejora vista semanal/diaria por sillon (Room) y profesional con colores por estado, como DentalPin (mira su frontend de agenda). Usa una libreria QR ya instalada en vendor si existe (revisa composer.lock); si no hay, genera el QR con SVG inline en JS ya presente o deja el enlace y anota el pendiente.
+CONTEXTO: Sistema dental Laravel 12 + Livewire 3 + MySQL para un consultorio en Peru. Se porta funcionalidad y diseno de DentalPin (referencia privada, solo uso propio; no copies codigo literal, adapta a Laravel/Livewire/Tailwind del proyecto). Referencia: D:\dev\Cursor - IA\Clinica dental\referencia\clinicareferencia_extracted\dentalpin-main (backend/app/modules/<modulo>/ con su frontend Vue, y docs/). Lee docs/MAPA-DENTALPIN.md y docs/ia/COLABORACION-IA.md si existen.
+REGLAS:
+- Trabaja SOLO en esta carpeta (worktree) y en la rama ya activa; no cambies de rama, no push, no merge.
+- No cambies la norma MINSA NTS 188 del odontograma, sus colores (rojo/azul) ni los roles existentes (salvo que este brief lo pida).
+- Respeta clinic_id (multi-clinica), permisos Spatie (agrega permisos nuevos al seeder de permisos sin renombrar los existentes y asignalos a los roles que correspondan), dinero en decimal, textos en espanol de Peru, mismo estilo visual (Tailwind/Livewire/componentes existentes). Agrega la entrada en el menu lateral si es pantalla nueva.
+- Nada de envios reales de email/WhatsApp/SMS (usa log o fakes). No metas datos reales de pacientes.
+- No modifiques composer.json. No arranques servidores largos.
+- No commitees: agent-session.jsonl, capture/, craft.json, feed.json, inbox/, investigation.cany/, usage.json.- NO puedes ejecutar comandos (no hay Bash): escribe codigo y tests Pest (tests/Feature/<Modulo>) con cuidado para que pasen a la primera; el coordinador corre pest, pint, migraciones y commit.
+- Al terminar agrega a docs/ia/CLAUDE-LOG.md una seccion con: archivos creados/modificados, migraciones nuevas, permisos nuevos, como probar y pendientes.
