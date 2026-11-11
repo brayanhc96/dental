@@ -27,6 +27,7 @@ new class extends Component
             ['waiting-room.panel', 'Sala de espera', 'ph-bell', false, ['appointments.manage']],
             ['patients.index', 'Pacientes', 'ph-users', true, ['patients.view']],
             ['recalls.index', 'Seguimiento', 'ph-chat-circle-dots', true, ['recalls.view']],
+            ['lab-orders.index', 'Laboratorio', 'ph-flask', true, ['lab_orders.view']],
             ['appointments.requests', 'Solicitudes', 'ph-tray', false, ['appointments.view_own', 'appointments.view_all']],
             ['cash.session', 'Caja', 'ph-cash-register', true, ['cash.open_close']],
             ['sales-documents.index', 'Comprobantes', 'ph-receipt', false, ['sales_documents.issue']],
@@ -36,8 +37,9 @@ new class extends Component
 
         $requestsCount = $user === null ? 0 : \App\Models\Appointment::query()->visibleTo($user)->where('status', \App\Enums\AppointmentStatus::Requested->value)->count();
         $recallsCount = ($user !== null && $user->can('recalls.view')) ? app(\App\Services\RecallSequence::class)->dueCount() : 0;
+        $labOverdueCount = ($user !== null && $user->can('lab_orders.view')) ? app(\App\Services\LabOrderService::class)->overdueCount((int) $user->clinic_id) : 0;
 
-        return ['requestsCount' => $requestsCount, 'recallsCount' => $recallsCount, 'items' => array_values(array_filter($items, function (array $item) use ($user): bool {
+        return ['requestsCount' => $requestsCount, 'recallsCount' => $recallsCount, 'labOverdueCount' => $labOverdueCount, 'items' => array_values(array_filter($items, function (array $item) use ($user): bool {
             [$route, , , , $permissions] = $item;
 
             // Placeholder (ruta inexistente): visible como «próximamente» en escritorio.
@@ -81,6 +83,9 @@ new class extends Component
                 @endif
                 @if ($route === 'recalls.index' && $recallsCount > 0)
                     <span class="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-white" aria-label="{{ $recallsCount }} pacientes por contactar">{{ $recallsCount }}</span>
+                @endif
+                @if ($route === 'lab-orders.index' && $labOverdueCount > 0)
+                    <span class="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-danger px-1 text-[10px] font-bold text-white" aria-label="{{ $labOverdueCount }} órdenes atrasadas">{{ $labOverdueCount }}</span>
                 @endif
                 @if ($route === 'appointments.requests' && $requestsCount > 0)
                     <span class="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-white" aria-label="{{ $requestsCount }} solicitudes pendientes">{{ $requestsCount }}</span>

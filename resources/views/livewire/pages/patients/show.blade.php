@@ -29,6 +29,7 @@ new #[Layout('layouts.app')] class extends Component
         'plan' => 'Plan y presupuesto',
         'administracion' => 'Administración',
         'galeria' => 'Galería',
+        'laboratorio' => 'Laboratorio',
         'timeline' => 'Timeline',
     ];
 
@@ -449,6 +450,16 @@ new #[Layout('layouts.app')] class extends Component
     @endif
 
     {{-- Galería (Oleada 7): subida y listado en componente propio; descarga con permiso clínico. --}}
+    @if ($tab === 'laboratorio')
+        <div role="tabpanel" id="panel-laboratorio" aria-labelledby="tab-laboratorio" tabindex="0">
+            @can('lab_orders.view')
+                <livewire:patients.lab-orders-panel :patient-id="$patient->id" :key="'lab-'.$patient->id" />
+            @else
+                <p class="card p-5 text-sm text-mute">No tienes permiso para ver órdenes de laboratorio.</p>
+            @endcan
+        </div>
+    @endif
+
     @if ($tab === 'galeria')
         <div role="tabpanel" id="panel-galeria" aria-labelledby="tab-galeria" tabindex="0">
             @if ($canClinical)

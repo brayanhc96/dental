@@ -513,3 +513,11 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - Decisiones: norma MINSA/colores/roles sin cambio; asistente ve odontograma; PDF solo con historia clínica.
 - Pendientes: 6C/6D/6F, QA visual; en Windows correr Pest desde `subst X:` (ruta `D:\dev` rompe Pest).
 - Tests: con MySQL + `subst X:` → `vendor/bin/pest tests/Feature/Odontogram/OdontogramHistoryEvolutionTest.php` **4 passed**. Suite completa odontograma **NO VERIFICADA** en batch (Pest/Windows). `pint` OK.
+
+## 2026-11-10 (America/Lima) · P-D lab orders (`feat/port-lab-orders`)
+
+- Qué hice: directorio `external_contacts` (laboratorios), órdenes `lab_orders` (pieza, trabajo, material, tono, fechas, estados borrador→instalada, costo, enlace plan), adjuntos en tabla `lab_order_attachments` (descarga; subida UI pendiente). UI: menú «Laboratorio» `/ordenes-laboratorio` (filtros + alertas atrasadas + badge rail), `/configuracion/laboratorios`, pestaña «Laboratorio» en ficha paciente (`patients.lab-orders-panel`). PDF `ordenes-laboratorio/{id}.pdf`.
+- Archivos: migración `2026_11_10_200000_create_lab_orders_tables.php`, enums, modelos, `LabOrderService` / `ExternalContactService`, policies, rutas `routes/modules/lab-orders.php`, Volt index/contacts, `RolesAndPermissionsSeeder` (+ `lab_orders.view` / `lab_orders.manage`).
+- Decisiones: admin/odontólogo/recepción view+manage; asistente solo view. Aislamiento `clinic_id` + BelongsToClinic. Estados alineados al brief (más borrador/instalada que DentalPin). Referencia DentalPin leída; sin copiar código BSL.
+- Pendientes: subida de adjuntos en UI; enlace a ítem de plan en formulario; `npm run build` falló en worktree (Vite incompleto en `node_modules` — reinstalar deps en este árbol).
+- Tests: `vendor/bin/pint --dirty`; `php artisan migrate --force` (BD local); `vendor/bin/pest tests/Feature/LabOrders` → **9 passed**; `RolesAndPermissionsTest` (47 permisos). Sin push ni merge.
