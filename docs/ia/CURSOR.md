@@ -513,3 +513,11 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - Decisiones: norma MINSA/colores/roles sin cambio; asistente ve odontograma; PDF solo con historia clínica.
 - Pendientes: 6C/6D/6F, QA visual; en Windows correr Pest desde `subst X:` (ruta `D:\dev` rompe Pest).
 - Tests: con MySQL + `subst X:` → `vendor/bin/pest tests/Feature/Odontogram/OdontogramHistoryEvolutionTest.php` **4 passed**. Suite completa odontograma **NO VERIFICADA** en batch (Pest/Windows). `pint` OK.
+
+## 2026-11-10 (America/Lima) · P-I antecedentes clínicos (`feat/port-patients-clinical`)
+
+- Qué hice: cierre WIP Sonnet — sin cambios de producto; `PatientHubTest` alineado (recepción ve banner `x-allergy-alert` en todas las pestañas; tab Administración sigue sin antecedentes detallados). Corregido `?<?php` en el test.
+- Archivos tocados: `tests/Feature/Patients/PatientHubTest.php`, `docs/agentes/INICIO-SESION.md`, `docs/ia/CURSOR.md`.
+- Decisiones: permisos Spatie sin nuevos (clinical.view/edit + alerts existentes). MINSA/colores/roles intactos.
+- Pendientes: smoke navegador HC/pestaña antecedentes; merge humano.
+- Tests: `vendor/bin/pint --dirty`; `php artisan test tests/Feature/Patients/PatientBackgroundTest.php tests/Feature/Patients/PatientHubTest.php tests/Feature/Patients/AlertBannerPermissionTest.php` → **25 passed**. Sin push ni merge.

@@ -1,4 +1,4 @@
-?<?php
+<?php
 
 use App\Enums\PatientStatus;
 use App\Enums\UserRole;
@@ -56,7 +56,7 @@ test('recepción no ve alergias, historia clínica ni galería clínica', functi
     $this->get(route('patients.show', [$patient, 'tab' => 'administracion']))
         ->assertOk()
         ->assertSee('Solo administración ve el registro de actividad')
-        ->assertDontSee('Penicilina');
+        ->assertSee('Sin acceso a antecedentes clínicos');
 });
 
 test('administración ve alergias, enlaces clínicos y galería vacía con estado útil', function () {
