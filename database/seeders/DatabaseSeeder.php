@@ -2,30 +2,29 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Database\Seeders\Permissions\BudgetPermissionsSeeder;
 use Database\Seeders\Permissions\CashPermissionsSeeder;
 use Database\Seeders\Permissions\PdfPermissionsSeeder;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Demo local: roles, permisos, admin, catálogos MINSA/CIE-10, servicios y horarios.
+     * Sin WithoutModelEvents: Spatie necesita eventos o refresh manual del registrar de permisos.
      */
     public function run(): void
     {
-        $this->call(RolesAndPermissionsSeeder::class);
-        $this->call(CashPermissionsSeeder::class);
-        $this->call(PdfPermissionsSeeder::class);
-        $this->call(BudgetPermissionsSeeder::class);
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            RolesAndPermissionsSeeder::class,
+            CashPermissionsSeeder::class,
+            PdfPermissionsSeeder::class,
+            BudgetPermissionsSeeder::class,
+            ClinicScheduleSeeder::class,
+            HolidaysSeeder::class,
+            ServiceCatalogSeeder::class,
+            CatalogoMinsaSeeder::class,
+            Cie10Seeder::class,
         ]);
     }
 }

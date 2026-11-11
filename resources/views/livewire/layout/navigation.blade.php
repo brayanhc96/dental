@@ -34,8 +34,23 @@ new class extends Component
             ['settings.index', 'Configuración', 'ph-gear-six', true, ['users.manage', 'audit.view', 'services.manage', 'settings.manage', 'display_screens.manage']],
         ];
 
-        $requestsCount = $user === null ? 0 : \App\Models\Appointment::query()->visibleTo($user)->where('status', \App\Enums\AppointmentStatus::Requested->value)->count();
-        $recallsCount = ($user !== null && $user->can('recalls.view')) ? app(\App\Services\RecallSequence::class)->dueCount() : 0;
+        $requestsCount = 0;
+        if ($user !== null && $user->canAny(['appointments.view_own', 'appointments.view_all'])) {
+            $requestsCount = \App\Models\Appointment::query()
+                ->visibleTo($user)
+                ->where('status', \App\Enums\AppointmentStatus::Requested->value)
+                ->count();
+        }
+
+        $recallsCount = 0;
+        if ($user !== null && $user->can('recalls.view')) {
+            $clinicId = (int) $user->clinic_id;
+            $recallsCount = \Illuminate\Support\Facades\Cache::remember(
+                "nav:recalls_due:{$clinicId}",
+                now()->addSeconds(45),
+                fn () => app(\App\Services\RecallSequence::class)->dueCount(),
+            );
+        }
 
         return ['requestsCount' => $requestsCount, 'recallsCount' => $recallsCount, 'items' => array_values(array_filter($items, function (array $item) use ($user): bool {
             [$route, , , , $permissions] = $item;

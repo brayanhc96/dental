@@ -39,7 +39,7 @@ Debe ser ≥ 1.
 | Comando | Riesgo |
 |---------|--------|
 | `php artisan migrate:fresh` | **Borra todas las tablas y datos.** En local, al terminar se vuelve a crear el admin demo si `users` quedó vacía. Datos de pacientes/citas/etc. se pierden. |
-| `php artisan migrate:fresh --seed` | Igual borrado + `DatabaseSeeder` (admin + usuario `test@example.com`). |
+| `php artisan migrate:fresh --seed` | Igual borrado + `DatabaseSeeder` (admin, permisos, MINSA, CIE-10, horarios, servicios). |
 | `php artisan db:wipe` | Borra tablas sin recrearlas hasta el siguiente `migrate`. |
 | Importar un `.sql` viejo sin filas en `users` | Mismo síntoma que migrate sin seed: clínica puede existir, usuarios no. |
 

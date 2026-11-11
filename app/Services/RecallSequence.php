@@ -75,9 +75,13 @@ final class RecallSequence
     {
         $clinicId = auth()->user()?->clinic_id;
 
-        $clinic = $clinicId === null ? null : Clinic::query()->find($clinicId);
+        if ($clinicId === null) {
+            return 6;
+        }
 
-        return (int) ($clinic->default_recall_months ?? 6);
+        $months = Clinic::query()->whereKey($clinicId)->value('default_recall_months');
+
+        return (int) ($months ?? 6);
     }
 
     /**

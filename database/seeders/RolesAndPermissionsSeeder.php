@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use Database\Seeders\Concerns\RefreshesSpatiePermissionCache;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -11,6 +12,8 @@ use Spatie\Permission\PermissionRegistrar;
 
 class RolesAndPermissionsSeeder extends Seeder
 {
+    use RefreshesSpatiePermissionCache;
+
     /** Nombres del Prompt 1. El reparto por rol sigue la decisión de 4 roles (admin, odontólogo, recepción, asistente). */
     private const PERMISSIONS = [
         'patients.view', 'patients.create', 'patients.update', 'patients.archive', 'patients.merge',
@@ -26,6 +29,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'portal.manage', 'patient_update_requests.review', 'portal_codes.deliver',
         'users.manage', 'audit.view',
         'display_screens.manage',
+        'prescriptions.issue', 'documents.issue',
     ];
 
     public function run(): void
@@ -35,6 +39,8 @@ class RolesAndPermissionsSeeder extends Seeder
         foreach (self::PERMISSIONS as $name) {
             Permission::findOrCreate($name);
         }
+
+        $this->refreshSpatiePermissionCache();
 
         $this->role(UserRole::Admin, self::PERMISSIONS);
         $this->role(UserRole::Dentist, [

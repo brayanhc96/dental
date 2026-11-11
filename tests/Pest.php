@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /*
@@ -48,7 +49,15 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+function countDatabaseQueries(callable $callback): int
 {
-    // ..
+    $count = 0;
+
+    DB::listen(function () use (&$count): void {
+        $count++;
+    });
+
+    $callback();
+
+    return $count;
 }

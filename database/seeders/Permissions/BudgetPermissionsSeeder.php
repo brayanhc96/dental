@@ -3,10 +3,10 @@
 namespace Database\Seeders\Permissions;
 
 use App\Enums\UserRole;
+use Database\Seeders\Concerns\RefreshesSpatiePermissionCache;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
-use Spatie\Permission\PermissionRegistrar;
 
 /**
  * quotes.manage y quotes.accept ya los reparte RolesAndPermissionsSeeder
@@ -15,12 +15,14 @@ use Spatie\Permission\PermissionRegistrar;
  */
 class BudgetPermissionsSeeder extends Seeder
 {
+    use RefreshesSpatiePermissionCache;
+
     public function run(): void
     {
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
-
         Permission::findOrCreate('quotes.manage');
         Permission::findOrCreate('quotes.accept');
+
+        $this->refreshSpatiePermissionCache();
 
         $assistant = Role::findByName(UserRole::Assistant->value);
         $assistant->revokePermissionTo(['quotes.manage', 'quotes.accept']);

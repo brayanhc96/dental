@@ -513,3 +513,10 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - Decisiones: norma MINSA/colores/roles sin cambio; asistente ve odontograma; PDF solo con historia clínica.
 - Pendientes: 6C/6D/6F, QA visual; en Windows correr Pest desde `subst X:` (ruta `D:\dev` rompe Pest).
 - Tests: con MySQL + `subst X:` → `vendor/bin/pest tests/Feature/Odontogram/OdontogramHistoryEvolutionTest.php` **4 passed**. Suite completa odontograma **NO VERIFICADA** en batch (Pest/Windows). `pint` OK.
+
+## 2026-11-10 (America/Lima) · BRIEF B seeder + rendimiento (`feat/port-seeder-perf`)
+
+- Qué hice: `migrate:fresh --seed` verde en `clinica_seedperf`. Arreglo Spatie con `RefreshesSpatiePermissionCache` (registrar vacío bajo `WithoutModelEvents`). `DatabaseSeeder` llama permisos auxiliares + horarios + feriados + servicios + MINSA + CIE-10. Permisos PDF en catálogo principal. Nav: cache badge recalls 45 s; solicitudes solo con permiso agenda. `docs/ia/RENDIMIENTO.md` + tests presupuesto SQL.
+- Archivos: `database/seeders/**`, `DatabaseSeeder`, `navigation.blade.php`, `RecallSequence`, `.env.example`, `tests/Feature/Seeders`, `tests/Feature/Performance/HttpQueryBudgetTest.php`, README, `BASE-DATOS-LOCAL.md`.
+- Pendientes: humano ajustar `.env` local (file session/cache); invalidar cache recalls al gestionar seguimiento (opcional).
+- Tests: `vendor/bin/pest tests/Feature/Seeders tests/Feature/Performance/HttpQueryBudgetTest.php tests/Feature/RolesAndPermissionsTest.php` OK; `php artisan migrate:fresh --seed` OK; `vendor/bin/pint --dirty` OK.

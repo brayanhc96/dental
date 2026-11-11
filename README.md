@@ -85,7 +85,7 @@ Datos de demo (orden recomendado; `ClinicScheduleSeeder` reemplaza los horarios 
 
 Opcional: `php artisan db:seed --class=Cie10Seeder` carga el subconjunto dental de CIE-10 (`database/data/cie10.json`); el archivo oficial se importa con `php artisan cie10:import {json}`.
 
-`php artisan migrate --seed` ejecuta solo `DatabaseSeeder` (roles, permisos y un usuario de prueba); para la demo completa usa los comandos de la tabla en el orden indicado.
+`php artisan migrate:fresh --seed` ejecuta `DatabaseSeeder`: roles, permisos, admin `admin@consultorio.test`, horarios, feriados, servicios, MINSA NTS 188 y CIE-10 dental. Los pasos de la tabla siguen siendo idempotentes si quieres re-sembrar una pieza suelta.
 
 Tests: `php artisan test` (BD `clinica_dental_test`) y calidad: `vendor/bin/pint` y `vendor/bin/phpstan analyse`.
 
