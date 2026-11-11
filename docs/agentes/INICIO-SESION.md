@@ -26,15 +26,15 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 | Campo | Valor |
 |-------|--------|
-| **Actualizado** | 2026-11-10 (America/Lima) — BRIEF B seeder/perf en `feat/port-seeder-perf` (sin push). |
+| **Actualizado** | 2026-11-10 (America/Lima) — merge oleada port + integración `feat/integracion-dentalpin`. |
 | **Modelo réplica (oleadas 9–10)** | **Composer 2.5** (pedido humano 2026-10-11). F1-18 en kanban solo histórico «Haiku Oleada 3a»; corregido. |
-| **Rama de trabajo** | `feat/port-seeder-perf` (sin push) |
-| **Último commit** | P2 budget (este chat); P1 recalls en `feat/port-recalls`; portal `3a706cc`. |
+| **Rama de trabajo** | `feat/integracion-dentalpin` |
+| **Último commit** | merge port-seeder-perf + odontograma-dentalpin-ui (en curso). |
 | **Gate réplica** | **349** tests (gate 10). Budget Pest **29** passed 2026-11-10. |
 | **Kanban en curso** | — |
 | **Kanban en revisión** | M12B portal MVP; oleadas réplica 0–10; P1 recalls; P2 budget |
-| **Working tree** | commit P2 en `feat/port-budget` |
-| **Retomar mañana** | P3 siguiente brief; merge/smoke `main` (humano); odontograma otro chat |
+| **Working tree** | limpio tras commits merge demo + odontograma DentalPin UI |
+| **Retomar mañana** | QA visual odontograma 1440/390; smoke en :8001 con pacientes demo 1–14 |
 
 ### Ya hecho (no rehacer)
 

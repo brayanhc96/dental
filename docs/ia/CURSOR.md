@@ -520,3 +520,25 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - Archivos: `database/seeders/**`, `DatabaseSeeder`, `navigation.blade.php`, `RecallSequence`, `.env.example`, `tests/Feature/Seeders`, `tests/Feature/Performance/HttpQueryBudgetTest.php`, README, `BASE-DATOS-LOCAL.md`.
 - Pendientes: humano ajustar `.env` local (file session/cache); invalidar cache recalls al gestionar seguimiento (opcional).
 - Tests: `vendor/bin/pest tests/Feature/Seeders tests/Feature/Performance/HttpQueryBudgetTest.php tests/Feature/RolesAndPermissionsTest.php` OK; `php artisan migrate:fresh --seed` OK; `vendor/bin/pint --dirty` OK.
+
+## 2026-11-10 (America/Lima) · BRIEF G DemoSeeder (`feat/demo-seeder`)
+
+- Qué hice: `DemoSeeder` + `DemoPatientCatalog` (14 pacientes DNI `9999*`, tel `900000*`, `@demo.test`) con odontograma vía `OdontogramService`, anamnesis, notas firmadas + CIE-10, citas, planes/presupuestos (flujos accepted/sent/rejected_v2/draft), pagos, recalls; odontólogos demo Quispe/Salazar; solo `local` en `DatabaseSeeder`; quitado `WithoutModelEvents` en `DatabaseSeeder` (rompía Spatie en `migrate:fresh --seed`).
+- Archivos: `database/seeders/DemoSeeder.php`, `database/seeders/Demo/DemoPatientProvisioner.php`, `database/seeders/Demo/DemoPatientCatalog.php`, `database/seeders/DatabaseSeeder.php`, `tests/Feature/Seeders/DemoSeederTest.php`.
+- Migraciones/permisos nuevos: ninguno. MINSA/colores/roles intactos.
+- Probar: `php artisan migrate:fresh --seed` (local); `php artisan test tests/Feature/Seeders/DemoSeederTest.php`.
+- Pendientes: ampliar demo (más pacientes); sala-espera opcional `WaitingRoomDemoSeeder`; bitácora CLAUDE-LOG la lleva Claude si aplica.
+
+## 2026-11-10 (America/Lima) · Brief A odontograma DentalPin UI (`feat/odontograma-dentalpin-ui`)
+
+- Qué hice: catálogo MINSA ya no depende de seed manual — `CatalogoMinsaSeeder` en `DatabaseSeeder`; caché `MinsaCatalog` (filtro en memoria, sin SQL por búsqueda); Volt odontograma con `#[Computed]` para catálogo/recientes/selección; barra superior tipo DentalPin (`treatment-bar`: buscar + especialidades + pincel); alerta si BD sin hallazgos; precios `CIR-EXO` / `CIR-EXO-RR` para plan↔exodoncia; `MinsaCatalog::clear()` en tests; Escape `cancelMarking()`.
+- Archivos tocados: `app/Support/MinsaCatalog.php`, `database/seeders/{DatabaseSeeder,CatalogoMinsaSeeder,ServiceCatalogSeeder}.php`, `resources/views/livewire/pages/patients/odontogram.blade.php`, `resources/views/components/odontogram/treatment-bar.blade.php`, `tests/TestCase.php`. Sin borrados de norma MINSA ni colores.
+- Pendientes vs DentalPin ref: vista dual oclusal+lateral en columna (hoy SVG 40×72 unificado); undo/timeline interactivo; modal edición tratamiento; popup multi-pieza; strip tratamientos globales; filtro catálogo 100 % Alpine sin roundtrip; QA navegador 1440/390 lado a lado referencia.
+- Tests: `vendor/bin/pint --dirty`; `vendor/bin/pest tests/Feature/Odontogram` → **53 passed**. `npm run build`; `php artisan optimize:clear`. Local vacío: `php artisan db:seed --class=CatalogoMinsaSeeder`.
+
+## 2026-11-10 (America/Lima) · Brief A + DemoSeeder merge (`feat/odontograma-dentalpin-ui`)
+
+- Qué hice: merge local `feat/demo-seeder` (53686a9, 14 pacientes + odontogramas llenos); `migrate:fresh --seed` en local; UI DentalPin: `tooth-dual` oclusal+lateral en columna, undo (pila sesión + botón/Ctrl+Z), slider historial interactivo, modal edición (estado NTS / ir a pieza / anular), popup confirmación multi-pieza, strip hallazgos de arcada, catálogo Alpine (búsqueda sin roundtrip; especialidad con entangle), barra con deshacer.
+- Archivos: `tooth-dual`, `catalog-panel`, `global-treatments-strip`, `odontogram.blade.php`, `treatment-bar`, `OdontogramCanvas` (ROW/altura dual), tests odontograma, `docs` merge conflictos. MINSA/colores/roles sin cambio.
+- Pendientes: QA visual 1440/390 vs referencia DentalPin (capturas lado a lado); símbolos pieza completa en vista lateral dual (hoy parcial).
+- Tests: `vendor/bin/pest tests/Feature/Odontogram` **53 passed**; `DemoSeederTest` 2 passed; `npm run build`; `optimize:clear`. Sin push.

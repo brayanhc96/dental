@@ -26,5 +26,9 @@ class DatabaseSeeder extends Seeder
             CatalogoMinsaSeeder::class,
             Cie10Seeder::class,
         ]);
+
+        if (app()->environment('local')) {
+            $this->call(DemoSeeder::class);
+        }
     }
 }

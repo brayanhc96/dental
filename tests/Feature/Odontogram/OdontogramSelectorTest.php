@@ -5,6 +5,7 @@ use App\Models\MinsaFinding;
 use App\Models\OdontogramFinding;
 use App\Models\Patient;
 use App\Models\User;
+use App\Support\MinsaCatalog;
 use App\Support\OdontogramSpecialties;
 use Database\Seeders\CatalogoMinsaSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -35,12 +36,12 @@ test('el selector filtra por especialidad y por búsqueda', function () {
     Volt::test('pages.patients.odontogram', ['patient' => $patient])
         ->call('openInitial')
         ->call('setSpecialty', 'ortodoncia')
-        ->assertSee('id="odo-tip-diastema"', false)
-        ->assertDontSee('id="odo-tip-lesion_caries"', false)
-        ->call('setSpecialty', 'todos')
-        ->set('catalogSearch', 'fractura')
-        ->assertSee('id="odo-tip-fractura"', false)
-        ->assertDontSee('id="odo-tip-diastema"', false);
+        ->assertSet('specialty', 'ortodoncia')
+        ->assertSee('data-testid="odo-catalog-alpine"', false);
+
+    expect(MinsaCatalog::filter('ortodoncia', '')->pluck('code')->contains('diastema'))->toBeTrue()
+        ->and(MinsaCatalog::filter('ortodoncia', '')->pluck('code')->contains('lesion_caries'))->toBeFalse()
+        ->and(MinsaCatalog::filter('todos', 'fractura')->pluck('code')->all())->toBe(['fractura']);
 });
 
 test('las tarjetas muestran su detalle en un popover accesible', function () {
@@ -48,9 +49,8 @@ test('las tarjetas muestran su detalle en un popover accesible', function () {
 
     Volt::test('pages.patients.odontogram', ['patient' => $patient])
         ->call('openInitial')
-        ->assertSee('id="odo-tip-fractura"', false)
+        ->assertSee('data-testid="odo-catalog-alpine"', false)
         ->assertSee('role="tooltip"', false)
-        ->assertSee('aria-describedby="odo-tip-fractura"', false)
         ->assertSee('id="odo-catalog-search"', false);
 });
 

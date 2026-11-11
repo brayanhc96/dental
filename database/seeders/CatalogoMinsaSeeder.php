@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\MinsaFinding;
+use App\Support\MinsaCatalog;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
@@ -63,5 +64,7 @@ class CatalogoMinsaSeeder extends Seeder
                 'sort_order' => 39,
             ],
         );
+
+        MinsaCatalog::clear();
     }
 }

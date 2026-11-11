@@ -23,6 +23,7 @@ test('la fusión se guarda entre dos piezas y se dibuja con dos óvalos', functi
         ->call('pickTooth', 11)
         ->call('pickFinding', 'fusion')
         ->call('pickTooth', 12)
+        ->call('confirmMultiMarking')
         ->assertHasNoErrors()
         ->assertSee('rx="26"', false);
 

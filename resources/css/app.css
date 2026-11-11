@@ -99,6 +99,9 @@
 .odo-num.is-ring-good { box-shadow: 0 0 0 1.5px var(--odonto-blue); }
 .odo-num.is-ring-bad { box-shadow: 0 0 0 1.5px var(--odonto-red); }
 .odo-tooth { display: block; overflow: visible; }
+.odo-tooth-dual { max-width: 100%; }
+.odo-tooth-occlusal { flex-shrink: 0; }
+.odo-tooth-lateral { flex-shrink: 0; }
 .odo-tooth [role='button'] { cursor: pointer; }
 .odo-root,
 .odo-crown { fill: var(--odo-paper); stroke: var(--odo-stroke); stroke-width: 1.1; stroke-linejoin: round; }

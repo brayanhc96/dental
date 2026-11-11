@@ -21,12 +21,12 @@ final class OdontogramCanvas
     public const MIDLINE = 12;
 
     /** Alto de una fila en px: recuadro 18 + 3 + número 16 + 3 + pieza 80. */
-    public const ROW = 120;
+    public const ROW = 134;
 
     /** Tamaño de la pieza en px a escala 1:1 (viewBox 40×72). */
     public const TOOTH_WIDTH = 44;
 
-    public const TOOTH_HEIGHT = 80;
+    public const TOOTH_HEIGHT = 94;
 
     /** Alturas en px dentro de la fila por arcada: ápice, corona y número. */
     private const LEVEL_Y = [
