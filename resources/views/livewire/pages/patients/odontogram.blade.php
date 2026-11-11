@@ -13,11 +13,13 @@ use App\Models\Patient;
 use App\Services\OdontogramService;
 use App\Services\PriceResolver;
 use App\Support\Fdi;
+use App\Support\MinsaCatalog;
 use App\Support\OdontogramBudgetPreview;
 use App\Support\OdontogramCanvas;
 use App\Support\OdontogramSpecialties;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Volt\Component;
@@ -75,9 +77,6 @@ new #[Layout('layouts.app')] class extends Component
 
     public ?int $voidFindingId = null;
 
-    /** @var array<string, MinsaFinding|null> */
-    private array $catalogCache = [];
-
     public function mount(Patient $patient): void
     {
         $this->authorize('viewOdontogram', $patient);
@@ -130,11 +129,8 @@ new #[Layout('layouts.app')] class extends Component
             'toothFindings' => $this->tooth !== null
                 ? $findings->filter(fn (OdontogramFinding $f) => $f->tooth === $this->tooth || $f->tooth_to === $this->tooth)->values()
                 : collect(),
-            'catalog' => $this->catalog(),
             'specialties' => OdontogramSpecialties::tabs(),
-            'recent' => $this->recent(),
             'brushable' => $this->brushable(),
-            'selectedFinding' => $this->catalogItem($this->findingCode),
             'missing' => $this->missing(),
             'ready' => $this->isReady(),
             'needs' => [
@@ -560,20 +556,6 @@ new #[Layout('layouts.app')] class extends Component
         session()->flash('status', 'Hallazgo registrado en la pieza '.$number.'.');
     }
 
-    /** @return Collection<int, MinsaFinding> */
-    private function recent(): Collection
-    {
-        $codes = array_values(array_filter((array) session('odontograma.recientes', []), 'is_string'));
-
-        if ($codes === []) {
-            return collect();
-        }
-
-        $items = MinsaFinding::query()->where('is_active', true)->whereIn('code', $codes)->get()->keyBy('code');
-
-        return collect($codes)->map(fn (string $code) => $items->get($code))->filter()->values();
-    }
-
     private function rememberRecent(string $code): void
     {
         $codes = array_values(array_unique([$code, ...(array) session('odontograma.recientes', [])]));
@@ -746,31 +728,37 @@ new #[Layout('layouts.app')] class extends Component
 
     private function catalogItem(?string $code): ?MinsaFinding
     {
-        if ($code === null) {
-            return null;
+        return MinsaCatalog::find($code);
+    }
+
+    /** Catálogo MINSA filtrado (sin consulta SQL por render). */
+    #[Computed]
+    public function catalog(): Collection
+    {
+        if ($this->tab !== 'odontograma' || $this->chart === null) {
+            return collect();
         }
 
-        if (! array_key_exists($code, $this->catalogCache)) {
-            $this->catalogCache[$code] = MinsaFinding::query()->where('is_active', true)->find($code);
-        }
-
-        return $this->catalogCache[$code];
+        return MinsaCatalog::filter($this->specialty, $this->catalogSearch);
     }
 
     /** @return Collection<int, MinsaFinding> */
-    private function catalog(): Collection
+    #[Computed]
+    public function recent(): Collection
     {
-        $term = '%'.mb_strtolower(trim($this->catalogSearch)).'%';
+        if ($this->tab !== 'odontograma' || $this->chart === null) {
+            return collect();
+        }
 
-        return MinsaFinding::query()
-            ->where('is_active', true)
-            ->when($this->specialty !== 'todos', fn ($q) => $q->whereIn('code', OdontogramSpecialties::codes($this->specialty)))
-            ->when(trim($this->catalogSearch) !== '', fn ($q) => $q->where(fn ($w) => $w
-                ->whereRaw('LOWER(name) like ?', [$term])
-                ->orWhereRaw('LOWER(code) like ?', [$term])))
-            ->orderBy('sort_order')
-            ->limit(60)
-            ->get();
+        $codes = array_values(array_filter((array) session('odontograma.recientes', []), 'is_string'));
+
+        return MinsaCatalog::byCodes($codes);
+    }
+
+    #[Computed]
+    public function selectedFinding(): ?MinsaFinding
+    {
+        return $this->catalogItem($this->findingCode);
     }
 
     /** @return list<string> */
@@ -852,7 +840,7 @@ new #[Layout('layouts.app')] class extends Component
 
 <div
     x-data
-    wire:keydown.escape.window="cancelMarking"
+    wire:keydown.escape.window="cancelMarking()"
     x-on:keydown.window="
         if ($event.defaultPrevented || $event.ctrlKey || $event.metaKey || $event.altKey) { return; }
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) { return; }
@@ -1062,7 +1050,20 @@ new #[Layout('layouts.app')] class extends Component
                 @endcan
             </section>
         @else
-            <div class="grid gap-4 xl:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] xl:items-start">
+            <x-odontogram.treatment-bar
+                :specialties="$specialties"
+                :specialty="$specialty"
+                :brush="$brush"
+                :read-only="$readOnly"
+            />
+
+            @if (! $readOnly && $this->catalog->isEmpty() && MinsaCatalog::active()->isEmpty())
+                <p class="rounded-lg border border-danger/30 bg-danger-50 px-4 py-3 text-sm text-ink" role="alert">
+                    El catálogo MINSA está vacío. Ejecuta <code class="text-xs">php artisan db:seed --class=CatalogoMinsaSeeder</code> en este entorno.
+                </p>
+            @endif
+
+            <div class="mt-4 grid gap-4 xl:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] xl:items-start">
                 <div class="min-w-0 space-y-4">
                     <section class="odo-board rounded-xl border border-line p-4 md:p-5" aria-label="Odontograma">
                         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1358,15 +1359,15 @@ new #[Layout('layouts.app')] class extends Component
                             </div>
                         @endif
 
-                        @if ($selectedFinding)
+                        @if ($this->selectedFinding)
                             <div class="space-y-3 rounded-lg border border-line bg-accent-50 p-3">
                                 <div>
-                                    <p class="text-sm font-semibold text-ink">{{ $selectedFinding->name }}</p>
-                                    @if ($selectedFinding->numeral)
-                                        <p class="text-[11px] text-mute">NTS 188 · {{ $selectedFinding->numeral }}</p>
+                                    <p class="text-sm font-semibold text-ink">{{ $this->selectedFinding->name }}</p>
+                                    @if ($this->selectedFinding->numeral)
+                                        <p class="text-[11px] text-mute">NTS 188 · {{ $this->selectedFinding->numeral }}</p>
                                     @endif
-                                    @if ($selectedFinding->location)
-                                        <p class="mt-1 text-xs text-mute">Ubicación: {{ $selectedFinding->location }}</p>
+                                    @if ($this->selectedFinding->location)
+                                        <p class="mt-1 text-xs text-mute">Ubicación: {{ $this->selectedFinding->location }}</p>
                                     @endif
                                 </div>
 
@@ -1423,11 +1424,11 @@ new #[Layout('layouts.app')] class extends Component
                                     </div>
                                 @endif
 
-                                @if (count($selectedFinding->abbreviations ?? []) > 1)
+                                @if (count($this->selectedFinding->abbreviations ?? []) > 1)
                                     <div>
                                         <p class="field-label">{{ $findingCode === 'giroversion' ? 'Sentido del giro' : 'Sigla' }}</p>
                                         <div class="mt-1 flex flex-wrap gap-1.5">
-                                            @foreach ($selectedFinding->abbreviations as $sigla)
+                                            @foreach ($this->selectedFinding->abbreviations as $sigla)
                                                 <button type="button" wire:click="setAbbreviation('{{ $sigla }}')" aria-pressed="{{ $abbreviation === $sigla ? 'true' : 'false' }}" @class([
                                                     'rounded-md border px-2.5 py-1 text-xs font-bold',
                                                     'border-accent bg-accent text-white' => $abbreviation === $sigla,
@@ -1459,60 +1460,23 @@ new #[Layout('layouts.app')] class extends Component
                             <summary class="cursor-pointer text-sm font-semibold text-ink">Catálogo de hallazgos MINSA</summary>
 
                             <div class="mt-3 space-y-3">
-                                <div class="flex items-center gap-2">
-                                    <label for="odo-catalog-search" class="sr-only">Buscar hallazgo en el catálogo MINSA</label>
-                                    <input
-                                        id="odo-catalog-search"
-                                        type="search"
-                                        wire:model.live.debounce.300ms="catalogSearch"
-                                        class="field h-9 min-w-0 flex-1 py-0 text-sm"
-                                        placeholder="Buscar hallazgo"
-                                    />
-                                    <button
-                                        type="button"
-                                        wire:click="toggleBrush"
-                                        aria-pressed="{{ $brush ? 'true' : 'false' }}"
-                                        title="Pincel (tecla B)"
-                                        @class([
-                                            'btn-outline h-9 shrink-0 text-sm',
-                                            'bg-accent-50 ring-2 ring-accent' => $brush,
-                                        ])
-                                    >Pincel</button>
-                                </div>
-
-                                <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Especialidades del catálogo">
-                                    @foreach ($specialties as $key => $label)
-                                        <button
-                                            type="button"
-                                            role="tab"
-                                            wire:click="setSpecialty('{{ $key }}')"
-                                            aria-selected="{{ $specialty === $key ? 'true' : 'false' }}"
-                                            @class([
-                                                'h-8 shrink-0 whitespace-nowrap rounded-full px-3 text-xs font-semibold',
-                                                'bg-primary text-white' => $specialty === $key,
-                                                'border border-line text-ink-2 hover:bg-accent-50' => $specialty !== $key,
-                                            ])
-                                        >{{ $label }}</button>
-                                    @endforeach
-                                </div>
-
                                 @if ($brush)
                                     <p class="rounded-lg bg-accent-50 px-3 py-2 text-xs text-ink-2" role="status">
                                         @if ($findingCode === null)
                                             Pincel activo: elige un hallazgo y luego toca las piezas.
                                         @elseif ($brushable)
-                                            Pincel activo: toca una pieza para registrar «{{ $selectedFinding?->name }}».
+                                            Pincel activo: toca una pieza para registrar «{{ $this->selectedFinding?->name }}».
                                         @else
                                             Este hallazgo necesita caras, arcada, otra pieza o siglas. El pincel no aplica.
                                         @endif
                                     </p>
                                 @endif
 
-                                @if ($recent->isNotEmpty() && trim($catalogSearch) === '')
+                                @if ($this->recent->isNotEmpty() && trim($catalogSearch) === '')
                                     <div>
                                         <p class="field-label">Recientes</p>
                                         <div class="mt-1 grid gap-2 sm:grid-cols-2">
-                                            @foreach ($recent as $item)
+                                            @foreach ($this->recent as $item)
                                                 <x-odontogram.finding-card :item="$item" :selected="$findingCode === $item->code" wire:key="recent-{{ $item->code }}" />
                                             @endforeach
                                         </div>
@@ -1521,7 +1485,7 @@ new #[Layout('layouts.app')] class extends Component
 
                                 <div class="max-h-96 overflow-y-auto pr-1">
                                     <div class="grid gap-2 sm:grid-cols-2" aria-label="Hallazgos del catálogo">
-                                        @forelse ($catalog as $item)
+                                        @forelse ($this->catalog as $item)
                                             <x-odontogram.finding-card :item="$item" :selected="$findingCode === $item->code" wire:key="cat-{{ $item->code }}" />
                                         @empty
                                             <p class="py-2 text-sm text-mute sm:col-span-2">Sin resultados. Prueba otra especialidad o borra la búsqueda.</p>

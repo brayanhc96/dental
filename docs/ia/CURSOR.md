@@ -513,3 +513,10 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - Decisiones: norma MINSA/colores/roles sin cambio; asistente ve odontograma; PDF solo con historia clínica.
 - Pendientes: 6C/6D/6F, QA visual; en Windows correr Pest desde `subst X:` (ruta `D:\dev` rompe Pest).
 - Tests: con MySQL + `subst X:` → `vendor/bin/pest tests/Feature/Odontogram/OdontogramHistoryEvolutionTest.php` **4 passed**. Suite completa odontograma **NO VERIFICADA** en batch (Pest/Windows). `pint` OK.
+
+## 2026-11-10 (America/Lima) · Brief A odontograma DentalPin UI (`feat/odontograma-dentalpin-ui`)
+
+- Qué hice: catálogo MINSA ya no depende de seed manual — `CatalogoMinsaSeeder` en `DatabaseSeeder`; caché `MinsaCatalog` (filtro en memoria, sin SQL por búsqueda); Volt odontograma con `#[Computed]` para catálogo/recientes/selección; barra superior tipo DentalPin (`treatment-bar`: buscar + especialidades + pincel); alerta si BD sin hallazgos; precios `CIR-EXO` / `CIR-EXO-RR` para plan↔exodoncia; `MinsaCatalog::clear()` en tests; Escape `cancelMarking()`.
+- Archivos tocados: `app/Support/MinsaCatalog.php`, `database/seeders/{DatabaseSeeder,CatalogoMinsaSeeder,ServiceCatalogSeeder}.php`, `resources/views/livewire/pages/patients/odontogram.blade.php`, `resources/views/components/odontogram/treatment-bar.blade.php`, `tests/TestCase.php`. Sin borrados de norma MINSA ni colores.
+- Pendientes vs DentalPin ref: vista dual oclusal+lateral en columna (hoy SVG 40×72 unificado); undo/timeline interactivo; modal edición tratamiento; popup multi-pieza; strip tratamientos globales; filtro catálogo 100 % Alpine sin roundtrip; QA navegador 1440/390 lado a lado referencia.
+- Tests: `vendor/bin/pint --dirty`; `vendor/bin/pest tests/Feature/Odontogram` → **53 passed**. `npm run build`; `php artisan optimize:clear`. Local vacío: `php artisan db:seed --class=CatalogoMinsaSeeder`.

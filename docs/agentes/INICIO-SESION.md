@@ -26,9 +26,9 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 | Campo | Valor |
 |-------|--------|
-| **Actualizado** | 2026-11-10 (America/Lima) — P2 budget en `feat/port-budget` (sin push). |
+| **Actualizado** | 2026-11-10 (America/Lima) — Brief A odontograma UI en `feat/odontograma-dentalpin-ui` (sin push). |
 | **Modelo réplica (oleadas 9–10)** | **Composer 2.5** (pedido humano 2026-10-11). F1-18 en kanban solo histórico «Haiku Oleada 3a»; corregido. |
-| **Rama de trabajo** | `feat/port-budget` (desde `feat/port-recalls`; sin push) |
+| **Rama de trabajo** | `feat/odontograma-dentalpin-ui` (sin push) |
 | **Último commit** | P2 budget (este chat); P1 recalls en `feat/port-recalls`; portal `3a706cc`. |
 | **Gate réplica** | **349** tests (gate 10). Budget Pest **29** passed 2026-11-10. |
 | **Kanban en curso** | — |

@@ -3,6 +3,7 @@
 namespace Tests;
 
 use App\Support\ClinicContext;
+use App\Support\MinsaCatalog;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -13,6 +14,7 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
+        MinsaCatalog::clear();
         ClinicContext::set(1);
     }
 
