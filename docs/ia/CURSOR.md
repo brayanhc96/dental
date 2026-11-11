@@ -207,7 +207,8 @@
 
 - Qué hice: cabecera sticky (paciente, edad, HC, DNI, alertas en rojo, selector de versión Inicial/Evolución N, botones Historia clínica / Imprimir MINSA (deshabilitado) / Nueva evolución); pestañas Odontograma / Presupuesto / Evolución / Historial (solo Odontograma activa); layout 65/35 en ≥1280px; notas (especificaciones y observaciones) con autoguardado y auditoría; resumen de la boca con conteos y hallazgos agrupados por pieza/arcada; versiones anteriores en solo lectura.
 - Capturas de referencia (commit separado \90cfcee\): \docs/referencia/ref-odontograma/\. Del análisis: DentalPin manda en la interacción (resumen → ficha de pieza → catálogo); NTS 188 manda en símbolos y colores. No se copió código, textos ni íconos.
-- Archivos: \pp/Services/OdontogramService.php\ (saveNotes, solo adiciones), \esources/views/livewire/pages/patients/odontogram.blade.php\, \	ests/Feature/Odontogram/OdontogramHeaderTabsTest.php\ (10 tests).
+- Archivos: \pp/Services/OdontogramService.php\ (saveNotes, solo adiciones), \
+esources/views/livewire/pages/patients/odontogram.blade.php\, \	ests/Feature/Odontogram/OdontogramHeaderTabsTest.php\ (10 tests).
 - Verificación visual: vista renderizada con sesión real del demo (BD aislada) en 1440px: cabecera, pestañas, columnas y resumen correctos. El login del navegador no funcionó (diagnóstico pendiente, no bloquea); la captura se hizo con HTML generado y un marco temporal, ya borrados.
 - Pendientes detectados (no resueltos en (a)): en 1440px la fila de piezas (geometría fija de 48 px por celda) no cabe en la columna 65% y hace scroll horizontal; decidir si escalar la geometría (parte f) o aceptar scroll.
 - Decisiones: "Editar" en el resumen abre la pieza (los hallazgos son inmutables, NTS 5.6: corregir = anular y registrar de nuevo). "Crear presupuesto" queda deshabilitado sin pendientes en rojo.
@@ -445,7 +446,8 @@
 
 ## 2026-10-10 (Lima) - Oleada 7 en feat/integration: galería clínica y línea de tiempo (F1-MED)
 
-- **Galería MED** (pages/patients/... pestaña Galería → componente patients.gallery, esources/views/livewire/patients/gallery.blade.php): subida con Livewire (JPG, PNG, WebP, PDF; máximo 10 MB) a disco privado local en patients/{id}/files. Campos: categoría (FileCategory), fecha de la imagen (no futura), piezas opcionales y descripción. Listado de los últimos 100 archivos con estados vacío y de carga. Descarga por PatientFileController (ruta patients.files.download): exige iewClinical y que el archivo pertenezca al paciente (404 si no). Subir requiere clinical.edit; ver requiere clinical.view (recepción y asistente sin acceso). Auditoría patient_file.uploaded.
+- **Galería MED** (pages/patients/... pestaña Galería → componente patients.gallery, 
+esources/views/livewire/patients/gallery.blade.php): subida con Livewire (JPG, PNG, WebP, PDF; máximo 10 MB) a disco privado local en patients/{id}/files. Campos: categoría (FileCategory), fecha de la imagen (no futura), piezas opcionales y descripción. Listado de los últimos 100 archivos con estados vacío y de carga. Descarga por PatientFileController (ruta patients.files.download): exige iewClinical y que el archivo pertenezca al paciente (404 si no). Subir requiere clinical.edit; ver requiere clinical.view (recepción y asistente sin acceso). Auditoría patient_file.uploaded.
 - **Línea de tiempo MED-T** (pp/Services/PatientTimelineService.php, pestaña Timeline): eventos cronológicos descendentes con solo metadatos. Citas (creada, atendida, cancelada) con ppointments.view_* y isibleTo; cobros y anulaciones con payments.view; notas clínicas firmadas (solo fecha, sin tipo ni cuerpo) y archivos subidos (solo categoría, sin nombre original) con clinical.view; presupuestos enviados y aceptados con quotes.view. Máximo 60 eventos. Sin cuerpos de notas ni contenido de archivos.
 - **Tests**: 	ests/Feature/Media/PatientGalleryTest.php (6: subida válida, rechazo de tipo y tamaño, permisos recepción/asistente, listado y descarga del odontólogo, archivo de otro paciente, invitado) y PatientTimelineTest.php (4: orden, nombre de archivo no expuesto, asistente sin archivos, aislamiento por paciente). Ajustes en PatientHubTest: texto del estado vacío de galería conservado y aserción del stub de Timeline sustituida por el estado real.
 - **Gate 7**: pint OK; php artisan test una corrida completa: **318 passed** (antes 308); PHPStan --memory-limit=1G OK; 
@@ -504,3 +506,10 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - Decisiones: permisos Spatie existentes (`quotes.manage` / `send` / `accept`). Dinero decimal intacto. Firma = click + nombre, hash SHA-256 de número|versión|total. Código DentalPin no copiado (BSL). Odontograma MINSA y roles sin tocar.
 - Pendientes: firma desde portal paciente; PDF de presupuesto; envío real.
 - Tests: `vendor/bin/pint --dirty`; `php artisan test tests/Feature/Budget` → 29 passed. Sin push ni merge.
+## 2026-11-10 (America/Lima) · O1 odontograma 100 % (`feat/odontograma-100`)
+
+- Qué hice: inventario `docs/ia/ODONTOGRAMA-PENDIENTES.md`; pestañas Historial (comparación + timeline + leyenda), Evolución (notas), enlaces plan formal; ruta PDF MINSA y botón imprimir; cable `TreatmentOdontogramSync` en `setItemStatus(Done)`; helpers `findingCodesForService` / `resultFindingForService`; `tests/CreatesApplication.php`; PDF exige `viewClinical`.
+- Archivos tocados: `odontogram.blade.php`, `legend.blade.php`, `routes/modules/pdf.php`, `TreatmentPlanService`, `OdontogramBudgetPreview`, `OdontogramMinsaPdfController`, `tests/Pest.php`, `tests/TestCase.php`, `composer.json` (autoload Pest), docs ia.
+- Decisiones: norma MINSA/colores/roles sin cambio; asistente ve odontograma; PDF solo con historia clínica.
+- Pendientes: 6C/6D/6F, QA visual; en Windows correr Pest desde `subst X:` (ruta `D:\dev` rompe Pest).
+- Tests: con MySQL + `subst X:` → `vendor/bin/pest tests/Feature/Odontogram/OdontogramHistoryEvolutionTest.php` **4 passed**. Suite completa odontograma **NO VERIFICADA** en batch (Pest/Windows). `pint` OK.

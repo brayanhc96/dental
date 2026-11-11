@@ -91,7 +91,7 @@ final class OdontogramMinsaPdfService
         }
 
         if ($finding->arch) {
-            return 'Arcada '.$finding->arch;
+            return 'Arcada '.($finding->arch === 'upper' ? 'superior' : 'inferior');
         }
 
         return 'Boca';
