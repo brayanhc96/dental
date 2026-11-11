@@ -35,6 +35,23 @@ test('descarga el PDF MINSA del odontograma mostrado', function () {
     $response->assertOk();
     $response->assertHeader('content-type', 'application/pdf');
     expect(strlen((string) $response->getContent()))->toBeGreaterThan(500);
+
+    $this->assertDatabaseHas('audit_logs', [
+        'action' => 'clinical_record.viewed',
+        'auditable_type' => $chart->getMorphClass(),
+        'auditable_id' => $chart->id,
+    ]);
+});
+
+test('el asistente no ve el enlace Imprimir MINSA', function () {
+    $patient = Patient::factory()->create(['birth_date' => '1990-01-01']);
+    app(OdontogramService::class)->openInitial($patient, Dentition::Adult);
+
+    $assistant = User::factory()->create()->assignRole(UserRole::Assistant->value);
+    $this->actingAs($assistant);
+
+    Volt::test('pages.patients.odontogram', ['patient' => $patient])
+        ->assertDontSee('data-testid="imprimir-minsa"', false);
 });
 
 test('la UI expone el enlace Imprimir MINSA', function () {

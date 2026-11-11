@@ -209,7 +209,7 @@ final class OdontogramService
         return $value === '' ? null : $value;
     }
 
-    private function originFor(string $marking): FindingOrigin
+    public function originFor(string $marking): FindingOrigin
     {
         if (str_contains($marking, 'cara')) {
             return FindingOrigin::Surface;

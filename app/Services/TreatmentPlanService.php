@@ -143,7 +143,7 @@ final class TreatmentPlanService
     {
         $this->authorize($actor, 'plans.manage');
 
-        DB::transaction(function () use ($item, $status): void {
+        DB::transaction(function () use ($item, $status, $actor): void {
             $plan = $this->lock(TreatmentPlan::query()->whereKey($item->plan_id)->firstOrFail());
 
             if ($plan->status !== TreatmentPlanStatus::Active && $plan->status !== TreatmentPlanStatus::Completed) {
@@ -163,11 +163,12 @@ final class TreatmentPlanService
             }
 
             $this->audit->log('plan.item_status', $item, ['status' => $before], ['status' => $status->value]);
-        });
 
-        if ($status === TreatmentItemStatus::Done) {
-            app(TreatmentOdontogramSync::class)->afterItemMarkedDone($item->fresh(['plan.patient', 'service']), $actor);
-        }
+            // Solo en la transición a hecho y dentro de la misma transacción: si el odontograma falla, el ítem no queda hecho a medias.
+            if ($status === TreatmentItemStatus::Done && $before !== TreatmentItemStatus::Done->value) {
+                app(TreatmentOdontogramSync::class)->afterItemMarkedDone($item->fresh(['plan.patient', 'service']), $actor);
+            }
+        });
     }
 
     public function close(TreatmentPlan $plan, string $reason, User $actor): void

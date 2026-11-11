@@ -1,10 +1,12 @@
 <?php
 
+use App\Enums\ClinicalNoteKind;
 use App\Enums\Dentition;
 use App\Enums\UserRole;
 use App\Models\OdontogramFinding;
 use App\Models\Patient;
 use App\Models\User;
+use App\Services\ClinicalNoteService;
 use App\Services\OdontogramService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -51,6 +53,18 @@ test('el asistente no puede guardar desde la pantalla del odontograma', function
         ->call('applyMarking');
 
     expect(OdontogramFinding::query()->count())->toBe($before);
+});
+
+test('el asistente no lee las notas de evolución desde el odontograma', function () {
+    app(ClinicalNoteService::class)->write($this->patient, ClinicalNoteKind::Evolution, 'Nota clínica reservada.');
+
+    $this->actingAs($this->assistant);
+
+    Volt::test('pages.patients.odontogram', ['patient' => $this->patient])
+        ->call('setTab', 'evolucion')
+        ->assertSee('data-testid="odo-evolucion-sin-permiso"', false)
+        ->assertDontSee('Nota clínica reservada')
+        ->assertDontSee('data-testid="odo-evolucion-notas"', false);
 });
 
 test('recepción sigue sin acceso al odontograma', function () {

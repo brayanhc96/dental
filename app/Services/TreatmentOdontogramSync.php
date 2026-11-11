@@ -11,7 +11,6 @@ use App\Models\MinsaFinding;
 use App\Models\Odontogram;
 use App\Models\OdontogramFinding;
 use App\Models\Patient;
-use App\Models\Service;
 use App\Models\TreatmentPlanItem;
 use App\Models\User;
 use App\Support\OdontogramBudgetPreview;
@@ -29,6 +28,7 @@ final class TreatmentOdontogramSync
         private readonly OdontogramService $odontograms,
         private readonly ClinicalNoteService $notes,
         private readonly AuditLogger $audit,
+        private readonly FindingServiceRules $rules,
     ) {}
 
     public function afterItemMarkedDone(TreatmentPlanItem $item, User $actor): void
@@ -43,17 +43,17 @@ final class TreatmentOdontogramSync
             return;
         }
 
-        Gate::forUser($actor)->authorize('update', $chart);
-
         $targets = $this->matchFindings($chart, $item);
 
+        if ($targets->isEmpty()) {
+            $this->writeEvolutionNote($patient, $item, $actor);
+
+            return;
+        }
+
+        Gate::forUser($actor)->authorize('update', $chart);
+
         DB::transaction(function () use ($chart, $item, $patient, $actor, $targets): void {
-            if ($targets->isEmpty()) {
-                $this->writeEvolutionNote($patient, $item, $actor);
-
-                return;
-            }
-
             $closed = $chart;
             $next = $this->odontograms->evolve($closed->fresh());
             $resolvedIds = $targets->pluck('id')->all();
@@ -61,12 +61,13 @@ final class TreatmentOdontogramSync
 
             foreach ($targets as $finding) {
                 $finding->forceFill(['resolved_at' => $now])->save();
-                $this->recordResultFinding($next, $finding, $item->service, $actor);
+                $this->recordResultFinding($next, $finding, $item, $actor);
             }
 
             OdontogramFinding::query()
                 ->where('odontogram_id', $closed->id)
                 ->whereNull('voided_at')
+                ->whereNull('resolved_at')
                 ->whereNotIn('id', $resolvedIds)
                 ->orderBy('id')
                 ->each(fn (OdontogramFinding $finding) => $this->duplicateFinding($next, $finding, $actor));
@@ -81,27 +82,31 @@ final class TreatmentOdontogramSync
     }
 
     /**
+     * Hallazgos rojos vigentes de la misma pieza (y cara, si el ítem la indica) que el servicio trata.
+     * Sin pieza en el ítem no se resuelve nada: no se adivina a qué hallazgo de la boca se refiere.
+     *
      * @return Collection<int, OdontogramFinding>
      */
     private function matchFindings(Odontogram $chart, TreatmentPlanItem $item): Collection
     {
         $service = $item->service;
+        $location = ToothFdi::parse($item->tooth_fdi);
 
-        if ($service === null) {
+        if ($service === null || $location['tooth'] === null) {
             return collect();
         }
 
-        $codes = OdontogramBudgetPreview::findingCodesForService($service);
-        $location = ToothFdi::parse($item->tooth_fdi);
+        $previewCodes = OdontogramBudgetPreview::findingCodesForService($service);
 
         return OdontogramFinding::query()
             ->where('odontogram_id', $chart->id)
             ->whereNull('voided_at')
             ->whereNull('resolved_at')
             ->where('condition', FindingCondition::Bad)
-            ->whereIn('finding_code', $codes)
-            ->when($location['tooth'] !== null, fn ($q) => $q->where('tooth', $location['tooth']))
+            ->where('tooth', $location['tooth'])
             ->get()
+            ->filter(fn (OdontogramFinding $finding): bool => $this->rules->serviceCode($finding) === $service->code
+                || in_array($finding->finding_code, $previewCodes, true))
             ->filter(function (OdontogramFinding $finding) use ($location): bool {
                 if ($location['surfaces'] === []) {
                     return true;
@@ -111,16 +116,14 @@ final class TreatmentOdontogramSync
                     return false;
                 }
 
-                $faces = $finding->surfaces ?? [];
-
-                return array_intersect($location['surfaces'], $faces) !== [];
+                return array_intersect($location['surfaces'], $finding->surfaces ?? []) !== [];
             })
             ->values();
     }
 
-    private function recordResultFinding(Odontogram $chart, OdontogramFinding $source, ?Service $service, User $actor): void
+    private function recordResultFinding(Odontogram $chart, OdontogramFinding $source, TreatmentPlanItem $item, User $actor): void
     {
-        $result = OdontogramBudgetPreview::resultFindingForService($service);
+        $result = OdontogramBudgetPreview::resultFindingForService($item->service);
 
         if ($result === null) {
             return;
@@ -132,16 +135,36 @@ final class TreatmentOdontogramSync
             return;
         }
 
+        // El origen lo define el hallazgo resultado (NTS 188), no el hallazgo rojo que se resuelve.
+        $origin = $this->odontograms->originFor((string) $catalog->marking_type);
+        $surfaces = null;
+
+        if ($origin === FindingOrigin::Surface) {
+            $surfaces = $source->origin === FindingOrigin::Surface && ! empty($source->surfaces)
+                ? array_values($source->surfaces)
+                : ToothFdi::parse($item->tooth_fdi)['surfaces'];
+
+            if ($surfaces === []) {
+                // Sin caras conocidas no se inventa dónde quedó la restauración.
+                return;
+            }
+        }
+
+        if (! in_array($origin, [FindingOrigin::Surface, FindingOrigin::Tooth], true)) {
+            return;
+        }
+
         OdontogramFinding::query()->create([
+            'clinic_id' => $chart->clinic_id,
             'odontogram_id' => $chart->id,
-            'finding_code' => $result['finding_code'],
+            'finding_code' => $catalog->code,
             'tooth' => $source->tooth,
-            'tooth_to' => $source->tooth_to,
-            'arch' => $source->arch,
-            'surfaces' => $source->origin === FindingOrigin::Surface ? $source->surfaces : null,
+            'tooth_to' => null,
+            'arch' => null,
+            'surfaces' => $surfaces,
             'condition' => FindingCondition::Good,
             'abbreviation' => $result['abbreviation'],
-            'origin' => $source->origin,
+            'origin' => $origin,
             'notes' => null,
             'recorded_by' => $actor->id,
             'recorded_at' => now(),
@@ -151,6 +174,7 @@ final class TreatmentOdontogramSync
     private function duplicateFinding(Odontogram $chart, OdontogramFinding $source, User $actor): void
     {
         OdontogramFinding::query()->create([
+            'clinic_id' => $chart->clinic_id,
             'odontogram_id' => $chart->id,
             'finding_code' => $source->finding_code,
             'tooth' => $source->tooth,

@@ -110,10 +110,15 @@ new #[Layout('layouts.app')] class extends Component
             app(PriceResolver::class),
         );
 
+        $versions = $this->versions();
+        // Las notas de evolución son historia clínica: solo con clinical.view (el asistente ve el odontograma, no las notas).
+        $canViewClinical = auth()->user()?->can('viewClinical', $this->patient) ?? false;
+
         return [
             'shown' => $shown,
             'readOnly' => $this->isReadOnly(),
-            'versions' => $this->versions(),
+            'versions' => $versions,
+            'canViewClinical' => $canViewClinical,
             'alerts' => $this->patient->medicalAlerts(),
             'rows' => OdontogramCanvas::rows($this->dentition(), $paint['spans']),
             'views' => $this->views(),
@@ -143,14 +148,17 @@ new #[Layout('layouts.app')] class extends Component
             'toothLabel' => $this->tooth !== null ? OdontogramCanvas::describe($this->tooth) : null,
             'budgetLines' => $budgetLines,
             'budgetTotal' => OdontogramBudgetPreview::total($budgetLines),
-            'historyCompare' => $this->historyCompare(),
-            'historyTimeline' => $this->versions(),
-            'evolutionNotes' => ClinicalNote::query()
-                ->where('patient_id', $this->patient->id)
-                ->where('kind', ClinicalNoteKind::Evolution)
-                ->orderByDesc('id')
-                ->limit(20)
-                ->get(),
+            // Historial y notas solo se consultan con su pestaña abierta (evita consultas en cada render).
+            'historyCompare' => $this->tab === 'historial' ? $this->historyCompare() : null,
+            'historyTimeline' => $versions,
+            'evolutionNotes' => $this->tab === 'evolucion' && $canViewClinical
+                ? ClinicalNote::query()
+                    ->where('patient_id', $this->patient->id)
+                    ->where('kind', ClinicalNoteKind::Evolution)
+                    ->orderByDesc('id')
+                    ->limit(20)
+                    ->get()
+                : collect(),
             'latestPlan' => TreatmentPlan::query()
                 ->where('patient_id', $this->patient->id)
                 ->orderByDesc('id')
@@ -692,7 +700,7 @@ new #[Layout('layouts.app')] class extends Component
                     ? 'Inicial'
                     : 'Evolución '.($this->chart->version - 1))
                     .' · '.$this->chart->recorded_on?->format('d/m/Y'),
-                'rows' => OdontogramCanvas::rows($dentition, $currentPaint['spans']),
+                'rows' => OdontogramCanvas::rows($this->chart->dentition, $currentPaint['spans']),
                 'paint' => $currentPaint['teeth'],
             ],
         ];
@@ -889,7 +897,7 @@ new #[Layout('layouts.app')] class extends Component
                 @can('viewClinical', $patient)
                     <a href="{{ route('patients.clinical', $patient) }}" wire:navigate class="btn-outline text-sm">Historia clínica</a>
                 @endcan
-                @if ($shown)
+                @if ($shown && $canViewClinical)
                     <a
                         href="{{ route('patients.odontogram.minsa-pdf', ['patient' => $patient, 'odontogram' => $shown]) }}"
                         class="btn-outline text-sm"
@@ -990,13 +998,15 @@ new #[Layout('layouts.app')] class extends Component
                     @endcan
                 </header>
 
-                @if ($evolutionNotes->isEmpty())
+                @if (! $canViewClinical)
+                    <p class="mt-6 text-sm text-mute" data-testid="odo-evolucion-sin-permiso">Las notas de evolución son parte de la historia clínica. Tu rol no tiene acceso a su contenido.</p>
+                @elseif ($evolutionNotes->isEmpty())
                     <p class="mt-6 text-sm text-mute">Sin notas de evolución registradas.</p>
                 @else
                     <ul class="mt-4 divide-y divide-line rounded-lg border border-line" data-testid="odo-evolucion-notas">
                         @foreach ($evolutionNotes as $note)
                             <li class="px-4 py-3 text-sm" wire:key="evo-note-{{ $note->id }}">
-                                <p class="font-semibold text-ink">{{ $note->created_at?->format('d/m/Y H:i') }}</p>
+                                <p class="font-semibold text-ink">{{ $note->created_at?->timezone('America/Lima')->format('d/m/Y H:i') }}</p>
                                 <p class="mt-1 whitespace-pre-wrap text-ink-2">{{ $note->body }}</p>
                             </li>
                         @endforeach

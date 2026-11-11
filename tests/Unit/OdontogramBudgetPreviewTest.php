@@ -11,6 +11,9 @@ use App\Support\OdontogramBudgetPreview;
 use Database\Seeders\CatalogoMinsaSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\ServiceCatalogSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);
@@ -43,4 +46,17 @@ test('solo los hallazgos en rojo entran al borrador de presupuesto', function ()
 
     expect($lines)->toHaveCount(1)
         ->and($lines[0]['amount'])->toBe('S/ 160.00');
+});
+
+test('un hallazgo rojo ya resuelto por tratamiento no vuelve al borrador', function () {
+    $patient = Patient::factory()->create(['birth_date' => '1990-01-01']);
+    $charts = app(OdontogramService::class);
+    $chart = $charts->openInitial($patient, Fdi::defaultForAge($patient->age));
+
+    $fracture = $charts->recordFinding($chart, ['finding_code' => 'fractura', 'tooth' => 16]);
+    $fracture->forceFill(['resolved_at' => now()])->save();
+
+    $findings = $chart->findings()->whereNull('voided_at')->with('catalog')->get();
+
+    expect(OdontogramBudgetPreview::lines($findings, $patient->clinic_id, app(PriceResolver::class)))->toBe([]);
 });

@@ -18,11 +18,9 @@ pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
 
+// Un solo extend por ruta: Pest lanza TestCaseAlreadyInUse si 'Unit' y un archivo de 'Unit'
+// declaran TestCase dos veces. Los Unit que tocan BD agregan RefreshDatabase en su propio archivo.
 pest()->extend(TestCase::class)->in('Unit');
-
-pest()->extend(TestCase::class)
-    ->use(RefreshDatabase::class)
-    ->in('Unit/OdontogramBudgetPreviewTest.php');
 
 /*
 |--------------------------------------------------------------------------

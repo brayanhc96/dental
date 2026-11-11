@@ -37,16 +37,22 @@ final class OdontogramBudgetPreview
     public static function lines(Collection $findings, ?int $clinicId, PriceResolver $prices): array
     {
         $lines = [];
+        $billable = $findings->filter(fn (OdontogramFinding $finding): bool => self::countsForBudget($finding));
+        $codes = $billable
+            ->map(fn (OdontogramFinding $finding): ?string => self::SERVICE_FOR_FINDING[$finding->finding_code] ?? null)
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
 
-        foreach ($findings as $finding) {
-            if (! self::countsForBudget($finding)) {
-                continue;
-            }
+        // Una sola consulta para todos los servicios (evita N+1 por hallazgo).
+        $services = $clinicId !== null && $codes !== []
+            ? Service::query()->where('clinic_id', $clinicId)->whereIn('code', $codes)->get()->keyBy('code')
+            : collect();
 
+        foreach ($billable as $finding) {
             $serviceCode = self::SERVICE_FOR_FINDING[$finding->finding_code] ?? null;
-            $service = $serviceCode !== null && $clinicId !== null
-                ? Service::query()->where('clinic_id', $clinicId)->where('code', $serviceCode)->first()
-                : null;
+            $service = $serviceCode !== null ? $services->get($serviceCode) : null;
 
             $money = $service !== null ? $prices->for($service) : null;
             $place = OdontogramCanvas::describeFinding($finding);
@@ -85,6 +91,10 @@ final class OdontogramBudgetPreview
 
     private static function countsForBudget(OdontogramFinding $finding): bool
     {
+        if ($finding->voided_at !== null || $finding->resolved_at !== null) {
+            return false;
+        }
+
         if ($finding->condition === FindingCondition::Good) {
             return false;
         }
@@ -122,9 +132,10 @@ final class OdontogramBudgetPreview
         }
 
         return match ($service->code) {
-            'OPE-RC', 'OPE-CAMB' => ['finding_code' => 'restauracion_definitiva', 'abbreviation' => 'R'],
+            'OPE-RS', 'OPE-RC', 'OPE-CAMB' => ['finding_code' => 'restauracion_definitiva', 'abbreviation' => 'R'],
             'CIR-EXO', 'CIR-EXO-RR' => ['finding_code' => 'pieza_ausente', 'abbreviation' => 'DEX'],
-            'END-GEN', 'END-PUL' => ['finding_code' => 'tratamiento_conductos', 'abbreviation' => 'TC'],
+            'END-GEN' => ['finding_code' => 'tratamiento_conductos', 'abbreviation' => 'TC'],
+            'END-PUL' => ['finding_code' => 'pulpotomia', 'abbreviation' => 'PP'],
             'PRO-COR' => ['finding_code' => 'corona', 'abbreviation' => 'CM'],
             'PRE-SEL' => ['finding_code' => 'sellantes', 'abbreviation' => 'S'],
             default => null,

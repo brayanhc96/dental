@@ -117,3 +117,50 @@ Estimación honesta: M0–M6 son el núcleo de la pasada; M7–M9 y PDFs según 
   - `dashboardStats`: `$monthEnd` sin usar; «citas enlazadas (mes)» se basa en `updated_at`, aproximado.
 - Tests: **NO VERIFICADO**. En esta sesión Bash quedó sin permiso (cada comando pedía aprobación en modo no interactivo); no pude correr pint, tests ni commit. Comandos pendientes, en orden:
   `vendor/bin/pint app/Services/RecallService.php resources/views/livewire/pages/recalls/index.blade.php tests/Feature/Crm/RecallStateTest.php` → `php artisan test tests/Feature/Crm/RecallsTest.php tests/Feature/Crm/RecallStateTest.php` → `git add` de esos archivos + bitácoras → `git commit -m "fix(recalls): revision Claude"` (sin push ni merge).
+
+## 2026-11-10 (America/Lima) · Brief R3 — Revisión Opus del odontograma (`feat/odontograma-100`, diff 19b6bc4..945a837)
+
+- Qué hice: revisión del diff O1 (Cursor) leyendo el código: símbolos y colores NTS 188, estados por cara y pieza, historial, PDF, sync plan→odontograma, clinic_id, permisos, N+1 y tests. Arreglos mínimos más tests que los cubren. Norma MINSA, colores, diseño y roles sin cambios.
+- Test que fallaba: `TreatmentItemOdontogramEvolutionTest` usaba `QuoteService` (presupuesto por hallazgos), que no tiene `send()`, y fallaba con un error fatal. El flujo enviar/aceptar del plan es `PlanQuoteService`; se corrigió la dependencia del test sin tocar sus expectativas.
+- Hallazgos corregidos:
+  1. **Pest** (alto): `tests/Pest.php` declaraba `extend(TestCase)` en `Unit` y otra vez en `Unit/OdontogramBudgetPreviewTest.php`, y Pest lanza `TestCaseAlreadyInUse`. Ahora hay un solo extend y el test Unit usa `uses(RefreshDatabase::class)` en su propio archivo.
+  2. **Sync: ítem sin pieza** (alto): resolvía todos los hallazgos rojos de ese tipo en toda la boca. Ahora sin pieza no resuelve nada y solo escribe la nota.
+  3. **Sync: reglas del presupuesto** (alto): solo usaba el mapa del borrador, así que ítems creados desde `FindingServiceRules` no se sincronizaban: OPE-RS para caries CE, END-GEN para CDP y CIR-EXO para extracción indicada. Ahora acepta cualquiera de los dos mapas.
+  4. **Sync: resultado azul** (medio): copiaba el origen y las caras del hallazgo rojo; por ejemplo, una fractura de pieza daba una restauración sin caras. Ahora el origen sale del `tipo_marcado` del hallazgo resultado (`OdontogramService::originFor`, ahora público). Las caras salen del hallazgo, o si no del ítem (`16-O`). Si no hay caras conocidas no se inventa la restauración, pero el rojo sí se resuelve.
+  5. **Sync: clinic_id** explícito desde el odontograma, sin depender del usuario logueado, y la copia excluye hallazgos ya resueltos.
+  6. **`setItemStatus`** (alto): la sync corría fuera de la transacción y también en ítems que ya estaban hechos; un doble clic abría otra evolución y otra nota. Ahora corre dentro de la transacción y solo en la transición a hecho.
+  7. **Permisos** (alto, Ley 29733): la pestaña Evolución mostraba el texto de las notas clínicas al asistente, que tiene `odontogram.view` pero no `clinical.view`. Ahora solo se consultan y muestran con `viewClinical`; sin permiso aparece un aviso.
+  8. **Permisos UI**: el botón «Imprimir MINSA» se mostraba al asistente y el PDF le respondía 403. Ahora el botón también exige `viewClinical`.
+  9. **Auditoría PDF**: la descarga del PDF MINSA no quedaba en `audit_logs`. Ahora registra `clinical_record.viewed` con `format=pdf_minsa`.
+  10. **PDF**: la arcada salía en inglés («Arcada upper»); ahora dice «Arcada superior/inferior», igual que en el lienzo.
+  11. **N+1 del borrador de presupuesto**: hacía una consulta de servicio por hallazgo; ahora hace una sola `whereIn`. Además excluye hallazgos resueltos o anulados.
+  12. **END-PUL**: el resultado azul era tratamiento de conductos (TC); ahora es pulpotomía (PP), según el catálogo NTS. OPE-RS da restauración definitiva (R).
+  13. **Render del Volt**: el historial (3 consultas más los lienzos) y las notas se calculaban en cada render; ahora solo con su pestaña abierta, y `versions()` se calcula una vez. La comparación usa la dentición de la versión vigente. La hora de las notas se muestra en hora de Lima, no en UTC.
+- Tests añadidos (7):
+  - AssistantReadOnly: el asistente no lee las notas de evolución.
+  - MinsaPdf: la descarga queda auditada; el asistente no ve el enlace.
+  - TreatmentItem: ítem sin pieza; CE con OPE-RS (incluye clinic_id); doble «hecho».
+  - Unit BudgetPreview: un hallazgo resuelto no entra al borrador.
+- Archivos tocados:
+  - `app/Services/TreatmentOdontogramSync.php`, `app/Services/TreatmentPlanService.php`, `app/Services/OdontogramService.php` (solo la visibilidad de `originFor`), `app/Support/OdontogramBudgetPreview.php`
+  - `app/Http/Controllers/OdontogramMinsaPdfController.php`, `app/Services/OdontogramMinsaPdfService.php`
+  - `resources/views/livewire/pages/patients/odontogram.blade.php`
+  - `tests/Pest.php`, `tests/Unit/OdontogramBudgetPreviewTest.php`, `tests/Feature/Odontogram/{AssistantReadOnlyOdontogramTest,OdontogramMinsaPdfTest,TreatmentItemOdontogramEvolutionTest}.php`
+  - `docs/ia/CLAUDE-LOG.md`, `docs/ia/TAREAS.md`
+  - Sin borrados; sin migraciones; `phpunit.xml` sin tocar.
+- Revisado sin cambios:
+  - Colores rojo/azul por `color_regla` (`conditionFor`), siglas validadas contra el catálogo.
+  - Policies `OdontogramPolicy` y `viewOdontogram`; recepción sigue sin acceso.
+  - Ruta del PDF con chequeo paciente↔odontograma (404) y `viewClinical` (403).
+  - Versiones anteriores en solo lectura.
+  - Colores hex del PDF (DomPDF no usa los tokens de Tailwind).
+- Pendientes / dudas (no tocados):
+  - «Registrar atención» con varios ítems abre una evolución por ítem y suma una nota automática por ítem a la nota del usuario. Agrupar en una sola evolución requiere decidir el flujo.
+  - Evolución manual («Nueva evolución») no copia hallazgos (decisión de Cursor); la sync sí copia los vigentes. Hay que unificar el criterio con el humano.
+  - `QuoteService::lineGaps`/`writeFindingLines`: una consulta de servicio por hallazgo (N+1 preexistente, fuera del diff).
+  - Mapa del borrador `pieza_ausente → CIR-EXO` (pieza ausente siempre azul, así que nunca entra al borrador): revisar con el odontólogo.
+  - Snapshot de los 38 símbolos (QA-12/13) y reglas 6D siguen pendientes según `ODONTOGRAMA-PENDIENTES.md`.
+- Tests: **NO VERIFICADO**. Bash siguió sin permiso en esta sesión (cada comando pedía aprobación en modo no interactivo); no pude correr pint, Pest ni git. Comandos pendientes, en orden (Pest desde `subst X: D:\dev\clinica-odontograma`):
+  1. `vendor/bin/pint app/Services/TreatmentOdontogramSync.php app/Services/TreatmentPlanService.php app/Services/OdontogramService.php app/Support/OdontogramBudgetPreview.php app/Http/Controllers/OdontogramMinsaPdfController.php app/Services/OdontogramMinsaPdfService.php tests/Pest.php tests/Unit/OdontogramBudgetPreviewTest.php tests/Feature/Odontogram`
+  2. `vendor/bin/pest tests/Feature/Odontogram tests/Unit/OdontogramBudgetPreviewTest.php tests/Unit/OdontogramCanvasTest.php tests/Feature/Budget`
+  3. `git add app/ resources/ tests/ database/ routes/ composer.json docs/` y luego `git commit -m "fix(odontograma): revision Opus"`. Sin push ni merge, y sin `phpunit.xml`.

@@ -11,7 +11,7 @@ use App\Models\Patient;
 use App\Models\Service;
 use App\Models\User;
 use App\Services\OdontogramService;
-use App\Services\QuoteService;
+use App\Services\PlanQuoteService;
 use App\Services\TreatmentPlanService;
 use Database\Seeders\CatalogoMinsaSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -28,8 +28,18 @@ beforeEach(function () {
 
     $this->patient = Patient::factory()->create(['birth_date' => '1990-01-01']);
     $this->plans = app(TreatmentPlanService::class);
-    $this->quotes = app(QuoteService::class);
+    // El presupuesto del plan (enviar/aceptar) es PlanQuoteService; QuoteService es el presupuesto por hallazgos y no tiene send().
+    $this->quotes = app(PlanQuoteService::class);
     $this->charts = app(OdontogramService::class);
+
+    // Confirmar → enviar (recepción) → aceptar deja el plan activo para marcar ítems.
+    $this->activatePlan = function ($plan): void {
+        $quote = $this->plans->confirm($plan, $this->dentist);
+        $this->actingAs($this->reception);
+        $this->quotes->send($quote, $this->reception);
+        $this->actingAs($this->dentist);
+        $this->quotes->accept($quote->refresh(), $this->dentist);
+    };
 });
 
 test('marcar ítem hecho resuelve la caries y registra restauración azul en nueva evolución', function () {
@@ -79,4 +89,73 @@ test('marcar ítem hecho resuelve la caries y registra restauración azul en nue
         ->and($note->author_id)->toBe($this->dentist->id)
         ->and($note->body)->toContain('Procedimiento realizado:')
         ->and($note->body)->toContain('16-O');
+});
+
+test('un ítem sin pieza no resuelve hallazgos de otras piezas', function () {
+    $chart = $this->charts->openInitial($this->patient, Dentition::Adult);
+    $caries = $this->charts->recordFinding($chart, [
+        'finding_code' => 'lesion_caries',
+        'tooth' => 16,
+        'surfaces' => ['O'],
+        'abbreviation' => 'CD',
+    ]);
+
+    $plan = $this->plans->create($this->patient, 'Sin pieza', $this->dentist);
+    $item = $this->plans->addItem($plan, Service::query()->where('code', 'OPE-RC')->firstOrFail(), '1', '0.00', null, $this->dentist);
+    ($this->activatePlan)($plan);
+
+    $this->plans->setItemStatus($item->fresh(), TreatmentItemStatus::Done, $this->dentist);
+
+    expect($this->patient->activeOdontogram()?->version)->toBe(1)
+        ->and($caries->fresh()->resolved_at)->toBeNull()
+        ->and(ClinicalNote::query()->where('patient_id', $this->patient->id)->where('kind', ClinicalNoteKind::Evolution)->count())->toBe(1);
+});
+
+test('caries de esmalte con resina simple (regla del presupuesto) también se resuelve', function () {
+    $chart = $this->charts->openInitial($this->patient, Dentition::Adult);
+    $caries = $this->charts->recordFinding($chart, [
+        'finding_code' => 'lesion_caries',
+        'tooth' => 26,
+        'surfaces' => ['M'],
+        'abbreviation' => 'CE',
+    ]);
+
+    $plan = $this->plans->create($this->patient, 'Resina simple 26', $this->dentist);
+    $item = $this->plans->addItem($plan, Service::query()->where('code', 'OPE-RS')->firstOrFail(), '1', '0.00', '26-M', $this->dentist);
+    ($this->activatePlan)($plan);
+
+    $this->plans->setItemStatus($item->fresh(), TreatmentItemStatus::Done, $this->dentist);
+
+    $active = $this->patient->activeOdontogram();
+
+    expect($active?->version)->toBe(2)
+        ->and($caries->fresh()->resolved_at)->not->toBeNull();
+
+    $blue = $active?->findings()->where('finding_code', 'restauracion_definitiva')->where('tooth', 26)->first();
+
+    expect($blue)->not->toBeNull()
+        ->and($blue->condition)->toBe(FindingCondition::Good)
+        ->and($blue->surfaces)->toBe(['M'])
+        ->and($blue->clinic_id)->toBe($active?->clinic_id)
+        ->and($active?->findings()->where('finding_code', 'lesion_caries')->count())->toBe(0);
+});
+
+test('volver a marcar hecho un ítem ya hecho no abre otra evolución', function () {
+    $chart = $this->charts->openInitial($this->patient, Dentition::Adult);
+    $this->charts->recordFinding($chart, [
+        'finding_code' => 'lesion_caries',
+        'tooth' => 16,
+        'surfaces' => ['O'],
+        'abbreviation' => 'CD',
+    ]);
+
+    $plan = $this->plans->create($this->patient, 'Doble clic', $this->dentist);
+    $item = $this->plans->addItem($plan, Service::query()->where('code', 'OPE-RC')->firstOrFail(), '1', '0.00', '16-O', $this->dentist);
+    ($this->activatePlan)($plan);
+
+    $this->plans->setItemStatus($item->fresh(), TreatmentItemStatus::Done, $this->dentist);
+    $this->plans->setItemStatus($item->fresh(), TreatmentItemStatus::Done, $this->dentist);
+
+    expect($this->patient->activeOdontogram()?->version)->toBe(2)
+        ->and(ClinicalNote::query()->where('patient_id', $this->patient->id)->where('kind', ClinicalNoteKind::Evolution)->count())->toBe(1);
 });
