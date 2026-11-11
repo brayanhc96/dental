@@ -140,6 +140,43 @@ test('caries de esmalte con resina simple (regla del presupuesto) también se re
         ->and($active?->findings()->where('finding_code', 'lesion_caries')->count())->toBe(0);
 });
 
+test('una exodoncia deja la pieza ausente sin arrastrar sus otros hallazgos a la evolución', function () {
+    $chart = $this->charts->openInitial($this->patient, Dentition::Adult);
+    $indicated = $this->charts->recordFinding($chart, [
+        'finding_code' => 'extraccion_indicada',
+        'tooth' => 36,
+        'abbreviation' => 'EX',
+    ]);
+    $this->charts->recordFinding($chart, [
+        'finding_code' => 'lesion_caries',
+        'tooth' => 36,
+        'surfaces' => ['O'],
+        'abbreviation' => 'CD',
+    ]);
+    $this->charts->recordFinding($chart, [
+        'finding_code' => 'lesion_caries',
+        'tooth' => 16,
+        'surfaces' => ['O'],
+        'abbreviation' => 'CD',
+    ]);
+
+    $plan = $this->plans->create($this->patient, 'Exodoncia 36', $this->dentist);
+    $item = $this->plans->addItem($plan, Service::query()->where('code', 'CIR-EXO')->firstOrFail(), '1', '0.00', '36', $this->dentist);
+    ($this->activatePlan)($plan);
+
+    $this->plans->setItemStatus($item->fresh(), TreatmentItemStatus::Done, $this->dentist);
+
+    $active = $this->patient->activeOdontogram();
+
+    expect($active?->version)->toBe(2)
+        ->and($indicated->fresh()->resolved_at)->not->toBeNull()
+        ->and($active?->findings()->where('tooth', 36)->pluck('finding_code')->all())->toBe(['pieza_ausente'])
+        ->and($active?->findings()->where('tooth', 36)->value('abbreviation'))->toBe('DEX')
+        ->and($active?->findings()->where('tooth', 16)->where('finding_code', 'lesion_caries')->count())->toBe(1)
+        // La versión cerrada conserva el registro original (append-only).
+        ->and($chart->findings()->where('tooth', 36)->count())->toBe(2);
+});
+
 test('volver a marcar hecho un ítem ya hecho no abre otra evolución', function () {
     $chart = $this->charts->openInitial($this->patient, Dentition::Adult);
     $this->charts->recordFinding($chart, [

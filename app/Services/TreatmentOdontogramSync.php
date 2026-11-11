@@ -64,12 +64,22 @@ final class TreatmentOdontogramSync
                 $this->recordResultFinding($next, $finding, $item, $actor);
             }
 
+            // Pieza extraída: sus demás hallazgos de pieza no pasan a la evolución (una pieza ausente no tiene caries que presupuestar).
+            $result = OdontogramBudgetPreview::resultFindingForService($item->service);
+            $extractedTeeth = ($result['finding_code'] ?? null) === 'pieza_ausente'
+                ? $targets->pluck('tooth')->unique()->all()
+                : [];
+
             OdontogramFinding::query()
                 ->where('odontogram_id', $closed->id)
                 ->whereNull('voided_at')
                 ->whereNull('resolved_at')
                 ->whereNotIn('id', $resolvedIds)
                 ->orderBy('id')
+                ->get()
+                ->reject(fn (OdontogramFinding $finding): bool => $finding->tooth_to === null
+                    && empty($finding->teeth)
+                    && in_array($finding->tooth, $extractedTeeth, true))
                 ->each(fn (OdontogramFinding $finding) => $this->duplicateFinding($next, $finding, $actor));
 
             $this->audit->log('odontogram.treatment_item_applied', $next, [], [
