@@ -16,6 +16,10 @@ Volt::route('configuracion/mensajes', 'pages.settings.messages.index')
     ->middleware(['auth', 'can:settings.manage'])
     ->name('settings.messages.index');
 
+Volt::route('configuracion/notificaciones', 'pages.settings.notifications.index')
+    ->middleware(['auth', 'can:notifications.view'])
+    ->name('settings.notifications.index');
+
 Route::get('reportes/exportar', [ReportExportController::class, 'csv'])
     ->middleware(['auth', 'can:reports.view'])
     ->name('reports.export');

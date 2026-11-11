@@ -7,7 +7,7 @@ use App\Models\MessageTemplate;
 
 /**
  * Plantillas de mensaje: variables, render y predeterminadas (F1-NOTIF).
- * Solo texto: el envío lo hace la persona con un enlace wa.me.
+ * Texto reutilizado por WhatsApp (enlace wa.me manual) y por el correo automático (NotificationService).
  */
 final class MessageRenderer
 {
@@ -21,6 +21,12 @@ final class MessageRenderer
         'recall_notice_3' => ['seguimiento', 'Control: aviso 3', 'Hola {paciente}, {clinica} lo extraña. Escríbanos y le ayudamos a coordinar su control. {enlace}'],
         'reactivacion' => ['reactivacion', 'Reactivación (6+ meses)', 'Hola {paciente}, hace tiempo no lo vemos en {clinica}. Su salud bucal es importante: agende su próxima cita aquí. {enlace}'],
         'appointment_reminder' => ['recordatorio', 'Recordatorio de cita', 'Hola {paciente}, le recordamos su cita en {clinica} el {cuando} con {doctor} para {servicio}. Si no puede asistir, avísenos.'],
+        'appointment_created' => ['recordatorio', 'Cita registrada', 'Hola {paciente}, su cita en {clinica} quedó registrada para el {cuando} con {doctor} ({servicio}). Si necesita cambiarla, avísenos.'],
+        'appointment_rescheduled' => ['recordatorio', 'Cita reprogramada', 'Hola {paciente}, su cita en {clinica} fue reprogramada para el {cuando} con {doctor}. Si no le acomoda, avísenos.'],
+        'appointment_cancelled' => ['recordatorio', 'Cita cancelada', 'Hola {paciente}, su cita del {cuando} en {clinica} fue cancelada. Escríbanos para coordinar una nueva fecha. {enlace}'],
+        'quote_sent' => ['cobro', 'Presupuesto emitido', 'Hola {paciente}, {clinica} le envió su {servicio}. Vigente hasta el {cuando}. Consúltenos cualquier duda.'],
+        'recall_created' => ['seguimiento', 'Control programado', 'Hola {paciente}, en {clinica} dejamos programado su próximo control dental para {cuando}. Le avisaremos cuando se acerque la fecha.'],
+        'recall_due' => ['seguimiento', 'Control vencido', 'Hola {paciente}, ya le corresponde su control dental en {clinica} (desde {cuando}). Agende su cita aquí: {enlace}'],
         'payment_reminder' => ['cobro', 'Saldo pendiente', 'Hola {paciente}, tiene un saldo pendiente en {clinica}. Si desea, le enviamos el detalle por este medio.'],
     ];
 

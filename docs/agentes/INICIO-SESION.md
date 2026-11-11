@@ -26,15 +26,15 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 | Campo | Valor |
 |-------|--------|
-| **Actualizado** | 2026-11-10 (America/Lima) — P2 budget en `feat/port-budget` (sin push). |
+| **Actualizado** | 2026-11-10 (America/Lima) — Brief H notificaciones commit en `feat/port-notifications` (sin push). |
 | **Modelo réplica (oleadas 9–10)** | **Composer 2.5** (pedido humano 2026-10-11). F1-18 en kanban solo histórico «Haiku Oleada 3a»; corregido. |
-| **Rama de trabajo** | `feat/port-budget` (desde `feat/port-recalls`; sin push) |
-| **Último commit** | P2 budget (este chat); P1 recalls en `feat/port-recalls`; portal `3a706cc`. |
-| **Gate réplica** | **349** tests (gate 10). Budget Pest **29** passed 2026-11-10. |
+| **Rama de trabajo** | `feat/port-notifications` (sin push) |
+| **Último commit** | Brief H notificaciones (cierre Cursor); P2 budget en `feat/port-budget`. |
+| **Gate réplica** | Suite **412** passed (1 odontograma aislado); Notifications **20** passed 2026-11-10. |
 | **Kanban en curso** | — |
-| **Kanban en revisión** | M12B portal MVP; oleadas réplica 0–10; P1 recalls; P2 budget |
-| **Working tree** | commit P2 en `feat/port-budget` |
-| **Retomar mañana** | P3 siguiente brief; merge/smoke `main` (humano); odontograma otro chat |
+| **Kanban en revisión** | Brief H notificaciones; M12B portal MVP; P1 recalls; P2 budget |
+| **Working tree** | limpio tras commit Brief H |
+| **Retomar mañana** | merge/smoke `main` (humano); odontograma test precio servicio |
 
 ### Ya hecho (no rehacer)
 

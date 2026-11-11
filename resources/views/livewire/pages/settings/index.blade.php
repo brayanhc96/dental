@@ -13,7 +13,8 @@ new #[Layout('layouts.app')] class extends Component
             || $user?->can('audit.view')
             || $user?->can('services.manage')
             || $user?->can('settings.manage')
-            || $user?->can('display_screens.manage'),
+            || $user?->can('display_screens.manage')
+            || $user?->can('notifications.view'),
             403
         );
     }
@@ -39,6 +40,12 @@ new #[Layout('layouts.app')] class extends Component
             <a href="{{ route('settings.messages.index') }}" wire:navigate class="card p-5 hover:border-accent">
                 <h2 class="font-bold text-ink">Mensajes</h2>
                 <p class="mt-1 text-sm text-mute">Textos de WhatsApp para recordatorios, controles y reactivación.</p>
+            </a>
+        @endcan
+        @can('notifications.view')
+            <a href="{{ route('settings.notifications.index') }}" wire:navigate class="card p-5 hover:border-accent">
+                <h2 class="font-bold text-ink">Notificaciones</h2>
+                <p class="mt-1 text-sm text-mute">Correos automáticos de citas, presupuestos y controles; SMTP y bitácora de envíos.</p>
             </a>
         @endcan
         @can('users.manage')

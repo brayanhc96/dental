@@ -26,6 +26,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'portal.manage', 'patient_update_requests.review', 'portal_codes.deliver',
         'users.manage', 'audit.view',
         'display_screens.manage',
+        'notifications.manage', 'notifications.view',
     ];
 
     public function run(): void
@@ -53,6 +54,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'plans.view', 'quotes.view', 'quotes.send', 'quotes.accept',
             'sales_documents.issue',
             'recalls.view', 'recalls.manage', 'messages.send_link',
+            'notifications.view',
         ]);
         $this->role(UserRole::Assistant, [
             'patients.view', 'plans.view', 'quotes.view',

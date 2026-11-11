@@ -43,6 +43,7 @@ class Patient extends Model implements AuthenticatableContract
             'sex' => Sex::class,
             'birth_date' => 'date',
             'whatsapp_opt_in' => 'boolean',
+            'email_opt_in' => 'boolean',
             'do_not_contact' => 'boolean',
             'data_consent_at' => 'datetime',
             'portal_enabled' => 'boolean',

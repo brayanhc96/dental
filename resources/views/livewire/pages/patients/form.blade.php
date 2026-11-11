@@ -35,6 +35,8 @@ new #[Layout('layouts.app')] class extends Component
 
     public string $email = '';
 
+    public bool $email_opt_in = true;
+
     public string $guardian_name = '';
 
     public string $preferred_name = '';
@@ -69,6 +71,7 @@ new #[Layout('layouts.app')] class extends Component
         $this->sex = $patient->sex?->value ?? '';
         $this->phone_e164 = $patient->phone_e164 ?? '';
         $this->email = $patient->email ?? '';
+        $this->email_opt_in = (bool) $patient->email_opt_in;
         $this->guardian_name = $patient->guardian_name ?? '';
         $this->preferred_name = $patient->preferred_name ?? '';
         $this->address = $patient->address ?? '';
@@ -138,6 +141,7 @@ new #[Layout('layouts.app')] class extends Component
             'sex' => $validated['sex'] ?: null,
             'phone_e164' => $validated['phone_e164'] ?: null,
             'email' => $validated['email'] ?: null,
+            'email_opt_in' => $this->email_opt_in,
             'guardian_name' => $validated['guardian_name'] ?: null,
             'preferred_name' => $validated['preferred_name'] ?: null,
             'address' => $validated['address'] ?: null,
@@ -262,6 +266,9 @@ new #[Layout('layouts.app')] class extends Component
         <div class="grid gap-4 sm:grid-cols-2">
             <x-input name="phone_e164" label="Celular" wire:model.blur="phone_e164" inputmode="tel" hint="9 dígitos, ej. 987 654 321." />
             <x-input name="email" label="Correo" type="email" wire:model.blur="email" />
+            <label class="flex items-center gap-2 text-sm text-ink sm:col-span-2">
+                <input type="checkbox" wire:model="email_opt_in" class="size-4 accent-accent"> Recibir correos de la clínica (citas, presupuestos, controles)
+            </label>
         </div>
 
         @if ($this->isMinor())

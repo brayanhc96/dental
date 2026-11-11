@@ -513,3 +513,11 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - Decisiones: norma MINSA/colores/roles sin cambio; asistente ve odontograma; PDF solo con historia clínica.
 - Pendientes: 6C/6D/6F, QA visual; en Windows correr Pest desde `subst X:` (ruta `D:\dev` rompe Pest).
 - Tests: con MySQL + `subst X:` → `vendor/bin/pest tests/Feature/Odontogram/OdontogramHistoryEvolutionTest.php` **4 passed**. Suite completa odontograma **NO VERIFICADA** en batch (Pest/Windows). `pint` OK.
+
+## 2026-11-10 (America/Lima) · Brief H notificaciones (`feat/port-notifications`)
+
+- Qué hice: cierre trabajo agente anterior Brief H. Bugfix `NotificationSettings::save` (clave `encryption` ausente en tests/helpers). Quité listeners `JobProcessed`/`JobFailed`/`JobProcessing` que hacían `ClinicContext::clear()` tras cola sync (rompía PublicBooking y sala de espera); los jobs ya usan `ApplyClinicContext`.
+- Verificado: `php artisan test tests/Feature/Notifications` → **20 passed**; `RolesAndPermissionsTest` OK (47 permisos); suite completa **412 passed**, 1 fallo aislado `TreatmentItemOdontogramEvolutionTest` (precio servicio, sin relación con notificaciones).
+- Alcance: sin push/merge; MINSA/colores/roles intactos; bitácora agente previo en `docs/ia/CLAUDE-LOG.md` («Brief H»).
+- Probar: activar en `/configuracion/notificaciones`, `Mail::fake` en tests; `php artisan notifications:send-reminders`; opt-out en ficha paciente.
+- Pendientes: envío SMTP real en prod; UI bitácora en pantalla si falta pulir; merge `main` (humano).

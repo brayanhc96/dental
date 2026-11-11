@@ -31,7 +31,7 @@ new class extends Component
             ['cash.session', 'Caja', 'ph-cash-register', true, ['cash.open_close']],
             ['sales-documents.index', 'Comprobantes', 'ph-receipt', false, ['sales_documents.issue']],
             ['reports.index', 'Reportes', 'ph-chart-bar', true, ['reports.view']],
-            ['settings.index', 'Configuración', 'ph-gear-six', true, ['users.manage', 'audit.view', 'services.manage', 'settings.manage', 'display_screens.manage']],
+            ['settings.index', 'Configuración', 'ph-gear-six', true, ['users.manage', 'audit.view', 'services.manage', 'settings.manage', 'display_screens.manage', 'notifications.view']],
         ];
 
         $requestsCount = $user === null ? 0 : \App\Models\Appointment::query()->visibleTo($user)->where('status', \App\Enums\AppointmentStatus::Requested->value)->count();

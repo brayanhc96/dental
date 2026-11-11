@@ -4,8 +4,14 @@ namespace App\Providers;
 
 use App\Auth\ClinicAwareUserProvider;
 use App\Enums\UserRole;
+use App\Models\Appointment;
 use App\Models\Patient;
+use App\Models\Quote;
+use App\Models\Recall;
 use App\Models\User;
+use App\Observers\AppointmentNotificationObserver;
+use App\Observers\QuoteNotificationObserver;
+use App\Observers\RecallNotificationObserver;
 use App\Policies\DocumentTemplatePolicy;
 use App\Support\Captcha\CaptchaVerifier;
 use App\Support\Captcha\FakeCaptchaVerifier;
@@ -15,11 +21,7 @@ use Illuminate\Auth\AuthManager;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
-use Illuminate\Queue\Events\JobFailed;
-use Illuminate\Queue\Events\JobProcessed;
-use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
@@ -47,31 +49,12 @@ class AppServiceProvider extends ServiceProvider
             return new ClinicAwareUserProvider($app['hash'], $config['model']);
         });
 
+        // Correos automáticos (Brief H): se observa el modelo para cubrir todas las vías de alta/cambio.
+        Appointment::observe(AppointmentNotificationObserver::class);
+        Quote::observe(QuoteNotificationObserver::class);
+        Recall::observe(RecallNotificationObserver::class);
+
         Queue::looping(function (): void {
-            ClinicContext::clear();
-        });
-
-        Event::listen(JobProcessing::class, function (JobProcessing $event): void {
-            $command = $event->job->payload()['data']['command'] ?? null;
-
-            if (! is_string($command)) {
-                return;
-            }
-
-            $job = unserialize($command, ['allowed_classes' => true]);
-
-            if (! is_object($job) || ! property_exists($job, 'clinicId') || ! is_numeric($job->clinicId)) {
-                return;
-            }
-
-            ClinicContext::set((int) $job->clinicId);
-        });
-
-        Event::listen(JobProcessed::class, function (): void {
-            ClinicContext::clear();
-        });
-
-        Event::listen(JobFailed::class, function (): void {
             ClinicContext::clear();
         });
 

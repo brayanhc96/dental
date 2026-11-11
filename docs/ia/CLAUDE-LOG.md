@@ -226,3 +226,26 @@ Estimación honesta: M0–M6 son el núcleo de la pasada; M7–M9 y PDFs según 
   2. `vendor/bin/pest tests/Feature/Odontogram tests/Unit/OdontogramBudgetPreviewTest.php tests/Unit/OdontogramCanvasTest.php tests/Feature/Budget`
   3. `vendor/bin/phpstan analyse`
   4. `git add app/Services/TreatmentOdontogramSync.php tests/Feature/Odontogram/TreatmentItemOdontogramEvolutionTest.php docs/ia/CLAUDE-LOG.md docs/ia/TAREAS.md docs/ia/BRIEF-F1-ODONTOGRAMA.md` y luego `git commit -m "fix(odontograma): pasada Fable F1"`. Sin push ni merge.
+
+## 2026-11-10 (America/Lima) · Brief H — Notificaciones automáticas + recordatorios de recall (`feat/port-notifications`)
+
+- Qué hice: correo automático al paciente por cita creada / reprogramada / cancelada, recordatorio 24 h antes, presupuesto enviado, control (recall) creado y control vencido. Texto desde `MessageTemplate` (misma fuente que WhatsApp, con 6 plantillas por defecto nuevas en `MessageRenderer::DEFAULTS`). WhatsApp sigue manual: `NotificationService::whatsappLink()` arma el enlace wa.me (sin botón en pantalla todavía). Envío por cola `database` (`SendNotificationEmail`); sin envíos reales en tests.
+- Archivos creados: `database/migrations/2026_11_10_160000_create_notification_logs_table.php`, `app/Enums/NotificationEvent.php`, `app/Models/NotificationLog.php`, `app/Support/NotificationSettings.php`, `app/Mail/NotificationMail.php`, `resources/views/emails/notification.blade.php`, `app/Jobs/SendNotificationEmail.php`, `app/Services/NotificationService.php`, `app/Observers/{Appointment,Quote,Recall}NotificationObserver.php`, `app/Console/Commands/SendNotificationRemindersCommand.php`, `resources/views/livewire/pages/settings/notifications/index.blade.php`, `tests/Feature/Notifications/NotificationsTest.php`, `docs/ia/BRIEF-H-NOTIFICATIONS.md`.
+- Archivos modificados: `app/Models/Patient.php` (cast `email_opt_in`), `app/Services/MessageRenderer.php` (plantillas), `app/Providers/AppServiceProvider.php` (observers), `routes/console.php` (`notifications:send-reminders` cada hora, `withoutOverlapping`), `routes/modules/crm.php` (ruta `settings.notifications.index`), `database/seeders/RolesAndPermissionsSeeder.php`, `tests/Feature/RolesAndPermissionsTest.php` (45 → 47 permisos, por los 2 nuevos), `resources/views/livewire/pages/settings/index.blade.php` (tarjeta), `resources/views/livewire/layout/navigation.blade.php` (permiso en Configuración), `resources/views/livewire/pages/patients/form.blade.php` (casilla «Recibir correos»).
+- Migración nueva: `notification_logs` (clinic_id, patient_id, event, channel, recipient, subject, status queued|sent|failed|skipped, error, notifiable_type/id, sent_at) + `patients.email_opt_in` boolean default true. `down()` revierte ambas.
+- Permisos nuevos: `notifications.manage` (solo admin vía lista completa), `notifications.view` (admin y recepción: ven la bitácora; solo manage guarda).
+- Decisiones: observers en lugar de tocar cada servicio (cubre agenda, portal y reserva en línea; fallos se reportan, nunca rompen la cita). Tabla `notification_logs` aparte para no alterar `ContactLog` (el badge de Seguimiento cuenta sus prefijos). Interruptor general apagado por defecto. SMTP por clínica en `clinics.settings['notifications']`; contraseña cifrada con `Crypt` y write-only en pantalla (vacío conserva). Dedupe del recordatorio y del control vencido por (evento, tabla, id) en la bitácora; recordatorio espera 2 h tras crear la cita para no duplicar el correo de «cita creada». Control creado solo avisa si vence en un mes futuro; el vencido lo avisa el comando.
+- Pendientes: botón de WhatsApp manual en ficha/agenda (el método existe); `docs/coordinacion/MODELO-DATOS.md` sin actualizar; reintentos de correos fallidos (hoy `tries=1`, queda `failed` en la bitácora).
+- Tests: **NO VERIFICADO**. Sin Bash en esta sesión: no corrí Pest, Pint, migraciones ni PHPStan. Es probable que haya que ajustar detalles de los tests (p. ej. campos de `Clinic::create`, `Recall` sin factory, asserts de Livewire). Comandos pendientes, en orden:
+  1. `php artisan migrate` (y `composer dump-autoload` si el autoload apunta a otro repo, ver R2b)
+  2. `vendor/bin/pint`
+  3. `vendor/bin/pest tests/Feature/Notifications tests/Feature/RolesAndPermissionsTest.php`
+  4. `vendor/bin/pest` (suite completa) y `vendor/bin/phpstan analyse`
+  5. UI sin verificar: abrir `/configuracion/notificaciones` (admin y recepción) y la casilla en la ficha del paciente.
+
+### Cierre Cursor (2026-11-10, `feat/port-notifications`)
+
+- Verificado: `NotificationSettings::save` sin error si falta `encryption` en SMTP parcial; eliminados listeners de cola en `AppServiceProvider` que vaciaban `ClinicContext` tras cada job sync (rompían booking público y TV).
+- Tests: `tests/Feature/Notifications` **20 passed**; `RolesAndPermissionsTest` OK; suite **412 passed**, 1 fallo aislado `TreatmentItemOdontogramEvolutionTest` (precio servicio, ajeno al módulo). `vendor/bin/pint` OK. Migración en test DB aplicada.
+- Probar: `php artisan notifications:send-reminders` con notificaciones activas; `Mail::fake` en Pest.
+- Pendientes sin cambio: botón WhatsApp en UI; MODELO-DATOS; reintentos SMTP.
