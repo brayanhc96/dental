@@ -33,8 +33,8 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 | **Gate réplica** | **349** tests (gate 10). Budget Pest **29** passed 2026-11-10. |
 | **Kanban en curso** | — |
 | **Kanban en revisión** | M12B portal MVP; oleadas réplica 0–10; P1 recalls; P2 budget |
-| **Working tree** | commit P2 en `feat/port-budget` |
-| **Retomar mañana** | P3 siguiente brief; merge/smoke `main` (humano); odontograma otro chat |
+| **Working tree** | limpio tras commits merge demo + odontograma DentalPin UI |
+| **Retomar mañana** | QA visual odontograma 1440/390; smoke en :8001 con pacientes demo 1–14 |
 
 ### Ya hecho (no rehacer)
 

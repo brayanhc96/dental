@@ -69,6 +69,7 @@ test('el diastema pide la segunda pieza y se guarda al elegirla', function () {
         ->call('pickTooth', 11)
         ->call('pickFinding', 'diastema')
         ->call('pickTooth', 12)
+        ->call('confirmMultiMarking')
         ->assertHasNoErrors()
         ->assertSet('findingCode', null);
 

@@ -77,6 +77,10 @@ new #[Layout('layouts.app')] class extends Component
 
     public ?int $voidFindingId = null;
 
+    public ?int $editFindingId = null;
+
+    public bool $multiConfirmOpen = false;
+
     public function mount(Patient $patient): void
     {
         $this->authorize('viewOdontogram', $patient);
@@ -159,6 +163,11 @@ new #[Layout('layouts.app')] class extends Component
                 ->where('patient_id', $this->patient->id)
                 ->orderByDesc('id')
                 ->first(),
+            'globalFindings' => $findings->filter(fn (OdontogramFinding $f) => $f->arch !== null)->values(),
+            'catalogItems' => $this->catalogItemsJson(),
+            'recentItems' => $this->recentItemsJson(),
+            'canUndo' => $this->canUndo(),
+            'editFinding' => $this->editFinding(),
         ];
     }
 
@@ -227,7 +236,11 @@ new #[Layout('layouts.app')] class extends Component
         if ($this->findingCode !== null && $this->tooth !== null && $this->toothTo === null
             && $number !== $this->tooth && $this->needsSecondTooth()) {
             $this->toothTo = $number;
-            $this->autoSave();
+            if ($this->isReady()) {
+                $this->multiConfirmOpen = true;
+            } else {
+                $this->autoSave();
+            }
 
             return;
         }
@@ -408,16 +421,33 @@ new #[Layout('layouts.app')] class extends Component
         }
 
         try {
-            $charts->recordFinding($this->chart, $this->payload());
+            $finding = $charts->recordFinding($this->chart, $this->payload());
         } catch (ValidationException $exception) {
             $this->addError('marking', $exception->validator->errors()->first() ?? 'No se pudo registrar el hallazgo.');
 
             return;
         }
 
+        $this->pushUndo($finding->id);
+        $this->multiConfirmOpen = false;
         $this->resetMarking();
         $this->refreshChart();
         session()->flash('status', 'Hallazgo registrado.');
+    }
+
+    public function confirmMultiMarking(OdontogramService $charts): void
+    {
+        if (! $this->multiConfirmOpen) {
+            return;
+        }
+
+        $this->applyMarking($charts);
+    }
+
+    public function cancelMultiConfirm(): void
+    {
+        $this->multiConfirmOpen = false;
+        $this->toothTo = null;
     }
 
     /** Autoguardado de especificaciones y observaciones del odontograma vigente. */
@@ -490,6 +520,196 @@ new #[Layout('layouts.app')] class extends Component
         session()->flash('status', 'Hallazgo anulado.');
     }
 
+    public function openEdit(int $findingId): void
+    {
+        if ($this->isReadOnly()) {
+            return;
+        }
+
+        $exists = OdontogramFinding::query()
+            ->where('odontogram_id', $this->chart?->id)
+            ->whereNull('voided_at')
+            ->whereKey($findingId)
+            ->exists();
+
+        if ($exists) {
+            $this->editFindingId = $findingId;
+        }
+    }
+
+    public function closeEdit(): void
+    {
+        $this->editFindingId = null;
+    }
+
+    public function editGoToTooth(): void
+    {
+        $finding = $this->editFinding();
+
+        if ($finding?->tooth !== null) {
+            $this->editFindingId = null;
+            $this->pickTooth($finding->tooth);
+        }
+    }
+
+    public function editSetCondition(string $condition, OdontogramService $charts): void
+    {
+        $finding = $this->editFinding();
+
+        if ($finding === null || ! in_array($condition, [FindingCondition::Good->value, FindingCondition::Bad->value], true)) {
+            return;
+        }
+
+        $catalog = $finding->catalog;
+
+        if ($catalog === null || $catalog->color_rule !== 'azul_bueno_rojo_malo') {
+            return;
+        }
+
+        $payload = [
+            'finding_code' => $finding->finding_code,
+            'condition' => FindingCondition::from($condition),
+        ];
+
+        if ($finding->arch !== null) {
+            $payload['arch'] = $finding->arch;
+        } else {
+            $payload['tooth'] = $finding->tooth;
+
+            if ($finding->tooth_to !== null) {
+                $payload['tooth_to'] = $finding->tooth_to;
+            }
+        }
+
+        if ($finding->surfaces !== null && $finding->surfaces !== []) {
+            $payload['surfaces'] = (array) $finding->surfaces;
+        }
+
+        if ($finding->abbreviation !== null) {
+            $payload['abbreviation'] = $finding->abbreviation;
+        }
+
+        $charts->voidFinding($finding, 'Corrección de estado');
+        $new = $charts->recordFinding($this->chart, $payload);
+        $this->pushUndo($new->id);
+        $this->editFindingId = null;
+        $this->refreshChart();
+        session()->flash('status', 'Hallazgo actualizado.');
+    }
+
+    public function undoLast(OdontogramService $charts): void
+    {
+        if ($this->chart === null || $this->isReadOnly()) {
+            return;
+        }
+
+        $stack = session($this->undoSessionKey(), []);
+        $id = array_pop($stack);
+        session([$this->undoSessionKey() => $stack]);
+
+        if ($id === null) {
+            return;
+        }
+
+        $finding = OdontogramFinding::query()
+            ->where('odontogram_id', $this->chart->id)
+            ->whereNull('voided_at')
+            ->find($id);
+
+        if ($finding === null || ! auth()->user()?->can('voidFinding', $finding)) {
+            return;
+        }
+
+        $charts->voidFinding($finding, 'Deshacer');
+        $this->refreshChart();
+        session()->flash('status', 'Último hallazgo deshecho.');
+    }
+
+    public function scrubHistory(int|string $index): void
+    {
+        $index = (int) $index;
+        $versions = $this->versions();
+
+        if (! isset($versions[$index])) {
+            return;
+        }
+
+        $this->setVersion((string) $versions[$index]['id']);
+    }
+
+    public function updatedCatalogSearch(): void
+    {
+        $this->dispatch('catalog-search-sync', search: $this->catalogSearch);
+    }
+
+    private function editFinding(): ?OdontogramFinding
+    {
+        if ($this->editFindingId === null) {
+            return null;
+        }
+
+        return OdontogramFinding::query()
+            ->where('odontogram_id', $this->chart?->id)
+            ->whereNull('voided_at')
+            ->with('catalog')
+            ->find($this->editFindingId);
+    }
+
+    private function undoSessionKey(): string
+    {
+        return 'odontograma.undo.'.$this->chart?->id;
+    }
+
+    private function pushUndo(int $findingId): void
+    {
+        if ($this->chart === null) {
+            return;
+        }
+
+        $stack = session($this->undoSessionKey(), []);
+        $stack[] = $findingId;
+        session([$this->undoSessionKey() => array_slice($stack, -30)]);
+    }
+
+    private function canUndo(): bool
+    {
+        return $this->chart !== null && count(session($this->undoSessionKey(), [])) > 0;
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function catalogItemsJson(): array
+    {
+        return MinsaCatalog::active()
+            ->map(fn (MinsaFinding $finding): array => [
+                'code' => $finding->code,
+                'name' => $finding->name,
+                'numeral' => $finding->numeral,
+                'specialty' => OdontogramSpecialties::keyFor($finding->code),
+                'abbreviations' => $finding->abbreviations ?? [],
+                'location' => $finding->location,
+                'notes' => $finding->notes,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function recentItemsJson(): array
+    {
+        return $this->recent
+            ->map(fn (MinsaFinding $finding): array => [
+                'code' => $finding->code,
+                'name' => $finding->name,
+                'numeral' => $finding->numeral,
+                'specialty' => OdontogramSpecialties::keyFor($finding->code),
+                'abbreviations' => $finding->abbreviations ?? [],
+                'location' => $finding->location,
+                'notes' => $finding->notes,
+            ])
+            ->values()
+            ->all();
+    }
+
     /** @return array<string, mixed> */
     private function payload(): array
     {
@@ -544,13 +764,14 @@ new #[Layout('layouts.app')] class extends Component
         $this->surfaces = [];
 
         try {
-            app(OdontogramService::class)->recordFinding($this->chart, $this->payload());
+            $finding = app(OdontogramService::class)->recordFinding($this->chart, $this->payload());
         } catch (ValidationException $exception) {
             $this->addError('marking', $exception->validator->errors()->first() ?? 'No se pudo registrar el hallazgo.');
 
             return;
         }
 
+        $this->pushUndo($finding->id);
         $this->resetErrorBag('marking');
         $this->refreshChart();
         session()->flash('status', 'Hallazgo registrado en la pieza '.$number.'.');
@@ -846,6 +1067,7 @@ new #[Layout('layouts.app')] class extends Component
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) { return; }
         if ($event.key === '/') { $event.preventDefault(); document.getElementById('odo-catalog-search')?.focus(); }
         else if ($event.key === 'b' || $event.key === 'B') { $wire.toggleBrush(); }
+        else if (($event.key === 'z' || $event.key === 'Z') && ($event.ctrlKey || $event.metaKey)) { $event.preventDefault(); $wire.undoLast(); }
     "
 >
     <header class="odo-head sticky top-0 z-20 mb-4 rounded-xl border border-line bg-card px-4 py-3 shadow-sm">
@@ -1028,13 +1250,33 @@ new #[Layout('layouts.app')] class extends Component
                         </div>
                     @endif
 
+                    @if (count($historyTimeline) > 1)
+                        <div class="mt-6 rounded-lg border border-line p-4" data-testid="odo-historial-slider">
+                            <label for="odo-history-range" class="field-label">Línea de tiempo</label>
+                            <input
+                                id="odo-history-range"
+                                type="range"
+                                min="0"
+                                max="{{ count($historyTimeline) - 1 }}"
+                                value="{{ collect($historyTimeline)->search(fn ($v) => $v['id'] === ($shown?->id ?? $chart->id)) ?: 0 }}"
+                                wire:change="scrubHistory($event.target.value)"
+                                class="mt-2 w-full accent-[var(--accent)]"
+                            />
+                            <p class="mt-2 text-xs text-mute">Arrastra para previsualizar una versión; abre el odontograma con un clic en la lista.</p>
+                        </div>
+                    @endif
+
                     <ol class="mt-6 space-y-2" data-testid="odo-historial-timeline">
                         @foreach ($historyTimeline as $entry)
                             <li wire:key="hist-ver-{{ $entry['id'] }}">
                                 <button
                                     type="button"
                                     wire:click="openVersionFromHistory('{{ $entry['id'] }}')"
-                                    class="w-full rounded-lg border border-line px-4 py-2 text-left text-sm font-medium text-ink hover:bg-accent-50"
+                                    @class([
+                                        'w-full rounded-lg border px-4 py-2 text-left text-sm font-medium transition hover:bg-accent-50',
+                                        'border-accent bg-accent-50' => ($shown?->id ?? $chart->id) === $entry['id'],
+                                        'border-line text-ink' => ($shown?->id ?? $chart->id) !== $entry['id'],
+                                    ])
                                 >{{ $entry['label'] }}</button>
                             </li>
                         @endforeach
@@ -1055,7 +1297,12 @@ new #[Layout('layouts.app')] class extends Component
                 :specialty="$specialty"
                 :brush="$brush"
                 :read-only="$readOnly"
+                :can-undo="$canUndo"
             />
+
+            <div class="mt-3">
+                <x-odontogram.global-treatments-strip :findings="$globalFindings" :read-only="$readOnly" />
+            </div>
 
             @if (! $readOnly && $this->catalog->isEmpty() && MinsaCatalog::active()->isEmpty())
                 <p class="rounded-lg border border-danger/30 bg-danger-50 px-4 py-3 text-sm text-ink" role="alert">
@@ -1144,7 +1391,7 @@ new #[Layout('layouts.app')] class extends Component
                                                     ])
                                                 >{{ $cell['number'] }}</button>
 
-                                                <x-odontogram.tooth
+                                                <x-odontogram.tooth-dual
                                                     :number="$cell['number']"
                                                     :arch="$row['arch']"
                                                     :faces="$info['faces'] ?? []"
@@ -1285,7 +1532,7 @@ new #[Layout('layouts.app')] class extends Component
                                                 </span>
                                                 <span class="flex shrink-0 gap-3">
                                                     @if ($group['tooth'] !== null && ! $readOnly)
-                                                        <button type="button" wire:click="pickTooth({{ $group['tooth'] }})" class="text-xs text-accent hover:underline">Editar</button>
+                                                        <button type="button" wire:click="openEdit({{ $finding->id }})" class="text-xs text-accent hover:underline">Editar</button>
                                                     @endif
                                                     @can('voidFinding', $finding)
                                                         <button type="button" wire:click="openVoid({{ $finding->id }})" class="text-xs text-danger hover:underline">Anular</button>
@@ -1325,7 +1572,7 @@ new #[Layout('layouts.app')] class extends Component
 
                         @if ($tooth !== null)
                             <div class="odo-board mx-auto rounded-lg border border-line p-3">
-                                <x-odontogram.tooth
+                                <x-odontogram.tooth-dual
                                     :number="$tooth"
                                     :arch="$toothArch"
                                     :faces="$paint[$tooth]['faces'] ?? []"
@@ -1459,48 +1706,64 @@ new #[Layout('layouts.app')] class extends Component
                         <details class="rounded-lg border border-line p-3" open>
                             <summary class="cursor-pointer text-sm font-semibold text-ink">Catálogo de hallazgos MINSA</summary>
 
-                            <div class="mt-3 space-y-3">
-                                @if ($brush)
-                                    <p class="rounded-lg bg-accent-50 px-3 py-2 text-xs text-ink-2" role="status">
-                                        @if ($findingCode === null)
-                                            Pincel activo: elige un hallazgo y luego toca las piezas.
-                                        @elseif ($brushable)
-                                            Pincel activo: toca una pieza para registrar «{{ $this->selectedFinding?->name }}».
-                                        @else
-                                            Este hallazgo necesita caras, arcada, otra pieza o siglas. El pincel no aplica.
-                                        @endif
-                                    </p>
-                                @endif
-
-                                @if ($this->recent->isNotEmpty() && trim($catalogSearch) === '')
-                                    <div>
-                                        <p class="field-label">Recientes</p>
-                                        <div class="mt-1 grid gap-2 sm:grid-cols-2">
-                                            @foreach ($this->recent as $item)
-                                                <x-odontogram.finding-card :item="$item" :selected="$findingCode === $item->code" wire:key="recent-{{ $item->code }}" />
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @endif
-
-                                <div class="max-h-96 overflow-y-auto pr-1">
-                                    <div class="grid gap-2 sm:grid-cols-2" aria-label="Hallazgos del catálogo">
-                                        @forelse ($this->catalog as $item)
-                                            <x-odontogram.finding-card :item="$item" :selected="$findingCode === $item->code" wire:key="cat-{{ $item->code }}" />
-                                        @empty
-                                            <p class="py-2 text-sm text-mute sm:col-span-2">Sin resultados. Prueba otra especialidad o borra la búsqueda.</p>
-                                        @endforelse
-                                    </div>
-                                </div>
-
-                                <p class="text-[11px] text-mute">Atajos: / buscar · B pincel · Esc cancelar.</p>
-                            </div>
+                            <x-odontogram.catalog-panel
+                                :items="$catalogItems"
+                                :recent="$recentItems"
+                                :specialties="$specialties"
+                                :specialty="$specialty"
+                                :catalog-search="$catalogSearch"
+                                :finding-code="$findingCode"
+                                :brush="$brush"
+                                :brushable="$brushable"
+                                :selected-finding="$this->selectedFinding"
+                            />
                         </details>
                     @endunless
                 </aside>
             </div>
         @endif
     </div>
+
+    @if ($multiConfirmOpen)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" role="dialog" aria-modal="true" data-testid="odo-multi-confirm" aria-labelledby="odo-multi-title">
+            <div class="card w-full max-w-md p-5">
+                <h3 id="odo-multi-title" class="font-semibold text-ink">Confirmar hallazgo entre piezas</h3>
+                <p class="mt-2 text-sm text-mute">
+                    Piezas {{ $tooth }} y {{ $toothTo }} · {{ $this->selectedFinding?->name }}
+                </p>
+                <div class="mt-4 flex gap-2">
+                    <button type="button" wire:click="confirmMultiMarking" class="btn-primary">Registrar</button>
+                    <button type="button" wire:click="cancelMultiConfirm" class="btn-outline">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    @if ($editFinding)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" role="dialog" aria-modal="true" data-testid="odo-edit-modal" aria-labelledby="odo-edit-title">
+            <div class="card w-full max-w-md p-5">
+                <h3 id="odo-edit-title" class="font-semibold text-ink">Editar hallazgo</h3>
+                <p class="mt-1 text-sm text-ink-2">{{ $editFinding->catalog?->name ?? $editFinding->finding_code }}</p>
+                <p class="text-xs text-mute">{{ \App\Support\OdontogramCanvas::describeFinding($editFinding) }}</p>
+                @if ($editFinding->catalog?->color_rule === 'azul_bueno_rojo_malo')
+                    <p class="field-label mt-4">Estado NTS</p>
+                    <div class="mt-1 grid grid-cols-2 gap-2">
+                        <button type="button" wire:click="editSetCondition('good')" class="btn-outline text-sm">Azul · bueno</button>
+                        <button type="button" wire:click="editSetCondition('bad')" class="btn-outline text-sm">Rojo · malo</button>
+                    </div>
+                @endif
+                <div class="mt-4 flex flex-wrap gap-2">
+                    @if ($editFinding->tooth !== null)
+                        <button type="button" wire:click="editGoToTooth" class="btn-outline text-sm">Ir a la pieza</button>
+                    @endif
+                    @can('voidFinding', $editFinding)
+                        <button type="button" wire:click="openVoid({{ $editFinding->id }})" class="btn-outline text-sm text-danger">Anular</button>
+                    @endcan
+                    <button type="button" wire:click="closeEdit" class="btn-ghost text-sm">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    @endif
 
     @if ($voidFindingId !== null)
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" role="dialog" aria-modal="true" aria-labelledby="odo-void-title">

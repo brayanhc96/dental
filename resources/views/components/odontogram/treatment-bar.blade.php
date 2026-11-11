@@ -3,6 +3,7 @@
     'specialty' => 'todos',
     'brush' => false,
     'readOnly' => false,
+    'canUndo' => false,
 ])
 
 @if (! $readOnly)
@@ -18,7 +19,8 @@
                 <input
                     id="odo-catalog-search"
                     type="search"
-                    wire:model.live.debounce.400ms="catalogSearch"
+                    x-data
+                    x-on:input="$dispatch('catalog-search-sync', { search: $event.target.value })"
                     class="field h-9 min-w-0 flex-1 py-0 text-sm"
                     placeholder="Buscar hallazgo ( / )"
                 />
@@ -32,6 +34,14 @@
                         'bg-accent-50 ring-2 ring-accent' => $brush,
                     ])
                 >Pincel</button>
+                <button
+                    type="button"
+                    wire:click="undoLast"
+                    data-testid="odo-undo"
+                    title="Deshacer último hallazgo"
+                    @disabled(! $canUndo)
+                    class="btn-outline h-9 shrink-0 text-sm disabled:opacity-40"
+                >Deshacer</button>
             </div>
 
             <div class="flex flex-wrap gap-1.5 overflow-x-auto pb-0.5" role="tablist" aria-label="Especialidades del catálogo">

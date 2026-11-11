@@ -528,3 +528,10 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - Archivos tocados: `app/Support/MinsaCatalog.php`, `database/seeders/{DatabaseSeeder,CatalogoMinsaSeeder,ServiceCatalogSeeder}.php`, `resources/views/livewire/pages/patients/odontogram.blade.php`, `resources/views/components/odontogram/treatment-bar.blade.php`, `tests/TestCase.php`. Sin borrados de norma MINSA ni colores.
 - Pendientes vs DentalPin ref: vista dual oclusal+lateral en columna (hoy SVG 40×72 unificado); undo/timeline interactivo; modal edición tratamiento; popup multi-pieza; strip tratamientos globales; filtro catálogo 100 % Alpine sin roundtrip; QA navegador 1440/390 lado a lado referencia.
 - Tests: `vendor/bin/pint --dirty`; `vendor/bin/pest tests/Feature/Odontogram` → **53 passed**. `npm run build`; `php artisan optimize:clear`. Local vacío: `php artisan db:seed --class=CatalogoMinsaSeeder`.
+
+## 2026-11-10 (America/Lima) · Brief A + DemoSeeder merge (`feat/odontograma-dentalpin-ui`)
+
+- Qué hice: merge local `feat/demo-seeder` (53686a9, 14 pacientes + odontogramas llenos); `migrate:fresh --seed` en local; UI DentalPin: `tooth-dual` oclusal+lateral en columna, undo (pila sesión + botón/Ctrl+Z), slider historial interactivo, modal edición (estado NTS / ir a pieza / anular), popup confirmación multi-pieza, strip hallazgos de arcada, catálogo Alpine (búsqueda sin roundtrip; especialidad con entangle), barra con deshacer.
+- Archivos: `tooth-dual`, `catalog-panel`, `global-treatments-strip`, `odontogram.blade.php`, `treatment-bar`, `OdontogramCanvas` (ROW/altura dual), tests odontograma, `docs` merge conflictos. MINSA/colores/roles sin cambio.
+- Pendientes: QA visual 1440/390 vs referencia DentalPin (capturas lado a lado); símbolos pieza completa en vista lateral dual (hoy parcial).
+- Tests: `vendor/bin/pest tests/Feature/Odontogram` **53 passed**; `DemoSeederTest` 2 passed; `npm run build`; `optimize:clear`. Sin push.
