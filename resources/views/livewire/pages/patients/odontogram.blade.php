@@ -6,10 +6,10 @@ use App\Enums\FindingCondition;
 use App\Enums\OdontogramType;
 use App\Models\ClinicalNote;
 use App\Models\MinsaFinding;
-use App\Models\TreatmentPlan;
 use App\Models\Odontogram;
 use App\Models\OdontogramFinding;
 use App\Models\Patient;
+use App\Models\TreatmentPlan;
 use App\Services\OdontogramService;
 use App\Services\PriceResolver;
 use App\Support\Fdi;
@@ -860,6 +860,8 @@ new #[Layout('layouts.app')] class extends Component
         else if ($event.key === 'b' || $event.key === 'B') { $wire.toggleBrush(); }
     "
 >
+    <x-allergy-alert :patient="$patient" />
+
     <header class="odo-head sticky top-0 z-20 mb-4 rounded-xl border border-line bg-card px-4 py-3 shadow-sm">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0 flex-1">

@@ -11,6 +11,7 @@ use Database\Factories\PatientFactory;
 use Illuminate\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -124,31 +125,32 @@ class Patient extends Model implements AuthenticatableContract
             ? $this->medicalHistory
             : $this->medicalHistory()->first();
 
-        if ($history === null) {
-            return [];
-        }
+        $alerts = $this->allergyBannerLines($history);
 
-        $alerts = [];
-
-        if ($history->has_allergies === true) {
-            $alerts[] = filled($history->allergies) ? 'Alergia: '.trim((string) $history->allergies) : 'Alergias';
-        }
-
-        if ($history->takes_anticoagulants === true) {
+        if ($history?->takes_anticoagulants === true) {
             $alerts[] = 'Anticoagulantes';
         }
 
-        if ($history->is_pregnant === true) {
+        if ($history?->is_pregnant === true) {
             $alerts[] = 'Embarazo';
         }
 
-        foreach ($history->conditions ?? [] as $condition) {
-            $label = match ($condition) {
-                'diabetes' => 'Diabetes',
-                'cardiovascular' => 'Cardiopatía',
-                'hypertension' => 'Hipertensión',
-                default => null,
-            };
+        $normalized = $this->loadedConditions();
+
+        if ($normalized->isNotEmpty()) {
+            foreach ($normalized as $condition) {
+                $label = PatientCondition::BANNER[(string) $condition->catalog_key] ?? null;
+
+                if ($label !== null) {
+                    $alerts[] = $label;
+                }
+            }
+
+            return $alerts;
+        }
+
+        foreach ($history?->conditions ?? [] as $condition) {
+            $label = PatientCondition::BANNER[$condition] ?? null;
 
             if ($label !== null) {
                 $alerts[] = $label;
@@ -156,6 +158,57 @@ class Patient extends Model implements AuthenticatableContract
         }
 
         return $alerts;
+    }
+
+    /**
+     * Alergias para cabecera, odontograma y receta: filas normalizadas; si no hay, texto heredado de la anamnesis.
+     * Solo texto de riesgo (agente + severidad), sin reacción ni notas.
+     *
+     * @return list<string>
+     */
+    public function allergyAlerts(): array
+    {
+        $rows = $this->loadedAllergies();
+
+        if ($rows->isNotEmpty()) {
+            return $rows->map(fn (PatientAllergy $allergy): string => $allergy->alertLabel())->values()->all();
+        }
+
+        $history = $this->relationLoaded('medicalHistory') ? $this->medicalHistory : $this->medicalHistory()->first();
+
+        return $history?->has_allergies === true && filled($history->allergies)
+            ? [trim((string) $history->allergies)]
+            : [];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function allergyBannerLines(?MedicalHistory $history): array
+    {
+        $labels = $this->allergyAlerts();
+
+        if ($labels !== []) {
+            return array_map(fn (string $label): string => 'Alergia: '.$label, $labels);
+        }
+
+        return $history?->has_allergies === true ? ['Alergias'] : [];
+    }
+
+    /**
+     * @return Collection<int, PatientAllergy>
+     */
+    private function loadedAllergies(): Collection
+    {
+        return $this->relationLoaded('allergies') ? $this->allergies : $this->allergies()->orderBy('id')->get();
+    }
+
+    /**
+     * @return Collection<int, PatientCondition>
+     */
+    private function loadedConditions(): Collection
+    {
+        return $this->relationLoaded('conditions') ? $this->conditions : $this->conditions()->orderBy('id')->get();
     }
 
     /**
@@ -172,32 +225,39 @@ class Patient extends Model implements AuthenticatableContract
             ? $this->medicalHistory
             : $this->medicalHistory()->first();
 
-        if ($history === null) {
-            return [];
-        }
-
-        $alerts = [];
-
-        if ($history->has_allergies === true && filled($history->allergies)) {
-            $alerts[] = 'Alergias: '.$history->allergies;
-        } elseif ($history->has_allergies === true) {
-            $alerts[] = 'Alergias';
-        }
-
-        if ($history->takes_anticoagulants === true) {
-            $alerts[] = 'Anticoagulantes';
-        }
-
         if ($limited) {
             // Sin clinical.view solo el banner (clinical.alerts.view): nada de diagnósticos ni texto libre.
             return $this->alertBanner();
         }
 
-        if ($history->is_pregnant === true) {
+        $alerts = [];
+        $allergies = $this->allergyAlerts();
+
+        if ($allergies !== []) {
+            $alerts[] = 'Alergias: '.implode(', ', $allergies);
+        } elseif ($history?->has_allergies === true) {
+            $alerts[] = 'Alergias';
+        }
+
+        if ($history?->takes_anticoagulants === true) {
+            $alerts[] = 'Anticoagulantes';
+        }
+
+        if ($history?->is_pregnant === true) {
             $alerts[] = 'Embarazo';
         }
 
-        foreach ($history->conditions ?? [] as $condition) {
+        $normalized = $this->loadedConditions();
+
+        if ($normalized->isNotEmpty()) {
+            foreach ($normalized as $condition) {
+                $alerts[] = (string) $condition->name;
+            }
+
+            return $alerts;
+        }
+
+        foreach ($history?->conditions ?? [] as $condition) {
             if ($condition === 'other' && filled($history->conditions_other)) {
                 $alerts[] = (string) $history->conditions_other;
 
@@ -271,6 +331,38 @@ class Patient extends Model implements AuthenticatableContract
     public function medicalHistory(): HasOne
     {
         return $this->hasOne(MedicalHistory::class);
+    }
+
+    /**
+     * @return HasMany<PatientAllergy, $this>
+     */
+    public function allergies(): HasMany
+    {
+        return $this->hasMany(PatientAllergy::class);
+    }
+
+    /**
+     * @return HasMany<PatientMedication, $this>
+     */
+    public function medications(): HasMany
+    {
+        return $this->hasMany(PatientMedication::class);
+    }
+
+    /**
+     * @return HasMany<PatientCondition, $this>
+     */
+    public function conditions(): HasMany
+    {
+        return $this->hasMany(PatientCondition::class);
+    }
+
+    /**
+     * @return HasMany<PatientEmergencyContact, $this>
+     */
+    public function emergencyContacts(): HasMany
+    {
+        return $this->hasMany(PatientEmergencyContact::class);
     }
 
     /**

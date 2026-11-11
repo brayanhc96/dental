@@ -26,6 +26,7 @@ final class ClinicalPdfService
         return Pdf::loadView('pdf.clinical-document', [
             'title' => $template->name,
             'bodyHtml' => $this->fill($template->body, $this->variables($patient, $professional)),
+            'allergies' => $kind === DocumentKind::Prescription ? $this->allergyLine($patient) : null,
             'legend' => self::LEGEND,
         ])->setPaper('a4')->download($filename);
     }
@@ -37,6 +38,7 @@ final class ClinicalPdfService
         return view('pdf.clinical-document', [
             'title' => $template->name,
             'bodyHtml' => $this->fill($template->body, $this->variables($patient, $professional)),
+            'allergies' => $kind === DocumentKind::Prescription ? $this->allergyLine($patient) : null,
             'legend' => self::LEGEND,
         ])->render();
     }
@@ -133,8 +135,17 @@ TEXT;
             'documento' => trim($patient->document_type->label().' '.$patient->document_number),
             'profesional' => $this->professionalLine($professional),
             'cie10' => $this->cie10Line($patient),
+            'alergias' => $this->allergyLine($patient),
             'fecha' => ClinicClock::today()->format('d/m/Y'),
         ];
+    }
+
+    /** Alergias registradas (agente y severidad) para que el prescriptor las vea en la receta. */
+    private function allergyLine(Patient $patient): string
+    {
+        $allergies = $patient->allergyAlerts();
+
+        return $allergies === [] ? 'Sin alergias registradas' : implode('; ', $allergies);
     }
 
     private function clinicLine(Patient $patient): string

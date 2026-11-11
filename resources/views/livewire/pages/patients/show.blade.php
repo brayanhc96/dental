@@ -172,6 +172,8 @@ new #[Layout('layouts.app')] class extends Component
 
     <div class="mb-4"><x-badge-status :status="$patient->status" /></div>
 
+    <x-allergy-alert :patient="$patient" />
+
     {{-- Pestañas: role=tablist con foco por flechas (manual: Enter o espacio activa). Desplazables en móvil. --}}
     <div role="tablist" aria-label="Secciones de la ficha"
          x-on:keydown.right.prevent="($event.target.nextElementSibling ?? $el.firstElementChild).focus()"

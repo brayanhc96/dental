@@ -226,3 +226,36 @@ Estimación honesta: M0–M6 son el núcleo de la pasada; M7–M9 y PDFs según 
   2. `vendor/bin/pest tests/Feature/Odontogram tests/Unit/OdontogramBudgetPreviewTest.php tests/Unit/OdontogramCanvasTest.php tests/Feature/Budget`
   3. `vendor/bin/phpstan analyse`
   4. `git add app/Services/TreatmentOdontogramSync.php tests/Feature/Odontogram/TreatmentItemOdontogramEvolutionTest.php docs/ia/CLAUDE-LOG.md docs/ia/TAREAS.md docs/ia/BRIEF-F1-ODONTOGRAMA.md` y luego `git commit -m "fix(odontograma): pasada Fable F1"`. Sin push ni merge.
+
+## 2026-11-10 (America/Lima) · BRIEF I — Antecedentes clínicos normalizados (`feat/port-patients-clinical`)
+
+- Qué hice: 4 tablas normalizadas (alergias con agente/severidad/reacción, medicación actual, enfermedades/condiciones, contactos de emergencia), con `clinic_id`, soft delete y `created_by/updated_by`. Servicio con permisos, validación y auditoría. UI en la historia clínica con listas editables. Alerta roja de alergias en la ficha del paciente, la historia clínica, el odontograma y la receta PDF.
+- Migraciones nuevas: `2026_11_10_160000_create_patient_clinical_background_tables.php`. Crea las 4 tablas y **copia** una vez los datos heredados de `medical_histories` (`allergies` si `has_allergies`, `current_medications`, `conditions` + `conditions_other`). No toca ni borra las columnas heredadas; `down()` solo borra las tablas nuevas.
+- Permisos nuevos: **ninguno**. Se reutilizan: ver/montar = `clinical.view`, escribir = `clinical.edit` (policy `editClinical`), alerta = `clinical.alerts.view` o `clinical.view` (policy `viewAlerts`). Seeder sin cambios.
+- Archivos creados:
+  - `database/migrations/2026_11_10_160000_create_patient_clinical_background_tables.php`
+  - `app/Enums/AllergySeverity.php`
+  - `app/Models/PatientAllergy.php`, `PatientMedication.php`, `PatientCondition.php`, `PatientEmergencyContact.php`
+  - `app/Services/PatientBackgroundService.php` (save/remove genérico por tipo)
+  - `resources/views/livewire/pages/patients/background.blade.php` (componente Volt incrustado)
+  - `resources/views/components/allergy-alert.blade.php`
+  - `tests/Feature/Patients/PatientBackgroundTest.php` (12 tests)
+- Archivos modificados: `app/Models/Patient.php` (relaciones `allergies/medications/conditions/emergencyContacts`, `allergyAlerts()`, `alertBanner()` y `medicalAlerts()` leen filas nuevas), `resources/views/livewire/pages/patients/{clinical,show,odontogram}.blade.php` (alerta + componente), `app/Services/ClinicalPdfService.php` y `resources/views/pdf/clinical-document.blade.php` (recuadro «ALERGIAS» solo en receta; variable de plantilla `{{alergias}}`).
+- Decisiones y por qué:
+  - **Sin duplicar:** si el paciente tiene filas nuevas, esas mandan; si no, el modelo cae al texto heredado (`allergies`, `conditions`). Así los tests y datos anteriores siguen igual y no se muestra dos veces. Las columnas heredadas quedan como respaldo (no se borran: `SEGURIDAD-EDICION`).
+  - **Banner de recepción (Ley 29733, mínimo necesario):** solo agente + severidad de alergia y las 3 condiciones de riesgo (por `catalog_key`). La reacción, las notas y las condiciones de texto libre no salen sin `clinical.view`.
+  - Auditoría guarda solo tipo e id de la fila, nunca el contenido clínico.
+  - `guarded = ['id']` (con `clinic_id` asignable) para que el servicio fije la clínica del paciente.
+  - Los contactos de emergencia son distintos del apoderado de `patients.guardian_*` (menores); no se migró.
+- Pendientes / dudas:
+  - La plantilla de receta ya guardada en BD no trae `{{alergias}}`; el recuadro rojo se imprime igual por la vista del PDF. Si la clínica quiere la línea dentro del texto, que edite su plantilla.
+  - Menú lateral: sin pantalla nueva (va dentro de Historia clínica), no se agregó entrada.
+  - `show.blade.php` (pestaña Antecedentes) aún muestra solo `medical_histories` heredado para «Alergias/Condiciones»; conviene migrarla a las filas nuevas (Cursor, UI).
+  - `docs/coordinacion/MODELO-DATOS.md` sin actualizar (añadir las 4 tablas).
+- Cómo probar: `vendor/bin/pest tests/Feature/Patients tests/Feature/Pdf`; a mano: entrar como `admin@consultorio.test`, abrir un paciente → Historia clínica → «Agregar» en Alergias; ver el recuadro rojo en la ficha, el odontograma y `Receta PDF`.
+- UI: **NO VERIFICADO** visualmente (sin servidor ni capturas).
+- Tests: **NO VERIFICADO**. No corrí pint, Pest ni migraciones. Comandos pendientes, en orden:
+  1. `php artisan migrate`
+  2. `vendor/bin/pint app/Models app/Services/PatientBackgroundService.php app/Services/ClinicalPdfService.php app/Enums/AllergySeverity.php database/migrations tests/Feature/Patients`
+  3. `vendor/bin/pest tests/Feature/Patients tests/Feature/Pdf tests/Feature/Odontogram`
+  4. `git add app database resources tests docs/ia` y `git commit -m "feat(patients): antecedentes clínicos normalizados"`. Sin push ni merge.

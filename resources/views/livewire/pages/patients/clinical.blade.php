@@ -143,6 +143,10 @@ new #[Layout('layouts.app')] class extends Component
         <p class="mb-4 rounded-lg border border-ok/30 bg-ok-50 px-4 py-2 text-sm text-ink" role="status">{{ session('status') }}</p>
     @endif
 
+    <div class="mb-6">
+        <livewire:pages.patients.background :patient="$patient" />
+    </div>
+
     @can('create', App\Models\ClinicalNote::class)
         <section class="card mb-6 p-5">
             <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Nueva nota</h2>
