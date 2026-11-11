@@ -58,7 +58,7 @@ final class OdontogramBudgetPreview
             $place = OdontogramCanvas::describeFinding($finding);
 
             $lines[] = [
-                'label' => ($finding->catalog?->name ?? $finding->finding_code)
+                'label' => ($finding->catalog !== null ? $finding->catalog->name : $finding->finding_code)
                     .($service !== null ? ' · '.$service->name : ''),
                 'detail' => $place,
                 'amount' => $money !== null ? 'S/ '.(string) $money : null,
@@ -95,15 +95,10 @@ final class OdontogramBudgetPreview
             return false;
         }
 
-        if ($finding->condition === FindingCondition::Good) {
-            return false;
-        }
-
-        if ($finding->condition === FindingCondition::Bad) {
-            return true;
-        }
-
-        return $finding->catalog?->color_rule === 'siempre_rojo';
+        return match ($finding->condition) {
+            FindingCondition::Good => false,
+            FindingCondition::Bad => true,
+        };
     }
 
     /** @return list<string> */

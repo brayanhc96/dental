@@ -151,7 +151,7 @@ final class TreatmentOdontogramSync
 
         if ($origin === FindingOrigin::Surface) {
             $surfaces = $source->origin === FindingOrigin::Surface && ! empty($source->surfaces)
-                ? array_values($source->surfaces)
+                ? $source->surfaces
                 : ToothFdi::parse($item->tooth_fdi)['surfaces'];
 
             if ($surfaces === []) {

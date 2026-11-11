@@ -26,6 +26,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'portal.manage', 'patient_update_requests.review', 'portal_codes.deliver',
         'users.manage', 'audit.view',
         'display_screens.manage',
+        'periodontogram.view', 'periodontogram.edit',
     ];
 
     public function run(): void
@@ -41,6 +42,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'patients.view', 'patients.update',
             'clinical.view', 'clinical.edit',
             'odontogram.edit', 'odontogram.void_finding', 'odontogram.close',
+            'periodontogram.view', 'periodontogram.edit',
             'plans.view', 'plans.manage', 'quotes.view', 'quotes.manage', 'quotes.send', 'quotes.accept',
             'appointments.view_own', 'appointments.manage',
             'reports.view_own',
@@ -58,6 +60,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'patients.view', 'plans.view', 'quotes.view',
             'clinical.alerts.view',
             'odontogram.view', // solo lectura del odontograma (decisión 2026-10-10); sin odontogram.edit
+            'periodontogram.view', // solo lectura del periodontograma (Brief L); sin periodontogram.edit
             'appointments.view_own', 'appointments.view_all', 'appointments.manage',
         ]);
 

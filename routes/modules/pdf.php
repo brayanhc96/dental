@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ClinicalPdfController;
 use App\Http\Controllers\OdontogramMinsaPdfController;
+use App\Http\Controllers\PeriodontogramPdfController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
@@ -11,4 +12,6 @@ Route::middleware('auth')->group(function () {
         ->name('patients.consent.pdf');
     Route::get('pacientes/{patient}/odontograma/{odontogram}/pdf-minsa', OdontogramMinsaPdfController::class)
         ->name('patients.odontogram.minsa-pdf');
+    Route::get('pacientes/{patient}/periodontograma/{snapshot}/pdf', PeriodontogramPdfController::class)
+        ->name('patients.periodontogram.pdf');
 });

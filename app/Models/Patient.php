@@ -319,6 +319,16 @@ class Patient extends Model implements AuthenticatableContract
     }
 
     /**
+     * Exámenes periodontales (Brief L). Independientes del odontograma MINSA.
+     *
+     * @return HasMany<PeriodontogramSnapshot, $this>
+     */
+    public function periodontogramSnapshots(): HasMany
+    {
+        return $this->hasMany(PeriodontogramSnapshot::class);
+    }
+
+    /**
      * @return HasMany<Payment, $this>
      */
     public function payments(): HasMany

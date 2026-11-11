@@ -13,6 +13,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property Money $discount_amount
  * @property Money $line_total
  * @property int $quantity
+ * @property int|null $odontogram_finding_id
+ * @property int|null $plan_item_id
+ * @property int|null $service_id
+ * @property int|null $tooth
+ * @property string $description
+ * @property int $sort_order
  */
 class QuoteItem extends Model
 {

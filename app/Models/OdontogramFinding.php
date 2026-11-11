@@ -8,6 +8,17 @@ use App\Models\Concerns\BelongsToClinic;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property FindingCondition $condition
+ * @property FindingOrigin $origin
+ * @property list<string>|null $surfaces
+ * @property int|null $tooth
+ * @property int|null $tooth_to
+ * @property string|null $finding_code
+ * @property string|null $abbreviation
+ * @property string|null $arch
+ * @property MinsaFinding|null $catalog
+ */
 class OdontogramFinding extends Model
 {
     use BelongsToClinic;

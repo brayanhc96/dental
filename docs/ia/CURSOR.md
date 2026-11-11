@@ -513,3 +513,10 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - Decisiones: norma MINSA/colores/roles sin cambio; asistente ve odontograma; PDF solo con historia clínica.
 - Pendientes: 6C/6D/6F, QA visual; en Windows correr Pest desde `subst X:` (ruta `D:\dev` rompe Pest).
 - Tests: con MySQL + `subst X:` → `vendor/bin/pest tests/Feature/Odontogram/OdontogramHistoryEvolutionTest.php` **4 passed**. Suite completa odontograma **NO VERIFICADA** en batch (Pest/Windows). `pint` OK.
+
+## 2026-11-10 (America/Lima) · Brief L cierre periodontograma (`feat/port-periodontogram`)
+
+- Qué hice: revisé y cerré el port Brief L (migración snapshots, servicio, Volt panel en ficha, PDF, permisos `periodontogram.view`/`periodontogram.edit`, 4 archivos Pest). Sin tocar norma MINSA, colores ni roles renombrados.
+- Ajustes de cierre: PHPStan (PHPDoc `OdontogramFinding`/`QuoteItem`, tipos en PDF/servicio, `OdontogramBudgetPreview::countsForBudget` con `match`, baseline vacío). Tests: `ClinicContext::set(1)` tras jobs en testing; precio `CIR-EXO` en `ServiceCatalogSeeder`; `BudgetPageTest` anula precio solo en el caso «sin precio».
+- Tests: `vendor/bin/pint`; `phpstan analyse --memory-limit=1G`; `php artisan test --parallel` → **435 passed** (42 periodontograma).
+- Commit: `feat(periodontogram): Brief L snapshots, UI, PDF y tests` en `feat/port-periodontogram`. Sin push ni merge.

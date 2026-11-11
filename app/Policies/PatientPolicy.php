@@ -49,6 +49,12 @@ class PatientPolicy
         return $user->can('clinical.view') || $user->can('odontogram.view');
     }
 
+    /** Periodontograma (Brief L): lectura para asistente (periodontogram.view); escritura en PeriodontogramSnapshotPolicy. */
+    public function viewPeriodontogram(User $user, Patient $patient): bool
+    {
+        return $user->can('periodontogram.view') || $user->can('periodontogram.edit');
+    }
+
     public function viewClinical(User $user, Patient $patient): bool
     {
         return $user->can('clinical.view');

@@ -4,6 +4,7 @@ use App\Enums\Dentition;
 use App\Enums\UserRole;
 use App\Models\Patient;
 use App\Models\Service;
+use App\Models\ServicePrice;
 use App\Models\User;
 use App\Services\OdontogramService;
 use Database\Seeders\CatalogoMinsaSeeder;
@@ -99,6 +100,9 @@ test('el asistente ve el presupuesto sin montos', function () {
 test('hallazgo sin precio avisa y el manual entra con servicio del catálogo', function () {
     $dentist = User::factory()->create()->assignRole(UserRole::Dentist->value);
     $this->actingAs($dentist);
+    ServicePrice::query()
+        ->where('service_id', Service::query()->where('code', 'CIR-EXO')->value('id'))
+        ->update(['price' => null]);
     $patient = Patient::factory()->create(['birth_date' => '1990-01-01']);
     $chart = app(OdontogramService::class)->openInitial($patient, Dentition::Adult);
     app(OdontogramService::class)->recordFinding($chart, [

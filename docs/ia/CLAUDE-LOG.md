@@ -226,3 +226,75 @@ Estimación honesta: M0–M6 son el núcleo de la pasada; M7–M9 y PDFs según 
   2. `vendor/bin/pest tests/Feature/Odontogram tests/Unit/OdontogramBudgetPreviewTest.php tests/Unit/OdontogramCanvasTest.php tests/Feature/Budget`
   3. `vendor/bin/phpstan analyse`
   4. `git add app/Services/TreatmentOdontogramSync.php tests/Feature/Odontogram/TreatmentItemOdontogramEvolutionTest.php docs/ia/CLAUDE-LOG.md docs/ia/TAREAS.md docs/ia/BRIEF-F1-ODONTOGRAMA.md` y luego `git commit -m "fix(odontograma): pasada Fable F1"`. Sin push ni merge.
+
+## 2026-11-10 (America/Lima) · Brief L — Periodontograma (`feat/port-periodontogram`)
+
+- Qué hice: port del periodontograma de DentalPin. Diseño propio en Laravel, sin copiar código.
+  - Un examen por fecha (snapshot). Estados: borrador y cerrado. Un solo borrador por paciente. Abrir es idempotente.
+  - 6 sitios por pieza (MV, V, DV, ML, L, DL). Por sitio: PS, MG, sangrado, placa y supuración. El NIC se calcula como PS + MG.
+  - Por pieza: estado (presente, ausente o implante), movilidad de Miller (0–3), furca vestibular y lingual (0/I/II/III), pronóstico y encía queratinizada.
+  - Al abrir, las piezas ausentes (`pieza_ausente`, `edentulo_total`) e implantes (`implante_dental`) se leen del odontograma vigente. El odontograma no se modifica.
+  - Índices: BoP %, IP % (denominador 6 × piezas presentes), sitios PS ≥ 4 mm, piezas PS ≥ 5 mm, NIC medio y supuración. Se calculan en vivo en el borrador y se congelan al cerrar.
+  - Comparación entre exámenes: diferencia de índices y sitios que empeoraron o mejoraron.
+  - PDF A4 horizontal.
+  - Pestaña «Periodontograma» en la ficha del paciente.
+  - UI: grilla por arcada con gráfico SVG por cara (margen gingival, fondo de bolsa y línea punteada del examen comparado).
+  - Captura por teclado: flechas y Enter para moverse; b, p y s para sangrado, placa y supuración. Al escribir el PS se salta al siguiente sitio.
+- Archivos creados:
+  - `database/migrations/2026_11_10_160000_create_periodontogram_tables.php`
+  - `app/Enums/PeriodontogramStatus.php`, `app/Enums/PerioPrognosis.php`
+  - `app/Models/PeriodontogramSnapshot.php`, `PeriodontogramTooth.php`, `PeriodontogramSite.php`
+  - `app/Policies/PeriodontogramSnapshotPolicy.php`
+  - `app/Services/PeriodontogramService.php`, `app/Services/PeriodontogramPdfService.php`
+  - `app/Support/PeriodontalIndices.php`, `app/Support/PeriodontalChart.php`
+  - `app/Http/Controllers/PeriodontogramPdfController.php`
+  - `resources/views/livewire/patients/periodontogram-panel.blade.php` (Volt), `resources/views/pdf/periodontogram.blade.php`
+  - Tests en `tests/Feature/Periodontogram/`: `PeriodontogramServiceTest.php`, `PeriodontogramPanelTest.php`, `PeriodontogramPdfTest.php`, `PeriodontalMathTest.php`
+- Archivos modificados:
+  - `app/Models/Patient.php`: relación `periodontogramSnapshots()`.
+  - `app/Policies/PatientPolicy.php`: `viewPeriodontogram`.
+  - `database/seeders/RolesAndPermissionsSeeder.php`: 2 permisos nuevos.
+  - `tests/Feature/RolesAndPermissionsTest.php`: conteo de permisos de 45 a 47.
+  - `resources/views/livewire/pages/patients/show.blade.php`: pestaña nueva.
+  - `routes/modules/pdf.php`: ruta del PDF.
+  - Esta bitácora y `docs/ia/TAREAS.md`.
+  - Sin borrados. No se tocó la norma NTS 188 del odontograma, sus colores ni los roles existentes.
+- Migraciones nuevas (1): `2026_11_10_160000_create_periodontogram_tables`, con 3 tablas:
+  - `periodontogram_snapshots`: `clinic_id`, `patient_id`, `status`, `draft_marker`, `recorded_on`, `recorded_by`, `closed_at`, `closed_by`, `notes`, `indices` JSON. Unique `(patient_id, draft_marker)`.
+  - `periodontogram_teeth`: unique `(snapshot_id, tooth_number)`.
+  - `periodontogram_sites`: unique `(snapshot_id, tooth_number, site_code)`.
+  - Todas con `clinic_id` y scope `BelongsToClinic`. Tiene `down()`.
+- Permisos nuevos (los existentes no se renombraron):
+  - `periodontogram.view`: odontólogo y asistente.
+  - `periodontogram.edit`: odontólogo.
+  - Admin vía `Gate::before`. Recepción no tiene ninguno.
+  - El PDF además exige `clinical.view`, igual que el PDF MINSA, así que el asistente ve la pantalla pero no descarga.
+- Ruta nueva: `GET pacientes/{patient}/periodontograma/{snapshot}/pdf` → `patients.periodontogram.pdf`. Da 404 si el examen no es de ese paciente o de esa clínica. Audita `clinical_record.viewed` con `format=pdf_periodontogram`.
+- Auditoría: `periodontogram.opened`, `periodontogram.closed` (con índices) y `periodontogram.discarded`. No se audita cada tecla.
+- Decisiones y por qué:
+  - Snapshots con `draft_marker` en lugar de índice único parcial (MySQL no lo tiene). Es el mismo patrón que `odontograms.active_marker`.
+  - El NIC medio se calcula solo sobre los sitios con PS y MG. DentalPin divide entre todos los sitios teóricos, lo que subestima el NIC en exámenes parciales.
+  - BoP e IP usan como denominador 6 × piezas presentes (criterio de DentalPin). El implante cuenta como pieza presente.
+  - Solo dentición permanente (11–48). La furca se registra por cara (V/L), no por raíz.
+  - No hay entrada en el menú lateral: no es una pantalla nueva, es una pestaña dentro de la ficha (como Plan o Galería).
+- Cómo probar:
+  1. `php artisan migrate`
+  2. `php artisan db:seed --class=RolesAndPermissionsSeeder` (agrega los 2 permisos)
+  3. Entrar como `admin@consultorio.test` → Pacientes → ficha → pestaña «Periodontograma» → «Nuevo examen».
+  4. Cargar PS y MG con el teclado y marcar sangrado con `b`. Cerrar el examen, abrir otro y comparar en «Comparar con otro examen». Descargar el PDF.
+  5. Probar con un paciente que tenga piezas ausentes o implantes en el odontograma: deben aparecer grises o con «IMP».
+- Pendientes:
+  - El PDF no incluye el gráfico SVG (DomPDF no lo dibuja de forma fiable); solo tablas.
+  - No hay dentición decidua ni mixta.
+  - No hay furca por raíz (M/D/V).
+  - No hay atajo para copiar el examen anterior.
+  - No hay exportación a Excel.
+  - El ancho de la grilla en móvil (390 px) usa scroll horizontal dentro de la tarjeta; falta revisarlo con capturas.
+- UI: **NO VERIFICADO**. No corrí servidor ni Playwright (el brief no permite comandos), así que no hay capturas a 1440 ni 390 px. Falta revisar: contraste de la grilla, foco del teclado y el SVG alineado con las columnas.
+- Tests: **NO VERIFICADO**. No corrí comandos. El coordinador debe correr, en orden:
+  1. `vendor/bin/pint`
+  2. `php artisan migrate`
+  3. `vendor/bin/pest tests/Feature/Periodontogram tests/Feature/RolesAndPermissionsTest.php tests/Feature/Patients`
+  4. `php artisan test`
+  5. `vendor/bin/phpstan analyse`
+  6. Commit sin push.

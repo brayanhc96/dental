@@ -28,6 +28,7 @@ final class OdontogramMinsaPdfService
         $paint = OdontogramCanvas::paint($findings);
         $rows = OdontogramCanvas::rows($odontogram->dentition, $paint['spans']);
         $clinic = Clinic::query()->find($odontogram->clinic_id);
+        $timezone = ($clinic !== null && $clinic->timezone !== '') ? $clinic->timezone : 'America/Lima';
         $professional = User::query()->find($odontogram->opened_by);
 
         return [
@@ -38,7 +39,7 @@ final class OdontogramMinsaPdfService
             'paint' => $paint['teeth'],
             'specificationLines' => $this->specificationLines($findings),
             'professional' => $professional,
-            'printedAt' => now()->timezone($clinic?->timezone ?? 'America/Lima'),
+            'printedAt' => now()->timezone($timezone),
         ];
     }
 
@@ -63,7 +64,7 @@ final class OdontogramMinsaPdfService
         $lines = [];
 
         foreach ($findings as $finding) {
-            $name = $finding->catalog?->name ?? $finding->finding_code;
+            $name = $finding->catalog !== null ? $finding->catalog->name : (string) $finding->finding_code;
             $location = $this->locationLabel($finding);
             $sigla = $finding->abbreviation ? ' · '.$finding->abbreviation : '';
             $condition = $finding->condition->label();

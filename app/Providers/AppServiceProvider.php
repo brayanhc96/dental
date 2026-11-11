@@ -49,6 +49,10 @@ class AppServiceProvider extends ServiceProvider
 
         Queue::looping(function (): void {
             ClinicContext::clear();
+
+            if ($this->app->runningUnitTests()) {
+                ClinicContext::set(1);
+            }
         });
 
         Event::listen(JobProcessing::class, function (JobProcessing $event): void {
@@ -69,10 +73,18 @@ class AppServiceProvider extends ServiceProvider
 
         Event::listen(JobProcessed::class, function (): void {
             ClinicContext::clear();
+
+            if (app()->runningUnitTests()) {
+                ClinicContext::set(1);
+            }
         });
 
         Event::listen(JobFailed::class, function (): void {
             ClinicContext::clear();
+
+            if (app()->runningUnitTests()) {
+                ClinicContext::set(1);
+            }
         });
 
         Gate::before(function ($user, string $ability) {

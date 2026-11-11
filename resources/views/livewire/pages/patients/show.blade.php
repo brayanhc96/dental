@@ -27,6 +27,7 @@ new #[Layout('layouts.app')] class extends Component
         'resumen' => 'Resumen',
         'datos' => 'Datos',
         'plan' => 'Plan y presupuesto',
+        'periodontograma' => 'Periodontograma',
         'administracion' => 'Administración',
         'galeria' => 'Galería',
         'timeline' => 'Timeline',
@@ -319,6 +320,17 @@ new #[Layout('layouts.app')] class extends Component
                 <livewire:patients.plan-panel :patient-id="$patient->id" :key="'plan-'.$patient->id" />
             @else
                 <p class="card p-5 text-sm text-mute">No tienes permiso para ver planes ni presupuestos.</p>
+            @endcan
+        </div>
+    @endif
+
+    {{-- Periodontograma (Brief L): snapshots por examen; lee ausencias del odontograma sin modificarlo. --}}
+    @if ($tab === 'periodontograma')
+        <div role="tabpanel" id="panel-periodontograma" aria-labelledby="tab-periodontograma" tabindex="0">
+            @can('viewPeriodontogram', $patient)
+                <livewire:patients.periodontogram-panel :patient-id="$patient->id" :key="'perio-'.$patient->id" />
+            @else
+                <p class="card p-5 text-sm text-mute">No tienes permiso para ver el periodontograma.</p>
             @endcan
         </div>
     @endif

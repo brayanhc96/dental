@@ -54,7 +54,7 @@ class ServiceCatalogSeeder extends Seeder
             ['END-RET', 'Retratamiento de conductos', 'Endodoncia', ChargeMode::PerTooth, 120, null, false, null, null],
             ['END-PUL', 'Pulpotomía', 'Endodoncia', ChargeMode::PerTooth, 45, null, false, null, null],
             ['END-PEC', 'Pulpectomía', 'Endodoncia', ChargeMode::PerTooth, 60, null, false, null, null],
-            ['CIR-EXO', 'Exodoncia simple', 'Cirugía', ChargeMode::PerTooth, 45, null, false, null, null],
+            ['CIR-EXO', 'Exodoncia simple', 'Cirugía', ChargeMode::PerTooth, 45, '120.00', false, null, null],
             ['CIR-EXO-RR', 'Exodoncia de remanente radicular', 'Cirugía', ChargeMode::PerTooth, 60, null, false, null, null],
             ['CIR-TER', 'Exodoncia de tercer molar', 'Cirugía', ChargeMode::PerTooth, 90, null, false, null, null],
             ['PRO-COR', 'Corona', 'Prótesis', ChargeMode::PerTooth, 90, null, false, null, null],

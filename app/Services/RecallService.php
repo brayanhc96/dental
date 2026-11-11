@@ -229,7 +229,8 @@ final class RecallService
         return ClinicContext::run($clinicId, function () use ($clinicId): int {
             $sequence = app(RecallSequence::class);
             $today = ClinicClock::today();
-            $months = (int) (Clinic::query()->find($clinicId)?->default_recall_months ?? 6);
+            $clinic = Clinic::query()->find($clinicId);
+            $months = (int) ($clinic !== null ? ($clinic->default_recall_months ?? 6) : 6);
             $active = array_map(fn (RecallStatus $s) => $s->value, RecallStatus::active());
 
             $due = $sequence->candidates($months, $today)
