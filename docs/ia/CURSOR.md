@@ -513,3 +513,11 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - Decisiones: norma MINSA/colores/roles sin cambio; asistente ve odontograma; PDF solo con historia clínica.
 - Pendientes: 6C/6D/6F, QA visual; en Windows correr Pest desde `subst X:` (ruta `D:\dev` rompe Pest).
 - Tests: con MySQL + `subst X:` → `vendor/bin/pest tests/Feature/Odontogram/OdontogramHistoryEvolutionTest.php` **4 passed**. Suite completa odontograma **NO VERIFICADA** en batch (Pest/Windows). `pint` OK.
+
+## 2026-11-10 (America/Lima) · brief J agenda ICS/QR (`feat/port-agenda-ics-qr`)
+
+- Qué hice: cierre del WIP `318b74b` — ICS por cita, feed revocable (`calendar_feed_tokens`), check-in QR firmado → sala de espera, leyenda colores por estado; fix test catálogo Spatie **46** por permiso nuevo `agenda.feeds.manage`.
+- Archivos tocados: `tests/Feature/RolesAndPermissionsTest.php`, `INICIO-SESION.md`, bitácora.
+- Decisiones: sin cambio MINSA/colores/roles; QR sin librería extra (enlace firmado + vista `appointments/qr`). Implementación base ya en WIP (controllers, `IcsService`, `CheckInQrService`, migración, `AgendaIcsQrTest`).
+- Pendientes: QR SVG si se quiere imagen escaneable; vista sillón diaria tipo DentalPin más allá de `colorBy`; suite completa gate.
+- Tests: `php artisan test tests/Feature/Appointments tests/Feature/RolesAndPermissionsTest.php` → **32 passed**. `vendor/bin/pint --test` OK. Sin push ni merge.

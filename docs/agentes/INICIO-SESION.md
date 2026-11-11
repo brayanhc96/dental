@@ -26,15 +26,15 @@ Nueva cuenta Cursor o perfil Windows (reinstalar hooks/skills): [`CURSOR-NUEVO-U
 
 | Campo | Valor |
 |-------|--------|
-| **Actualizado** | 2026-11-10 (America/Lima) — P2 budget en `feat/port-budget` (sin push). |
+| **Actualizado** | 2026-11-10 (America/Lima) — brief J agenda ICS/QR cerrado en `feat/port-agenda-ics-qr` (sin push). |
 | **Modelo réplica (oleadas 9–10)** | **Composer 2.5** (pedido humano 2026-10-11). F1-18 en kanban solo histórico «Haiku Oleada 3a»; corregido. |
-| **Rama de trabajo** | `feat/port-budget` (desde `feat/port-recalls`; sin push) |
-| **Último commit** | P2 budget (este chat); P1 recalls en `feat/port-recalls`; portal `3a706cc`. |
-| **Gate réplica** | **349** tests (gate 10). Budget Pest **29** passed 2026-11-10. |
+| **Rama de trabajo** | `feat/port-agenda-ics-qr` (desde merge recalls+budget+odontograma; sin push) |
+| **Último commit** | Brief J: ICS + QR check-in + feeds; fix conteo permisos 46. |
+| **Gate réplica** | Agenda **27** + `RolesAndPermissionsTest` **5** OK (2026-11-10). Suite completa no corrida en este cierre. |
 | **Kanban en curso** | — |
-| **Kanban en revisión** | M12B portal MVP; oleadas réplica 0–10; P1 recalls; P2 budget |
-| **Working tree** | commit P2 en `feat/port-budget` |
-| **Retomar mañana** | P3 siguiente brief; merge/smoke `main` (humano); odontograma otro chat |
+| **Kanban en revisión** | brief J agenda ICS/QR; M12B portal; P1 recalls; P2 budget; odontograma-100 |
+| **Working tree** | limpio tras cierre brief J |
+| **Retomar mañana** | siguiente brief réplica; merge/smoke `main` (humano) |
 
 ### Ya hecho (no rehacer)
 
