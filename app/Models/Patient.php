@@ -281,6 +281,12 @@ class Patient extends Model implements AuthenticatableContract
         return $this->hasMany(PatientFile::class);
     }
 
+    /** @return HasMany<Prescription, $this> */
+    public function prescriptions(): HasMany
+    {
+        return $this->hasMany(Prescription::class)->orderByDesc('id');
+    }
+
     /**
      * @return BelongsTo<User, $this>
      */

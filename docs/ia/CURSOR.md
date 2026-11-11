@@ -506,6 +506,14 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - Decisiones: permisos Spatie existentes (`quotes.manage` / `send` / `accept`). Dinero decimal intacto. Firma = click + nombre, hash SHA-256 de número|versión|total. Código DentalPin no copiado (BSL). Odontograma MINSA y roles sin tocar.
 - Pendientes: firma desde portal paciente; PDF de presupuesto; envío real.
 - Tests: `vendor/bin/pint --dirty`; `php artisan test tests/Feature/Budget` → 29 passed. Sin push ni merge.
+## 2026-11-10 (America/Lima) · C Recetas + catálogo (`feat/port-prescriptions`)
+
+- Qué hice: entidad `prescriptions` + `prescription_items`, catálogo `medication_catalog` (56 ítems PE en `database/data/dental_medications_pe.json`), `prescription_templates` (4 plantillas rápidas). Pestaña **Recetas** en ficha paciente (`prescriptions-panel`): borrador/editar/emitir/anular, buscador catálogo, PDF emitido vía `ClinicalPdfService::downloadPrescription` (COP, alerta alergias). Permisos `prescriptions.view` / `prescriptions.issue` (`PrescriptionsPermissionsSeeder`). Ruta `prescriptions.pdf`.
+- Archivos clave: migración `2026_11_10_160000_create_prescriptions_tables.php`, `PrescriptionService`, `PrescriptionPolicy`, `PrescriptionPdfController`, seeders catálogo/plantillas, tests `tests/Feature/Prescriptions/PrescriptionFlowTest.php`.
+- Decisiones: receta emitida inmutable (anular, no borrar). Plantilla PDF en blanco (`patients.prescription.pdf`) se mantiene; flujo principal es receta con ítems. Odontograma MINSA y roles base sin tocar.
+- Pendientes: enlace opcional cita/evolución al crear receta desde atención; administración catálogo en configuración; firma digital/scanner; PDF almacenado en `pdf_path` (ahora solo descarga bajo demanda).
+- Tests: `vendor/bin/pint --dirty`; `php artisan migrate --force`; `vendor/bin/pest tests/Feature/Prescriptions` → **5 passed**. Sin push ni merge.
+
 ## 2026-11-10 (America/Lima) · O1 odontograma 100 % (`feat/odontograma-100`)
 
 - Qué hice: inventario `docs/ia/ODONTOGRAMA-PENDIENTES.md`; pestañas Historial (comparación + timeline + leyenda), Evolución (notas), enlaces plan formal; ruta PDF MINSA y botón imprimir; cable `TreatmentOdontogramSync` en `setItemStatus(Done)`; helpers `findingCodesForService` / `resultFindingForService`; `tests/CreatesApplication.php`; PDF exige `viewClinical`.

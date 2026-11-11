@@ -1,0 +1,506 @@
+[
+    {
+        "generic_name": "Amoxicilina",
+        "form": "cápsula",
+        "concentration": "500 mg",
+        "suggested_dose": "1 cápsula",
+        "route": "Oral",
+        "suggested_frequency": "cada 8 horas",
+        "suggested_duration": "7 días"
+    },
+    {
+        "generic_name": "Amoxicilina + ácido clavulánico",
+        "form": "tableta",
+        "concentration": "875\/125 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 12 horas",
+        "suggested_duration": "7 días"
+    },
+    {
+        "generic_name": "Penicilina V",
+        "form": "tableta",
+        "concentration": "500 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 6 horas",
+        "suggested_duration": "7 días"
+    },
+    {
+        "generic_name": "Metronidazol 250 mg",
+        "form": "tableta",
+        "concentration": "250 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 8 horas",
+        "suggested_duration": "7 días"
+    },
+    {
+        "generic_name": "Metronidazol 500 mg",
+        "form": "tableta",
+        "concentration": "500 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 8 horas",
+        "suggested_duration": "7 días"
+    },
+    {
+        "generic_name": "Azitromicina",
+        "form": "tableta",
+        "concentration": "500 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "1 vez al día",
+        "suggested_duration": "3 días"
+    },
+    {
+        "generic_name": "Claritromicina",
+        "form": "tableta",
+        "concentration": "500 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 12 horas",
+        "suggested_duration": "7 días"
+    },
+    {
+        "generic_name": "Clindamicina",
+        "form": "cápsula",
+        "concentration": "300 mg",
+        "suggested_dose": "1 cápsula",
+        "route": "Oral",
+        "suggested_frequency": "cada 8 horas",
+        "suggested_duration": "7 días"
+    },
+    {
+        "generic_name": "Cefalexina",
+        "form": "cápsula",
+        "concentration": "500 mg",
+        "suggested_dose": "1 cápsula",
+        "route": "Oral",
+        "suggested_frequency": "cada 6 horas",
+        "suggested_duration": "7 días"
+    },
+    {
+        "generic_name": "Doxiciclina",
+        "form": "cápsula",
+        "concentration": "100 mg",
+        "suggested_dose": "1 cápsula",
+        "route": "Oral",
+        "suggested_frequency": "cada 12 horas",
+        "suggested_duration": "7 días"
+    },
+    {
+        "generic_name": "Ciprofloxacino",
+        "form": "tableta",
+        "concentration": "500 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 12 horas",
+        "suggested_duration": "7 días"
+    },
+    {
+        "generic_name": "Eritromicina",
+        "form": "tableta",
+        "concentration": "500 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 6 horas",
+        "suggested_duration": "7 días"
+    },
+    {
+        "generic_name": "Paracetamol 500 mg",
+        "form": "tableta",
+        "concentration": "500 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 8 horas",
+        "suggested_duration": "3 días"
+    },
+    {
+        "generic_name": "Paracetamol 1 g",
+        "form": "tableta",
+        "concentration": "1 g",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 8 horas",
+        "suggested_duration": "3 días"
+    },
+    {
+        "generic_name": "Ibuprofeno 400 mg",
+        "form": "tableta",
+        "concentration": "400 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 8 horas",
+        "suggested_duration": "3 días"
+    },
+    {
+        "generic_name": "Ibuprofeno 600 mg",
+        "form": "tableta",
+        "concentration": "600 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 8 horas",
+        "suggested_duration": "3 días"
+    },
+    {
+        "generic_name": "Naproxeno",
+        "form": "tableta",
+        "concentration": "250 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 12 horas",
+        "suggested_duration": "3 días"
+    },
+    {
+        "generic_name": "Diclofenaco potásico",
+        "form": "tableta",
+        "concentration": "50 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 8 horas",
+        "suggested_duration": "3 días"
+    },
+    {
+        "generic_name": "Aceclofenaco",
+        "form": "tableta",
+        "concentration": "100 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 12 horas",
+        "suggested_duration": "3 días"
+    },
+    {
+        "generic_name": "Ketorolaco",
+        "form": "tableta",
+        "concentration": "10 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 8 horas",
+        "suggested_duration": "2 días"
+    },
+    {
+        "generic_name": "Tramadol",
+        "form": "cápsula",
+        "concentration": "50 mg",
+        "suggested_dose": "1 cápsula",
+        "route": "Oral",
+        "suggested_frequency": "cada 8 horas",
+        "suggested_duration": "3 días"
+    },
+    {
+        "generic_name": "Paracetamol + codeína",
+        "form": "tableta",
+        "concentration": "500\/30 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 8 horas",
+        "suggested_duration": "3 días"
+    },
+    {
+        "generic_name": "Lidocaína + epinefrina",
+        "form": "inyección",
+        "concentration": "2% · 1:100 000",
+        "suggested_dose": null,
+        "route": "Infiltración local",
+        "suggested_frequency": "según procedimiento",
+        "suggested_duration": null
+    },
+    {
+        "generic_name": "Articaína + epinefrina",
+        "form": "inyección",
+        "concentration": "4% · 1:100 000",
+        "suggested_dose": null,
+        "route": "Infiltración local",
+        "suggested_frequency": "según procedimiento",
+        "suggested_duration": null
+    },
+    {
+        "generic_name": "Mepivacaína",
+        "form": "inyección",
+        "concentration": "3%",
+        "suggested_dose": null,
+        "route": "Infiltración local",
+        "suggested_frequency": "según procedimiento",
+        "suggested_duration": null
+    },
+    {
+        "generic_name": "Prilocaína",
+        "form": "inyección",
+        "concentration": "3%",
+        "suggested_dose": null,
+        "route": "Infiltración local",
+        "suggested_frequency": "según procedimiento",
+        "suggested_duration": null
+    },
+    {
+        "generic_name": "Bupivacaína + epinefrina",
+        "form": "inyección",
+        "concentration": "0,5% · 1:200 000",
+        "suggested_dose": null,
+        "route": "Infiltración local",
+        "suggested_frequency": "según procedimiento",
+        "suggested_duration": null
+    },
+    {
+        "generic_name": "Benzocaína",
+        "form": "gel",
+        "concentration": "20%",
+        "suggested_dose": "Aplicar fina capa",
+        "route": "Tópico oral",
+        "suggested_frequency": "cada 6 horas",
+        "suggested_duration": "3 días"
+    },
+    {
+        "generic_name": "Adrenalina (epinefrina)",
+        "form": "inyección",
+        "concentration": "1 mg\/ml",
+        "suggested_dose": null,
+        "route": "IM",
+        "suggested_frequency": "dosis única según protocolo",
+        "suggested_duration": null
+    },
+    {
+        "generic_name": "Salbutamol",
+        "form": "spray",
+        "concentration": "100 mcg\/dosis",
+        "suggested_dose": "1-2 inhalaciones",
+        "route": "Inhalación",
+        "suggested_frequency": "según crisis",
+        "suggested_duration": null
+    },
+    {
+        "generic_name": "Nitroglicerina",
+        "form": "spray",
+        "concentration": "400 mcg\/dosis",
+        "suggested_dose": "1 aplicación",
+        "route": "Sublingual",
+        "suggested_frequency": "según crisis",
+        "suggested_duration": null
+    },
+    {
+        "generic_name": "Aspirina",
+        "form": "tableta",
+        "concentration": "300 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "dosis única",
+        "suggested_duration": null
+    },
+    {
+        "generic_name": "Gel oral de glucosa",
+        "form": "gel",
+        "concentration": "40%",
+        "suggested_dose": "15 g",
+        "route": "Oral",
+        "suggested_frequency": "según hipoglicemia",
+        "suggested_duration": null
+    },
+    {
+        "generic_name": "Clorfenamina",
+        "form": "inyección",
+        "concentration": "10 mg\/ml",
+        "suggested_dose": null,
+        "route": "IM\/IV",
+        "suggested_frequency": "según protocolo",
+        "suggested_duration": null
+    },
+    {
+        "generic_name": "Dexametasona",
+        "form": "tableta",
+        "concentration": "4 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "1 vez al día",
+        "suggested_duration": "2 días"
+    },
+    {
+        "generic_name": "Prednisolona",
+        "form": "tableta",
+        "concentration": "5 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "1 vez al día",
+        "suggested_duration": "3 días"
+    },
+    {
+        "generic_name": "Triamcinolona acetonida",
+        "form": "pasta",
+        "concentration": "0,1%",
+        "suggested_dose": "Aplicar en lesión",
+        "route": "Tópico oral",
+        "suggested_frequency": "2-3 veces al día",
+        "suggested_duration": "5 días"
+    },
+    {
+        "generic_name": "Hidrocortisona",
+        "form": "crema",
+        "concentration": "1%",
+        "suggested_dose": "Aplicar fina capa",
+        "route": "Tópico",
+        "suggested_frequency": "2 veces al día",
+        "suggested_duration": "5 días"
+    },
+    {
+        "generic_name": "Miconazol oral",
+        "form": "gel",
+        "concentration": "2%",
+        "suggested_dose": "Aplicar tras comidas",
+        "route": "Tópico oral",
+        "suggested_frequency": "después de comer",
+        "suggested_duration": "14 días"
+    },
+    {
+        "generic_name": "Nistatina",
+        "form": "suspensión",
+        "concentration": "100 000 U\/ml",
+        "suggested_dose": "5 ml",
+        "route": "Oral",
+        "suggested_frequency": "después de comer",
+        "suggested_duration": "14 días"
+    },
+    {
+        "generic_name": "Fluconazol",
+        "form": "cápsula",
+        "concentration": "150 mg",
+        "suggested_dose": "1 cápsula",
+        "route": "Oral",
+        "suggested_frequency": "dosis única",
+        "suggested_duration": null
+    },
+    {
+        "generic_name": "Aciclovir 200 mg",
+        "form": "tableta",
+        "concentration": "200 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "5 veces al día",
+        "suggested_duration": "5 días"
+    },
+    {
+        "generic_name": "Aciclovir 5% crema",
+        "form": "crema",
+        "concentration": "5%",
+        "suggested_dose": "Aplicar 5 veces",
+        "route": "Tópico",
+        "suggested_frequency": "5 veces al día",
+        "suggested_duration": "5 días"
+    },
+    {
+        "generic_name": "Valaciclovir",
+        "form": "tableta",
+        "concentration": "500 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 12 horas",
+        "suggested_duration": "5 días"
+    },
+    {
+        "generic_name": "Clorhexidina",
+        "form": "colutorio",
+        "concentration": "0,2%",
+        "suggested_dose": "15 ml enjuague",
+        "route": "Tópico oral",
+        "suggested_frequency": "2 veces al día",
+        "suggested_duration": "7 días"
+    },
+    {
+        "generic_name": "Benzidamina",
+        "form": "colutorio",
+        "concentration": "0,15%",
+        "suggested_dose": "15 ml enjuague",
+        "route": "Tópico oral",
+        "suggested_frequency": "2-3 veces al día",
+        "suggested_duration": "5 días"
+    },
+    {
+        "generic_name": "Barniz de fluoruro de sodio",
+        "form": "barniz",
+        "concentration": "5%",
+        "suggested_dose": null,
+        "route": "Tópico oral",
+        "suggested_frequency": "aplicación profesional",
+        "suggested_duration": null
+    },
+    {
+        "generic_name": "Nitrato de potasio",
+        "form": "gel",
+        "concentration": "5%",
+        "suggested_dose": "Aplicar en diente",
+        "route": "Tópico oral",
+        "suggested_frequency": "2 veces al día",
+        "suggested_duration": "14 días"
+    },
+    {
+        "generic_name": "Peróxido de carbamida",
+        "form": "gel",
+        "concentration": "10%",
+        "suggested_dose": "En bandeja",
+        "route": "Tópico oral",
+        "suggested_frequency": "según indicación",
+        "suggested_duration": null
+    },
+    {
+        "generic_name": "Povidona yodada",
+        "form": "colutorio",
+        "concentration": "1%",
+        "suggested_dose": "15 ml enjuague",
+        "route": "Tópico oral",
+        "suggested_frequency": "2 veces al día",
+        "suggested_duration": "5 días"
+    },
+    {
+        "generic_name": "Cloruro de sodio",
+        "form": "colutorio",
+        "concentration": "0,9%",
+        "suggested_dose": "15 ml enjuague",
+        "route": "Tópico oral",
+        "suggested_frequency": "varias veces al día",
+        "suggested_duration": "5 días"
+    },
+    {
+        "generic_name": "Peróxido de hidrógeno",
+        "form": "colutorio",
+        "concentration": "1,5%",
+        "suggested_dose": "15 ml enjuague",
+        "route": "Tópico oral",
+        "suggested_frequency": "2 veces al día",
+        "suggested_duration": "5 días"
+    },
+    {
+        "generic_name": "Omeprazol",
+        "form": "cápsula",
+        "concentration": "20 mg",
+        "suggested_dose": "1 cápsula",
+        "route": "Oral",
+        "suggested_frequency": "1 vez al día",
+        "suggested_duration": "7 días"
+    },
+    {
+        "generic_name": "Ondansetrón",
+        "form": "tableta",
+        "concentration": "4 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "cada 8 horas",
+        "suggested_duration": "1 día"
+    },
+    {
+        "generic_name": "Loratadina",
+        "form": "tableta",
+        "concentration": "10 mg",
+        "suggested_dose": "1 tableta",
+        "route": "Oral",
+        "suggested_frequency": "1 vez al día",
+        "suggested_duration": "5 días"
+    },
+    {
+        "generic_name": "Difenhidramina",
+        "form": "cápsula",
+        "concentration": "25 mg",
+        "suggested_dose": "1 cápsula",
+        "route": "Oral",
+        "suggested_frequency": "cada 8 horas",
+        "suggested_duration": "3 días"
+    }
+]

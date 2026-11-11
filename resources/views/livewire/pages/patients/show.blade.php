@@ -27,6 +27,7 @@ new #[Layout('layouts.app')] class extends Component
         'resumen' => 'Resumen',
         'datos' => 'Datos',
         'plan' => 'Plan y presupuesto',
+        'recetas' => 'Recetas',
         'administracion' => 'Administración',
         'galeria' => 'Galería',
         'timeline' => 'Timeline',
@@ -71,6 +72,7 @@ new #[Layout('layouts.app')] class extends Component
         $canClinical = $user?->can('clinical.view') ?? false;
         $data = [
             'canClinical' => $canClinical,
+            'canPrescriptions' => $user?->can('prescriptions.view') ?? false,
             'canPayments' => $user?->can('payments.view') ?? false,
             'canAudit' => $user?->can('audit.view') ?? false,
             'tabs' => self::TABS,
@@ -164,7 +166,7 @@ new #[Layout('layouts.app')] class extends Component
             @can('viewClinical', $patient)
                 <a href="{{ route('patients.clinical', $patient) }}" wire:navigate class="btn-outline">Historia clínica</a>
                 <a href="{{ route('patients.odontogram', $patient) }}" wire:navigate class="btn-outline">Odontograma</a>
-                <a href="{{ route('patients.prescription.pdf', $patient) }}" class="btn-outline">Receta PDF</a>
+                <a href="{{ route('patients.show', ['patient' => $patient, 'tab' => 'recetas']) }}" wire:navigate class="btn-outline">Recetas</a>
                 <a href="{{ route('patients.consent.pdf', $patient) }}" class="btn-outline">Consentimiento PDF</a>
             @endcan
         </x-slot:actions>
@@ -178,6 +180,9 @@ new #[Layout('layouts.app')] class extends Component
          x-on:keydown.left.prevent="($event.target.previousElementSibling ?? $el.lastElementChild).focus()"
          class="-mx-4 mb-5 flex gap-1 overflow-x-auto border-b border-line px-4 xs:mx-0 xs:px-0">
         @foreach ($tabs as $key => $label)
+            @if ($key === 'recetas' && ! ($canPrescriptions ?? false))
+                @continue
+            @endif
             <button type="button" role="tab" id="tab-{{ $key }}" aria-controls="panel-{{ $key }}"
                     aria-selected="{{ $tab === $key ? 'true' : 'false' }}" tabindex="{{ $tab === $key ? 0 : -1 }}"
                     wire:click="selectTab('{{ $key }}')"
@@ -320,6 +325,16 @@ new #[Layout('layouts.app')] class extends Component
             @else
                 <p class="card p-5 text-sm text-mute">No tienes permiso para ver planes ni presupuestos.</p>
             @endcan
+        </div>
+    @endif
+
+    @if ($tab === 'recetas')
+        <div role="tabpanel" id="panel-recetas" aria-labelledby="tab-recetas" tabindex="0">
+            @if ($canPrescriptions ?? false)
+                <livewire:patients.prescriptions-panel :patient-id="$patient->id" :key="'rx-'.$patient->id" />
+            @else
+                <p class="card p-5 text-sm text-mute">No tienes permiso para ver recetas.</p>
+            @endif
         </div>
     @endif
 

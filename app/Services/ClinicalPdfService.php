@@ -6,6 +6,7 @@ use App\Enums\DocumentKind;
 use App\Models\ClinicalNoteDiagnosis;
 use App\Models\DocumentTemplate;
 use App\Models\Patient;
+use App\Models\Prescription;
 use App\Models\User;
 use App\Support\ClinicClock;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -17,6 +18,22 @@ use Illuminate\Validation\ValidationException;
 final class ClinicalPdfService
 {
     public const LEGEND = 'Documento clínico interno. No es un comprobante de pago. Borrador — validar con la clínica y el odontólogo.';
+
+    public function downloadPrescription(Prescription $prescription): Response
+    {
+        $prescription->loadMissing(['patient.clinic', 'items', 'dentist']);
+        $patient = $prescription->patient;
+        $snapshot = $prescription->prescriber_snapshot ?? [];
+        $professional = $prescription->dentist;
+
+        $filename = 'RX-'.preg_replace('/[^A-Za-z0-9\-]+/', '-', $prescription->number).'.pdf';
+
+        return Pdf::loadView('pdf.clinical-document', [
+            'title' => 'Receta médica '.$prescription->number,
+            'bodyHtml' => $this->prescriptionBodyHtml($prescription, $patient, $snapshot, $professional),
+            'legend' => self::LEGEND,
+        ])->setPaper('a4')->download($filename);
+    }
 
     public function download(Patient $patient, User $professional, DocumentKind $kind): Response
     {
@@ -208,6 +225,72 @@ TEXT;
         }
 
         return nl2br(strtr(e($body), $map), false);
+    }
+
+    /**
+     * @param  array<string, mixed>  $snapshot
+     */
+    private function prescriptionBodyHtml(Prescription $prescription, Patient $patient, array $snapshot, User $professional): string
+    {
+        $lines = [];
+        $lines[] = e($this->clinicLine($patient));
+        $lines[] = 'Paciente: '.e($patient->full_name);
+        $lines[] = 'Documento: '.e(trim($patient->document_type->label().' '.$patient->document_number));
+        $lines[] = 'N.° receta: '.e($prescription->number);
+        $issued = $prescription->issued_on?->format('d/m/Y') ?? ClinicClock::today()->format('d/m/Y');
+        $lines[] = 'Fecha (Lima): '.e($issued);
+
+        $proName = (string) ($snapshot['name'] ?? $this->professionalLine($professional));
+        $cop = $snapshot['cop'] ?? $professional->cop_number;
+        $rne = $snapshot['rne'] ?? $professional->rne_number;
+        $proParts = [$proName];
+        if (filled($cop)) {
+            $proParts[] = 'COP '.e((string) $cop);
+        }
+        if (filled($rne)) {
+            $proParts[] = 'RNE '.e((string) $rne);
+        }
+        $lines[] = 'Profesional: '.implode(' · ', $proParts);
+
+        $patient->loadMissing('medicalHistory');
+        $history = $patient->medicalHistory;
+        if ($history?->has_allergies === true) {
+            $allergyText = filled($history->allergies)
+                ? (string) $history->allergies
+                : 'Registradas (revisar anamnesis)';
+            $lines[] = 'ALERTA — Alergias: '.e($allergyText);
+        }
+
+        $lines[] = '';
+        $lines[] = 'Rp./';
+
+        foreach ($prescription->items as $item) {
+            $part = '• '.e($item->drug_name);
+            if (filled($item->presentation)) {
+                $part .= ' ('.e($item->presentation).')';
+            }
+            $part .= ' — '.e($item->dose).' — '.e($item->frequency);
+            if (filled($item->duration)) {
+                $part .= ' — '.e($item->duration);
+            }
+            if (filled($item->quantity)) {
+                $part .= ' — Cant.: '.e($item->quantity);
+            }
+            $lines[] = $part;
+            if (filled($item->instructions)) {
+                $lines[] = '  Indicaciones: '.e((string) $item->instructions);
+            }
+        }
+
+        if (filled($prescription->notes)) {
+            $lines[] = '';
+            $lines[] = 'Observaciones: '.e((string) $prescription->notes);
+        }
+
+        $lines[] = '';
+        $lines[] = 'Firma del profesional: _______________________';
+
+        return nl2br(implode("\n", $lines), false);
     }
 
     private function filename(Patient $patient, DocumentKind $kind): string
