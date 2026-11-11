@@ -19,3 +19,7 @@ Volt::route('configuracion/mensajes', 'pages.settings.messages.index')
 Route::get('reportes/exportar', [ReportExportController::class, 'csv'])
     ->middleware(['auth', 'can:reports.view'])
     ->name('reports.export');
+
+Route::get('reportes/exportar/excel', [ReportExportController::class, 'excel'])
+    ->middleware(['auth', 'can:reports.view'])
+    ->name('reports.export.excel');

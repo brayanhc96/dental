@@ -513,3 +513,11 @@ pm run build OK. Odontograma y OdontogramBudgetPreview sin tocar.
 - Decisiones: norma MINSA/colores/roles sin cambio; asistente ve odontograma; PDF solo con historia clínica.
 - Pendientes: 6C/6D/6F, QA visual; en Windows correr Pest desde `subst X:` (ruta `D:\dev` rompe Pest).
 - Tests: con MySQL + `subst X:` → `vendor/bin/pest tests/Feature/Odontogram/OdontogramHistoryEvolutionTest.php` **4 passed**. Suite completa odontograma **NO VERIFICADA** en batch (Pest/Windows). `pint` OK.
+
+## 2026-11-10 (America/Lima) · F reportes (`feat/port-reports`)
+
+- Qué hice: tablero `/reportes` ampliado (filtros fecha + profesional): ingresos por método, deuda pendiente agregada (`reports.view_all` + `payments.view`), presupuestos emitidos/aceptados/conversión, KPI agenda (asistencias, inasistencias, cancelaciones, ocupación), tratamientos por servicio/profesional (citas completadas + ítems de plan hechos), pacientes nuevos vs recurrentes, recalls contactados/agendados. Barras CSS (sin Chart.js). Export CSV y Excel (CSV UTF-8 BOM, sin maatwebsite). `MonthlySummary` única fuente pantalla + export. Ruta `reports.export.excel`.
+- Archivos tocados: `app/Reports/MonthlySummary.php`, `ReportExportController`, `pages/reports/index`, `routes/modules/crm.php`, `tests/Feature/Reports/ReportsTest.php`, ajuste `tests/Feature/Crm/ReportsTest.php`.
+- Decisiones: permisos Spatie sin renombrar (admin ya tiene `reports.view` / `reports.view_all`). Sin `performed_procedures` (tabla aún no existe en este worktree). YAGNI en ocupación: % asistencias / (asistencias + inasistencias + cancelaciones).
+- Pendientes: Chart.js si más adelante se añade al bundle; producción con `performed_procedures` cuando exista M8; XLSX nativo si se autoriza `maatwebsite/excel`; QA visual 390/1440.
+- Tests: `vendor/bin/pint` archivos tocados; `vendor/bin/pest tests/Feature/Reports` → **6 passed**; `tests/Feature/Crm/ReportsTest.php` → **5 passed**. Sin push ni merge.

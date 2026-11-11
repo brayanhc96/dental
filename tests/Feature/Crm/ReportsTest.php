@@ -61,7 +61,7 @@ test('la exportación CSV trae el mismo total que la pantalla', function () {
     $csv = $response->streamedContent();
     expect($csv)->toContain('seccion,concepto,valor')
         ->and($csv)->toContain('ingresos,total_vigente,120.50')
-        ->and($csv)->toContain('presupuestos,enviados,0');
+        ->and($csv)->toContain('presupuestos,emitidos,0');
 });
 
 test('reportes rechaza un rango invertido', function () {
