@@ -1,0 +1,8 @@
+---
+description: Cuando el usuario diga avanza, avanza todo, sigue, continua, termina el proyecto o pregunte donde nos quedamos
+alwaysApply: false
+---
+- Mismo sistema que Claude Code: flujo de `.claude/skills/avanza/SKILL.md` + skill `modulo`; mismos archivos docs/prompts/ (ESTADO, plan-fases, DECISIONES, PREGUNTAS, PROYECTO).
+- Cursor Pro: Composer normal o Auto. NO Fast, NO Max mode, NO modelos de terceros en subagentes (los de .cursor/agents usan model: inherit).
+- Rol de Cursor: planificar, revisar y ediciones chicas. Fase de >3 archivos o con varias rondas de prueba: deja la fase lista en plan-fases.md y di "Ejecutalo en Claude Code: /avanza" (va por la suscripcion de Claude).
+- Mismas prohibiciones: sin push/merge/deploy/borrar/datos reales sin "si"; secretos solo en .env; lo no comprobado = NO VERIFICADO.
