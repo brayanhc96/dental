@@ -5,8 +5,11 @@ namespace App\Providers;
 use App\Auth\ClinicAwareUserProvider;
 use App\Enums\UserRole;
 use App\Models\Patient;
+use App\Models\TreatmentPlanItem;
 use App\Models\User;
 use App\Policies\DocumentTemplatePolicy;
+use App\Services\NotificationTriggers;
+use App\Services\TreatmentConsumableService;
 use App\Support\Captcha\CaptchaVerifier;
 use App\Support\Captcha\FakeCaptchaVerifier;
 use App\Support\Captcha\TurnstileCaptchaVerifier;
@@ -47,11 +50,29 @@ class AppServiceProvider extends ServiceProvider
             return new ClinicAwareUserProvider($app['hash'], $config['model']);
         });
 
-        Queue::looping(function (): void {
+        // Pila del contexto previo a cada job: con cola `sync` el job corre dentro de la petición
+        // y al terminar debe restaurar la clínica de la petición, no dejarla vacía (2026-12-04).
+        /** @var list<int|null> $clinicContextStack */
+        $clinicContextStack = [];
+
+        $restoreClinicContext = function () use (&$clinicContextStack): void {
+            if ($clinicContextStack === []) {
+                ClinicContext::clear();
+
+                return;
+            }
+
+            ClinicContext::set(array_pop($clinicContextStack));
+        };
+
+        Queue::looping(function () use (&$clinicContextStack): void {
+            $clinicContextStack = [];
             ClinicContext::clear();
         });
 
-        Event::listen(JobProcessing::class, function (JobProcessing $event): void {
+        Event::listen(JobProcessing::class, function (JobProcessing $event) use (&$clinicContextStack): void {
+            $clinicContextStack[] = ClinicContext::id();
+
             $command = $event->job->payload()['data']['command'] ?? null;
 
             if (! is_string($command)) {
@@ -67,13 +88,15 @@ class AppServiceProvider extends ServiceProvider
             ClinicContext::set((int) $job->clinicId);
         });
 
-        Event::listen(JobProcessed::class, function (): void {
-            ClinicContext::clear();
-        });
+        Event::listen(JobProcessed::class, $restoreClinicContext);
 
-        Event::listen(JobFailed::class, function (): void {
-            ClinicContext::clear();
-        });
+        Event::listen(JobFailed::class, $restoreClinicContext);
+
+        // Inventario (2026-12-04): al marcar un ítem del plan como hecho se descuentan sus insumos.
+        TreatmentPlanItem::updated(fn (TreatmentPlanItem $item) => app(TreatmentConsumableService::class)->onPlanItemUpdated($item));
+
+        // Notificaciones (2026-12-04): correo al agendar/cancelar cita y al crear un recall.
+        NotificationTriggers::register();
 
         Gate::before(function ($user, string $ability) {
             return $user instanceof User && $user->hasRole(UserRole::Admin->value) ? true : null;

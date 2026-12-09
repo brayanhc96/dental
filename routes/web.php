@@ -55,8 +55,29 @@ Route::get('pacientes/{patient}/archivos/{file}', [PatientFileController::class,
 Volt::route('citas/{appointment}/atencion', 'pages.appointments.attend')->middleware('auth')->name('appointments.attend');
 
 require __DIR__.'/modules/cashier.php';
+require __DIR__.'/modules/expenses.php';
+require __DIR__.'/modules/treasury.php';
+require __DIR__.'/modules/inventory.php';
+require __DIR__.'/modules/lab-orders.php';
+require __DIR__.'/modules/suppliers.php';
+require __DIR__.'/modules/purchase-orders.php';
+require __DIR__.'/modules/prescriptions.php';
 require __DIR__.'/modules/budget.php';
 require __DIR__.'/modules/waiting-room.php';
+require __DIR__.'/modules/media.php';
+require __DIR__.'/modules/notifications.php';
+require __DIR__.'/modules/patients-clinical.php';
+require __DIR__.'/modules/agenda.php';
+require __DIR__.'/modules/periodontogram.php';
+require __DIR__.'/modules/orthodontics.php';
+require __DIR__.'/modules/data-protection.php';
+require __DIR__.'/modules/activity-journal.php';
+require __DIR__.'/modules/leads.php';
+require __DIR__.'/modules/patient-segments-relationships.php';
+require __DIR__.'/modules/medical-reference.php';
+require __DIR__.'/modules/staff.php';
+require __DIR__.'/modules/migration-import.php';
+require __DIR__.'/modules/accounting-export.php';
 
 // Catálogo de componentes para desarrollo (referencia de UI para Cursor). Nunca en producción.
 if (app()->isLocal()) {
@@ -64,6 +85,7 @@ if (app()->isLocal()) {
 }
 
 require __DIR__.'/modules/pdf.php';
+require __DIR__.'/modules/odontogram-pdf.php';
 require __DIR__.'/modules/crm.php';
 require __DIR__.'/modules/portal.php';
 require __DIR__.'/auth.php';

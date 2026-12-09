@@ -166,7 +166,16 @@ new #[Layout('layouts.app')] class extends Component
                 <a href="{{ route('patients.odontogram', $patient) }}" wire:navigate class="btn-outline">Odontograma</a>
                 <a href="{{ route('patients.prescription.pdf', $patient) }}" class="btn-outline">Receta PDF</a>
                 <a href="{{ route('patients.consent.pdf', $patient) }}" class="btn-outline">Consentimiento PDF</a>
+                @php($activeChart = $patient->activeOdontogram())
+                @if ($activeChart)
+                    <a href="{{ route('patients.odontogram.minsa-pdf', ['patient' => $patient, 'odontogram' => $activeChart]) }}" class="btn-outline" data-testid="ficha-odontograma-pdf">Odontograma PDF</a>
+                @endif
             @endcan
+            @can('prescriptions.view')<a href="{{ route('patients.prescriptions', $patient) }}" wire:navigate class="btn-outline" data-testid="ficha-recetas">Recetas</a>@endcan
+            @can('lab_orders.view')<a href="{{ route('lab-orders.index', ['paciente' => $patient->id]) }}" wire:navigate class="btn-outline" data-testid="ficha-laboratorio">Laboratorio</a>@endcan
+            @canany(['patients_clinical.medical.read', 'patients_clinical.emergency.read'])<a href="{{ route('patients.medical-history', $patient) }}" wire:navigate class="btn-outline" data-testid="ficha-antecedentes">Antecedentes</a>@endcanany
+            @can('periodontogram.read')<a href="{{ route('patients.periodontogram', $patient) }}" wire:navigate class="btn-outline" data-testid="ficha-periodontograma">Periodontograma</a>@endcan
+            @can('orthodontics.cases.read')<a href="{{ route('patients.orthodontics', $patient) }}" wire:navigate class="btn-outline" data-testid="ficha-ortodoncia">Ortodoncia</a>@endcan
         </x-slot:actions>
     </x-page-header>
 
@@ -207,6 +216,9 @@ new #[Layout('layouts.app')] class extends Component
                     </ul>
                 @endif
             </section>
+            @can('medical_reference.read')<livewire:medical-reference.patient-flags :patient-id="$patient->id" :key="'mref-'.$patient->id" />@endcan
+            @can('patient_relationships.read')<livewire:patients.relationships-card :patient-id="$patient->id" :key="'prel-'.$patient->id" />@endcan
+            @can('patient_segments.read')<livewire:patients.segments-card :patient-id="$patient->id" :key="'pseg-'.$patient->id" />@endcan
 
             <section class="card p-5" aria-labelledby="visits-title">
                 <h2 id="visits-title" class="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Citas</h2>
@@ -310,6 +322,7 @@ new #[Layout('layouts.app')] class extends Component
                 </div>
             @endcan
         </div>
+        @can('notifications.preferences.read')<livewire:notifications.patient-preferences :patient="$patient" :key="'notif-prefs-'.$patient->id" />@endcan
     @endif
 
     {{-- Plan y presupuesto (Oleada 3b): panel propio; el odontograma no participa. --}}

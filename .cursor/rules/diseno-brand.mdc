@@ -1,0 +1,14 @@
+---
+description: Trabajo de UI — BRAND.md, prohibido look generico de IA, flujo /diseno con capturas
+alwaysApply: true
+---
+
+AUTOMATICO: aplica este flujo siempre en trabajo visual, aunque el usuario no escriba /diseno (lee ~/.cursor/commands/diseno.md y siguelo).
+
+En todo trabajo de interfaz o visual, en este proyecto y en cualquiera futuro:
+
+1. Lee primero `BRAND.md`, `docs/BRAND.md` o `DISENO-SISTEMA.md` de este repo, mas las referencias visuales. Respetalas. Luego usa la skill `frontend-design` y el comando `/diseno`.
+2. Si no hay `BRAND.md`, crealo ANTES de disenar con la plantilla `~/.claude/templates/BRAND.md` (es la misma que `~/.cursor/templates/BRAND.md`). Pide al usuario 2 referencias o propone 2 estilos concretos; no inventes una marca distinta a lo que ya haya en CSS, logos y textos.
+3. Prohibido el look generico de IA: degradados morados, tarjetas identicas, Inter o Roboto por defecto, emojis como iconos. Excepcion: solo si esa fuente ya esta en el BRAND.md del proyecto.
+4. Sigue el flujo `/diseno`: criterios medibles, capturas 1440 y 390 antes/despues, comparar y medir contraste AA. Herramientas, en este orden: `python "$HOME/.claude/tools/capturas.py"`, MCP Playwright, o el navegador de Cursor. Sin capturas revisadas no hay "listo".
+5. Mockup o captura aprobada por el usuario = ley (replica 1:1). Se conservan las funciones existentes; se reubican, no se borran.

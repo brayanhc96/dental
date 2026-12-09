@@ -674,6 +674,24 @@ new #[Layout('layouts.app')] class extends Component
                     </div>
                 @endif
 
+                {{-- Agenda (réplica DentalPin): exportar la cita a calendario (.ics) y QR de llegada del paciente. --}}
+                @if ($this->appointment)
+                    <div class="mt-4">
+                        <p class="field-label">Calendario y llegada</p>
+                        <div class="flex flex-wrap items-start gap-2">
+                            <a href="{{ route('agenda.appointments.ics', $this->appointment) }}" class="btn-outline h-9 px-3 text-xs" download>
+                                <i class="ph-duotone ph-calendar-plus" aria-hidden="true"></i>
+                                Añadir al calendario (.ics)
+                            </a>
+                            @if (in_array($this->appointment->status, [\App\Enums\AppointmentStatus::Scheduled, \App\Enums\AppointmentStatus::Confirmed], true))
+                                @can('transition', $this->appointment)
+                                    <livewire:agenda.checkin-qr :appointment-id="$this->appointment->id" :key="'checkin-qr-'.$this->appointment->id" />
+                                @endcan
+                            @endif
+                        </div>
+                    </div>
+                @endif
+
                 {{-- PASO C: registrar atención solo con cita en atención y permiso clínico (odontólogo/admin). --}}
                 @if ($this->appointment && $this->appointment->status === \App\Enums\AppointmentStatus::InChair && auth()->user()?->can('clinical.view'))
                     <div class="mt-4">

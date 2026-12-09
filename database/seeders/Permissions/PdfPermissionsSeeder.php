@@ -17,6 +17,9 @@ class PdfPermissionsSeeder extends Seeder
         Permission::findOrCreate('prescriptions.issue');
         Permission::findOrCreate('documents.issue');
 
+        // DatabaseSeeder usa WithoutModelEvents: sin eventos Spatie no vacía su caché al crear permisos.
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
         foreach ([UserRole::Admin, UserRole::Dentist] as $role) {
             Role::findByName($role->value)->givePermissionTo([
                 'prescriptions.issue',

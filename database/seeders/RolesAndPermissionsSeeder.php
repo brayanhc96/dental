@@ -36,6 +36,9 @@ class RolesAndPermissionsSeeder extends Seeder
             Permission::findOrCreate($name);
         }
 
+        // DatabaseSeeder usa WithoutModelEvents: sin eventos Spatie no vacía su caché al crear permisos.
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
         $this->role(UserRole::Admin, self::PERMISSIONS);
         $this->role(UserRole::Dentist, [
             'patients.view', 'patients.update',

@@ -29,6 +29,12 @@ class MedicalHistory extends Model
             'smoker' => 'boolean',
             'bruxism' => 'boolean',
             'ohis' => 'array',
+            // patients_clinical (2026-12-04): contexto médico ampliado.
+            'is_lactating' => 'boolean',
+            'inr_value' => 'decimal:2',
+            'last_inr_date' => 'date',
+            'anesthesia_reaction' => 'boolean',
+            'normalized_at' => 'datetime',
         ];
     }
 

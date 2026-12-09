@@ -14,6 +14,8 @@ class OdontogramMinsaPdfController extends Controller
     {
         abort_unless((int) $odontogram->patient_id === (int) $patient->id, 404);
 
+        // El PDF es un documento clínico: exige clinical.view (el asistente solo ve el odontograma en pantalla).
+        Gate::authorize('viewClinical', $patient);
         Gate::authorize('view', $odontogram);
 
         return $pdf->download($odontogram);

@@ -22,6 +22,9 @@ class BudgetPermissionsSeeder extends Seeder
         Permission::findOrCreate('quotes.manage');
         Permission::findOrCreate('quotes.accept');
 
+        // DatabaseSeeder usa WithoutModelEvents: sin eventos Spatie no vacía su caché al crear permisos.
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
         $assistant = Role::findByName(UserRole::Assistant->value);
         $assistant->revokePermissionTo(['quotes.manage', 'quotes.accept']);
     }

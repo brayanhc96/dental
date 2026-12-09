@@ -21,3 +21,6 @@ Route::prefix('public/v1')->middleware([PublicApiCors::class])->group(function (
     Route::get('bookings/{code}', [BookingController::class, 'show'])->middleware('throttle:public-manage');
     Route::post('bookings/{code}/cancel', [BookingController::class, 'cancel'])->middleware('throttle:public-manage');
 });
+
+// Captación de prospectos (réplica DentalPin `leads`): entrada pública del formulario web.
+require __DIR__.'/modules/leads-public.php';

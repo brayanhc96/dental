@@ -9,3 +9,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('recalls:open-due')->daily();
+
+// Notificaciones por correo (2026-12-04): envío de la cola + recordatorio de citas.
+Schedule::command('notifications:dispatch')->everyMinute()->withoutOverlapping();
+Schedule::command('notifications:appointment-reminders')->everyFiveMinutes()->withoutOverlapping();

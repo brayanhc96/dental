@@ -16,6 +16,9 @@ class CashPermissionsSeeder extends Seeder
 
         Permission::findOrCreate('payments.view');
 
+        // DatabaseSeeder usa WithoutModelEvents: sin eventos Spatie no vacía su caché al crear permisos.
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
         foreach ([UserRole::Admin, UserRole::Receptionist] as $role) {
             Role::findByName($role->value)->givePermissionTo('payments.view');
         }

@@ -11,7 +11,7 @@ use App\Models\Patient;
 use App\Models\Service;
 use App\Models\User;
 use App\Services\OdontogramService;
-use App\Services\QuoteService;
+use App\Services\PlanQuoteService;
 use App\Services\TreatmentPlanService;
 use Database\Seeders\CatalogoMinsaSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -28,7 +28,8 @@ beforeEach(function () {
 
     $this->patient = Patient::factory()->create(['birth_date' => '1990-01-01']);
     $this->plans = app(TreatmentPlanService::class);
-    $this->quotes = app(QuoteService::class);
+    // Presupuesto de plan: se envía/acepta por PlanQuoteService (QuotePolicy exige plan_id null en QuoteService).
+    $this->quotes = app(PlanQuoteService::class);
     $this->charts = app(OdontogramService::class);
 });
 
